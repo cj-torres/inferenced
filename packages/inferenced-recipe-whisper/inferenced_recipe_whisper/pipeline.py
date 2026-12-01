@@ -10,10 +10,20 @@ from system_inference.appliance.pipelines import Pipeline
 class Whisper(Pipeline):
     def load_processor(self):
         from transformers import WhisperFeatureExtractor, AutoTokenizer
+        from system_inference.appliance.whisper_models import kind_for
+        config = json.loads((self.root/'config.json').read_text())
+        from system_inference.appliance.whisper_models import CT2
+        if kind_for(config) == CT2:
+            from .ct2_processor import load
+            self.tokenizer, self.features, self.generation = load(self.root, config)
+            self.empty_cache_shape = (1, 12, 0, 64)
+            return
+        heads = config['decoder_attention_heads']
+        self.empty_cache_shape = (1, heads, 0, config['d_model'] // heads)
         self.tokenizer = AutoTokenizer.from_pretrained(str(self.root),local_files_only=True,trust_remote_code=False)
         self.features = WhisperFeatureExtractor.from_pretrained(str(self.root),local_files_only=True)
         self.generation = json.loads((self.root/'generation_config.json').read_text())
-        if self.features.sampling_rate != 16000 or self.features.feature_size != 128:
+        if self.features.sampling_rate != 16000 or self.features.feature_size != config['num_mel_bins']:
             raise Fault('PROFILE_MISMATCH', 'Whisper processor configuration differs from recipe')
 
     def decode_window(self, samples, language, timestamps):
@@ -21,7 +31,7 @@ class Whisper(Pipeline):
         hidden = self.run('encoder', {'input_features': features.astype(np.float32)})['last_hidden_state']
         start = self.generation['decoder_start_token_id']
         cache_session = self.sessions.get('decoder_cached',self.sessions.get('decoder'))
-        cache = {v.name: np.zeros((1,20,0,64), dtype=np.float32) for v in cache_session.session.get_inputs() if v.name.startswith('past_key_values.')}
+        cache = {v.name: np.zeros(self.empty_cache_shape, dtype=np.float32) for v in cache_session.session.get_inputs() if v.name.startswith('past_key_values.')}
         def step(ids, use_cache):
             role = ('decoder_cached' if use_cache else 'decoder_prefill') if 'decoder_cached' in self.sessions else 'decoder'
             available = {'input_ids': np.asarray([ids],dtype=np.int64),'encoder_hidden_states': hidden,
@@ -47,7 +57,7 @@ class Whisper(Pipeline):
         if not timestamps:prefix.append(self.generation['no_timestamps_token_id'])
         # Recompute prefix after automatic language detection; the discarded
         # cache cannot be reused with a different prefix length.
-        for key in cache:cache[key] = np.zeros((1,20,0,64),dtype=np.float32)
+        for key in cache:cache[key] = np.zeros(self.empty_cache_shape,dtype=np.float32)
         tokens = []
         logits = step(prefix,False)
         maximum = min(448-len(prefix),self.settings['max_output_tokens'])
@@ -61,9 +71,11 @@ class Whisper(Pipeline):
             next_id = int(np.argmax(logits))
             if next_id == eos:break
             tokens.append(next_id)
-            logits = step([next_id],True)
+            if index + 1 < maximum:
+                logits = step([next_id],True)
         else:
-            raise Fault('OUTPUT_LIMIT', 'Speech window exceeded its certified output token limit')
+            if self.settings.get('on_token_limit') != 'truncate':
+                raise Fault('OUTPUT_LIMIT', 'Speech window exceeded its certified output token limit')
         language_name = next(k[2:-2] for k,v in self.generation['lang_to_id'].items() if v == language_id)
         return tokens,language_name
 
@@ -100,10 +112,13 @@ class Whisper(Pipeline):
         samples = media.audio(paths[part['blob_id']],self.context,time_range=part.get('range'),track=part.get('track',part.get('audio_track')))
         opts = request.get('options',{});timestamps = opts.get('timestamps',False)
         texts,segments,languages = [],[],[]
+        truncated = False
         start_offset = part.get('range',{}).get('start_seconds',0)
         for offset in range(0,len(samples),480000):
             window = samples[offset:offset+480000]
             tokens,language = self.decode_window(window,opts.get('language'),timestamps)
+            limited = self.settings.get('on_token_limit') == 'truncate' and len(tokens) == self.settings['max_output_tokens']
+            truncated = truncated or limited
             languages.append(language)
             texts.append(self.tokenizer.decode(tokens,skip_special_tokens=True))
             if timestamps:
@@ -117,8 +132,8 @@ class Whisper(Pipeline):
                                 'text':self.tokenizer.decode(words,skip_special_tokens=True)})
                         anchor=stamp;words=[]
                     else:words.append(token)
-                if words:raise Fault('WORKER_FAILED','Timestamp sequence ended without a closing boundary')
-        self.context.transforms.append({'type':'speech_windows','seconds':30,'overlap_seconds':0,'count':len(texts),'truncated':False})
-        result = {'task':'transcription','text':''.join(texts).strip(),'languages':languages,'truncated':False}
+                if words and not limited:raise Fault('WORKER_FAILED','Timestamp sequence ended without a closing boundary')
+        self.context.transforms.append({'type':'speech_windows','seconds':30,'overlap_seconds':0,'count':len(texts),'truncated':truncated})
+        result = {'task':'transcription','text':''.join(texts).strip(),'languages':languages,'truncated':truncated}
         if timestamps:result['segments']=segments
         return result

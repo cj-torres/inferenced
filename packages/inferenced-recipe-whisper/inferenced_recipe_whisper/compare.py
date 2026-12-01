@@ -8,7 +8,7 @@ from system_inference.protocol import Fault
 
 
 def compare(pipeline,kind,reference,fixtures):
-    cases=reference['cases'];errors=[];latencies=[];quality=[];timestamp_errors=[]
+    cases=reference['cases'];errors=[];latencies=[];quality=[];timestamp_errors=[];truncated_cases=[]
     import soundfile as sf
     fixtures = fixture_directory(fixtures)
     for case in cases:
@@ -21,6 +21,12 @@ def compare(pipeline,kind,reference,fixtures):
         text=pipeline.tokenizer.decode(tokens,skip_special_tokens=True)
         if text.strip()!=case['text'].strip():
             raise Fault('VALIDATION_FAILED','Greedy transcript differs from original checkpoint')
+        if pipeline.settings.get('on_token_limit') == 'truncate':
+            limit = pipeline.settings['max_output_tokens']
+            if (len(tokens) == limit) != (len(case['tokens'][0]) == limit):
+                raise Fault('VALIDATION_FAILED','Whisper truncation differs from the original checkpoint')
+            if len(tokens) == limit:
+                truncated_cases.append(case['audio'])
         if case.get('timestamps'):
             begin=pipeline.generation['no_timestamps_token_id']+1
             actual_times=[t for t in tokens if t>=begin];expected_times=[t for t in case['tokens'][0] if t>=begin]
@@ -37,4 +43,5 @@ def compare(pipeline,kind,reference,fixtures):
             quality.append({'audio':case['audio'],**observed,'source_silence_hallucination':not np.any(samples) and bool(text.strip())})
     placement={role:backend.verify_placement() for role,backend in pipeline.sessions.items()}
     return {'cases':len(cases),'maximum_absolute_error':max(errors,default=0),'reference_engine':reference['reference'],
+            'truncated_cases':truncated_cases,
             'effective_placement':placement,'inference_ms':float(np.percentile(latencies,95)),'speech_quality':quality,'maximum_timestamp_error_seconds':max(timestamp_errors,default=0)}

@@ -8,7 +8,12 @@ from pathlib import Path
 import time
 import numpy as np
 from ..backends import backend_for
+from . import whisper_models
+from . import florence, clap, ctc_asr, visual_models
 from ..protocol import Fault
+from . import text_rerankers
+from .causal_lm import IDS as CAUSAL_LMS, T5_ID
+from .masked_lm import IDS as MASKED_LMS
 from .text_encoders import IDS as TEXT_ENCODERS
 
 
@@ -28,15 +33,16 @@ class Pipeline:
     def load_processor(self):
         raise NotImplementedError
 
-    def run(self, role, inputs):
+    def run(self, role, inputs, outputs=None):
         self.context.check()
         backend = self.sessions[role]
         expected = {v.name for v in backend.session.get_inputs()}
         if set(inputs) != expected:
             raise Fault('PROFILE_MISMATCH', 'Prepared inputs differ from the registered graph signature')
-        outputs = backend.run(None, inputs, self.run_options)
+        values = backend.run(outputs, inputs, self.run_options)
         self.context.check()
-        return dict(zip((v.name for v in backend.session.get_outputs()), outputs))
+        names = outputs if outputs is not None else (v.name for v in backend.session.get_outputs())
+        return dict(zip(names, values, strict=True))
 
     def infer(self, request, paths, context):
         self.context = context
@@ -70,11 +76,20 @@ def normalized(values):
 
 
 PIPELINE_CLASSES = {
+    **dict.fromkeys(text_rerankers.IDS, 'TextReranker'),
+    **dict.fromkeys(ctc_asr.IDS, 'Wav2Vec2CTC'),
+    florence.ID: 'Florence',
+    clap.ID: 'Clap',
+    **dict.fromkeys(CAUSAL_LMS, 'CausalLM'),
+    T5_ID: 'T5',
+    **dict.fromkeys(MASKED_LMS, 'MaskedLM'),
     **dict.fromkeys(TEXT_ENCODERS, 'TextEmbedding'),
+    **dict.fromkeys(visual_models.IDS,'Clip'),
+    **dict.fromkeys(visual_models.IMAGE_IDS,'ImageModel'),
     'siglip2.v1': 'SigLIP2',
     'siglip2-pillow.v1': 'SigLIP2Pillow',
     'qwen3vl.v1': 'QwenVL',
-    'whisper.v1': 'Whisper',
+    **dict.fromkeys(whisper_models.IDS, 'Whisper'),
 }
 
 

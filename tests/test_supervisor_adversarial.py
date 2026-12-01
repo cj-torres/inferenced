@@ -40,6 +40,7 @@ class Registry:
 def supervisor():
     value = Supervisor.__new__(Supervisor)
     value.config = {"limits": dict(DEFAULTS), "warm_profiles": []}
+    value.resources = SimpleNamespace(memory_ceiling=value.config['limits']['memory_bytes'], handles={})
     value.registry = Registry()
     value.sessions, value.loading, value.connections = {}, {}, set()
     value.lock = asyncio.Lock()
@@ -306,3 +307,92 @@ def test_unloading_a_gpu_worker_tracks_its_processes_until_reclaimed(monkeypatch
     assert worker.state == 'UNLOADED'
     assert worker.device_reclamation_pending is pending
     assert worker.device_pids == ({1234, 5678} if pending else set())
+
+
+@pytest.mark.parametrize('protected', ['pinned', 'leased', 'running', 'loading', 'reclaiming'])
+def test_native_session_limit_evicts_only_idle_workers(monkeypatch, protected):
+    from system_inference.appliance import native
+
+    async def exercise():
+        broker = supervisor()
+        pool = object.__new__(native.NativePool)
+        pool.api = SimpleNamespace(broker=broker)
+        pool.sessions = {}
+        pool.runtimes = SimpleNamespace(select=lambda recipe: ('generation', {}, {}))
+        async def runtime_build(*args):
+            return 'build'
+        pool.runtime_build = runtime_build
+        broker.config['limits']['max_sessions'] = 2
+        retired = []
+
+        def resident(name, last_used):
+            worker = SimpleNamespace(profile=name, state='READY', running=False, lease_count=0, last_used=last_used,
+                                     reclamation_pending=False, device_reclamation_pending=False)
+            async def retire(graceful):
+                assert graceful
+                retired.append(name)
+                worker.state = 'UNLOADED'
+            worker.kill = retire
+            return worker
+
+        guarded = resident('oldest', 1)
+        if protected == 'pinned':
+            broker.config['warm_profiles'] = ['oldest']
+        elif protected == 'leased':
+            guarded.lease_count = 1
+        elif protected == 'running':
+            guarded.running = True
+        elif protected == 'loading':
+            guarded.state = 'LOADING'
+        else:
+            guarded.reclamation_pending = True
+        broker.sessions['oldest'] = guarded
+        pool.sessions['idle'] = resident('idle', 2)
+        model = {'recipe': 'test.v1', 'model_id': 'new', 'variants': [{
+            'certified': True, 'memory_bytes': 256 * 1024**2, 'performance': {'inference_ms': 1, 'load_ms': 1},
+            'execution': {'execution_id': 'new', 'implementation': 'build', 'device': {'id': 'cpu', 'type': 'cpu'}}}]}
+        monkeypatch.setattr(native, 'discover', lambda: [SimpleNamespace(id='cpu', kind='cpu', accessible=True)])
+        async def start(self):
+            self.state = 'READY'
+            return self
+        monkeypatch.setattr(native.NativeWorker, 'start', start)
+        await pool.worker(model, {})
+        assert retired == ['idle']
+        assert guarded.state == ('LOADING' if protected == 'loading' else 'READY')
+        pool.sessions['new'].lease_count = 1
+        second = copy.deepcopy(model)
+        second['variants'][0]['execution']['execution_id'] = 'second'
+        with pytest.raises(Fault, match='capacity is reserved'):
+            await pool.worker(second, {})
+        assert retired == ['idle']
+
+    asyncio.run(exercise())
+
+
+def test_worker_room_respects_service_cgroup_and_configured_ceiling(tmp_path):
+    from system_inference.resources import WorkerResources
+    mib = 1024 ** 2
+    broker = supervisor()
+    broker.resources = WorkerResources(False, tmp_path, 1024 * mib)
+    broker.resources.parent_memory_max_bytes = 768 * mib
+    assert broker.worker_memory_room() == (768 - 128) * mib
+    broker.config['limits']['memory_bytes'] = 640 * mib
+    assert broker.worker_memory_room() == (640 - 128) * mib
+
+
+def test_tensor_load_can_evict_idle_natural_input_worker(monkeypatch):
+    async def exercise():
+        broker = supervisor()
+        broker.config['limits']['max_sessions'] = 1
+        idle = Worker(broker, 'natural')
+        idle.state = 'READY'
+        idle.entry = {'execution': {'device': {'id': 'cpu'}}}
+        idle.variant = {'memory_bytes': 256 * 1024**2, 'device_memory_bytes': 0}
+        broker.native_sessions = {'natural-execution': idle}
+        async def start(self):
+            self.state = 'READY'
+            return self
+        monkeypatch.setattr(Worker, 'start', start)
+        result = await broker.get_worker(PROFILE)
+        assert result.state == 'READY' and idle.state == 'UNLOADED'
+    asyncio.run(exercise())

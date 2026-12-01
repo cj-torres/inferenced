@@ -170,12 +170,19 @@ class NativePool:
             _,variant,existing=min(candidates,key=lambda v:v[0])
             if existing:return existing
             required=variant['memory_bytes'];broker=self.api.broker
-            while sum(h.memory_bytes for h in broker.resources.handles.values() if not h.removed)+required>broker.config['limits']['memory_bytes']-128*MiB:
-                idle=[w for w in [*self.sessions.values(),*broker.sessions.values()] if w.state=='READY' and not w.lease_count and not w.running and not broker.is_pinned(w)]
-                if not idle:raise Fault('RESOURCE_EXHAUSTED','All worker memory is in use')
+            limits=broker.config['limits']
+            room = broker.worker_memory_room()
+            if required > room:
+                raise Fault('RESOURCE_EXHAUSTED','Model exceeds the worker memory budget')
+            while True:
+                workers=[*self.sessions.values(),*broker.sessions.values()]
+                active=sum(w.state in ('READY','LOADING') for w in workers)
+                reserved=sum(h.memory_bytes for h in broker.resources.handles.values() if not h.removed)
+                if active < limits['max_sessions'] and reserved+required <= room:
+                    break
+                idle=[w for w in workers if broker.evictable(w)]
+                if not idle:raise Fault('RESOURCE_EXHAUSTED','All model capacity is reserved',True)
                 await min(idle,key=lambda w:w.last_used).kill(graceful=True)
-            active=sum(w.state in ('READY','LOADING') for w in [*self.sessions.values(),*broker.sessions.values()])
-            if active>=broker.config['limits']['max_sessions']:raise Fault('RESOURCE_EXHAUSTED','Session limit reached')
             worker=NativeWorker(self,model,variant,selection[1])
             self.sessions[variant['execution']['execution_id']]=worker
             # Load while holding the shared admission lock; no other worker can

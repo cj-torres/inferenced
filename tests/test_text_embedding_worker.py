@@ -29,6 +29,8 @@ def worker(tmp_path, kind):
     pipeline.model = {'recipe': kind + '.v1'}
     pipeline.settings = RECIPES[kind]['settings']
     pipeline.context = SimpleNamespace(transforms=[])
+    pipeline.sessions = {'model': SimpleNamespace(session=SimpleNamespace(
+        get_inputs=lambda: [SimpleNamespace(name=name) for name in ('input_ids', 'attention_mask', 'token_type_ids')]))}
     pipeline.load_processor()
 
     def features(role, inputs):
@@ -36,7 +38,7 @@ def worker(tmp_path, kind):
         ids, mask = inputs['input_ids'], inputs['attention_mask']
         assert inputs['token_type_ids'].shape == ids.shape
         assert np.all(inputs['token_type_ids'] == 0)
-        hidden = np.zeros((*ids.shape, 384), dtype=np.float32)
+        hidden = np.zeros((*ids.shape, pipeline.settings['dimension']), dtype=np.float32)
         # Every token sees its own ID plus a contribution from the whole sentence.
         hidden[:, :, 0] = ids + (ids * mask).sum(axis=1, keepdims=True) / 100
         hidden[:, :, 1] = 1
@@ -53,7 +55,7 @@ def infer(pipeline, texts, purpose=None):
     if purpose is not None:
         request['options'] = {'purpose': purpose}
     result = pipeline.process(request, {})
-    assert result['dimension'] == 384
+    assert result['dimension'] == pipeline.settings['dimension']
     vectors = np.asarray(result['vectors'])
     np.testing.assert_allclose(np.linalg.norm(vectors, axis=1), np.ones(len(texts)), rtol=0, atol=1e-6)
     return vectors
@@ -107,3 +109,35 @@ def test_rejects_multiple_text_parts(tmp_path):
     with pytest.raises(Fault) as failure:
         pipeline.process({'task': 'embedding', 'input': {'items': [{'parts': duplicate}]}}, {})
     assert failure.value.code == 'UNSUPPORTED_MODALITY'
+
+
+def test_e5_uses_distinct_query_and_passage_prefixes(tmp_path):
+    pipeline = worker(tmp_path, 'multilingual-e5-small')
+    query = pipeline.prepare(['alpha'], 'query')
+    document = pipeline.prepare(['alpha'], 'document')
+    assert query['input_ids'].shape == document['input_ids'].shape == (1, 5)
+    query_transform, document_transform = pipeline.context.transforms
+    assert query_transform['query_prefix_applied'] and not query_transform['document_prefix_applied']
+    assert document_transform['document_prefix_applied'] and not document_transform['query_prefix_applied']
+
+
+def test_onnx_only_converter_uses_pinned_native_reference(tmp_path):
+    from inferenced_recipe_text_embedding.reference import run
+
+    result = tmp_path / 'vectors.json'
+    run(SimpleNamespace(kind='xenova-minilm', source=tmp_path, output=result))
+    reference = json.loads(result.read_text())
+    assert reference['reference']['mode'] == 'frozen_native_reference'
+    assert reference['reference']['repository'] == 'sentence-transformers/all-MiniLM-L6-v2'
+    assert len(reference['cases']) == 7
+    assert sum(len(case['vectors']) for case in reference['cases']) == 16
+
+
+def test_causal_embedding_uses_last_token_with_left_padding(tmp_path):
+    pipeline = worker(tmp_path, 'qwen3-embedding-06b')
+    prepared = pipeline.prepare(['alpha', 'alpha beta gamma'], 'document')
+    assert prepared['attention_mask'].tolist() == [[0, 0, 1, 1, 1], [1, 1, 1, 1, 1]]
+    vectors = infer(pipeline, ['alpha', 'alpha beta gamma'], 'document')
+    for vector, ids in zip(vectors, ([2, 4, 3], [2, 4, 5, 6, 3]), strict=True):
+        final = ids[-1] + sum(ids) / 100
+        np.testing.assert_allclose(vector[:2], np.array([final, 1]) / np.hypot(final, 1), atol=1e-6)

@@ -7,10 +7,23 @@ The supervisor and Python client can list models, manage packages and accept req
 | A graph with known inputs and outputs | Raw tensor profile | Callers supply named tensors with the registered shapes and dtypes. The installation guide includes a generated example. |
 | Rank text labels against an image, rank images against text, or embed either | `siglip2-pillow.v1` | Fixed-resolution `google/siglip2-base-patch16-224` export with the packaged tokenizer, RGB input and a 64-token text limit. CPU serving uses ONNX Runtime, NumPy, Pillow and Tokenizers. |
 | Existing SigLIP packages with Torchvision preprocessing | `siglip2.v1` | Requires its original processor stack and a matching execution certificate. |
-| Speech transcription | `whisper.v1` | Whisper large-v3-turbo encoder and decoder graphs. Audio decoding and feature extraction require their own worker dependencies. |
+| Speech transcription | `whisper.v1` | Whisper base, small, large-v3-turbo and the Systran Faster Whisper small conversion use encoder and decoder graphs. Audio decoding and feature extraction require their own worker dependencies. |
 | Visual and text embeddings or greedy generation | `qwen3vl.v1` | Separate multi-graph exports for Qwen3-VL-Embedding-2B and Qwen3-VL-2B-Instruct. The recipe specifies the image, video and token limits. |
+| Text-pair reranking | MS MARCO MiniLM and BGE reranker | Supply a query and candidate passages. Each candidate receives its checkpoint's unnormalized relevance logit. |
+| Single-mask completion | BERT, DistilBERT, RoBERTa, XLM-R and mDeBERTa generator | Supply a prompt with one mask and candidate tokens. Scores are probabilities under the model's complete vocabulary. |
+| Image captioning | Florence-2 base | One image and a greedy caption of up to 48 tokens. |
+| Japanese and Portuguese transcription | Wav2Vec2 XLSR-53 CTC | One 25 ms–10 s clip in the checkpoint language, greedy acoustic decoding and plain text output. |
+| Text-to-text generation | T5-small | Translation, summarization and span infilling through two ONNX graphs. Accepts up to 512 input tokens and greedily generates up to 128 tokens. |
+| Short text generation | GPT-2, OPT, Qwen2.5 and Qwen3 | Greedy CPU decoding with a 128-token combined prompt and continuation budget. GPT-2 and OPT take literal prompts. The two Qwen shortcuts supply their pinned single-user chat formats. |
+| Image and text retrieval | OpenAI CLIP B/32, L/14 and LAION B/32 | Select scoring or a separately registered normalized embedding. The bare repository selects scoring. |
+| Image classification | ViT base patch 16 | Scores selected ImageNet classes by logit. Supply a numeric class ID or its exact label. |
+| Image embeddings | DINOv2 base | Returns the unit-normalized 768-coordinate CLS vector. |
+| Audio–text scoring | CLAP HTSAT fused | Ranks text labels against one clip or range up to 10 seconds. Text accepts up to 77 tokens including special tokens. |
+| Retrieval embeddings | BGE, E5, MPNet, Contriever, Nomic, GTE, Granite, Snowflake and Qwen | The pinned profile selects pooling, retrieval instructions, dimensions and normalization. BGE-M3 serves dense retrieval. Contriever returns the original unnormalized vector for dot-product retrieval. |
 | English sentence similarity | `minilm-mean.v1` | all-MiniLM-L6-v2, 384 dimensions, attention-mask mean pooling and L2 normalization. Accepts up to 256 tokens. |
 | English passage retrieval | `bge-cls.v1` | BGE-small-en-v1.5, 384 dimensions, first-token pooling and L2 normalization. Accepts up to 512 tokens including the query instruction. |
+
+The dated coverage table links each checkpoint to its registered name and shows which models expose a raw tensor interface. [Coverage by revision](hub-top-100.md)
 
 ## Embed text on CPU
 

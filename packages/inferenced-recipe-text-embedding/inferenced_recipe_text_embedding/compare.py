@@ -38,7 +38,10 @@ def compare(pipeline, kind, reference, fixtures):
         error = float(np.abs(actual - expected).max())
         norm = np.linalg.norm(actual, axis=1)
         reference_norm = np.linalg.norm(expected, axis=1)
-        if not np.allclose(norm, 1, atol=1e-6, rtol=0) or not np.allclose(reference_norm, 1, atol=1e-6, rtol=0):
+        if np.any(norm <= 1e-12) or np.any(reference_norm <= 1e-12):
+            raise Fault('VALIDATION_FAILED', 'Encountered degenerate text embeddings')
+        if pipeline.settings['normalization'] != 'none' and (not np.allclose(norm, 1, atol=1e-6, rtol=0)
+                or not np.allclose(reference_norm, 1, atol=1e-6, rtol=0)):
             raise Fault('VALIDATION_FAILED', 'Expected unit-length text embeddings')
         cosine = float(((actual * expected).sum(axis=1) / (norm * reference_norm)).min())
         if error > 1e-4 or cosine < 0.99999:

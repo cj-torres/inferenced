@@ -2,7 +2,7 @@
 
 `inferenced` is a Linux service for registering ONNX models and running jobs over a Unix socket. It keeps models resident between requests, controls which callers may use them, and reports where each job ran.
 
-**Install the daemon once. Choose model support as you go.** In 0.4.2rc3 the base wheel contains the supervisor, registry, protocol and recipe descriptions. The optional `hf-infget` client installs the implementation and dependencies for the model class you request, then prepares and registers the model. Weights stay at their upstream model host until you select a model.
+**Install the daemon once. Choose model support as you go.** In 0.4.2rc4 the base wheel contains the supervisor, registry, protocol and recipe descriptions. The optional `hf-infget` client installs the implementation and dependencies for the model class you request, then prepares and registers the model. Weights stay at their upstream model host until you select a model.
 
 ## Install the service
 
@@ -35,6 +35,8 @@ Install the optional catalog client. From a checkout, build the release's recipe
 "$venv/bin/inference" generate qwen3-vl-2b-instruct --text 'What is two plus two?' --max-new-tokens 8 --device cpu
 ```
 
+Examples from the CPU catalog
+
 | Shortcut | Pinned model | Installs |
 | --- | --- | --- |
 | `qwen` | Qwen3-VL-2B-Instruct | Qwen3-VL CPU inference and export environments for text, image and short-video prompts |
@@ -43,9 +45,11 @@ Install the optional catalog client. From a checkout, build the release's recipe
 | `minilm` | all-MiniLM-L6-v2 | Text embeddings using attention-mask mean pooling |
 | `bge-small` | BGE-small-en-v1.5 | Text embeddings using the first token, with an instruction for retrieval queries |
 
-The daemon recognizes six distinct recipe IDs, including the legacy SigLIP2 processor. The five catalog checkpoints use four optional recipe wheels. MiniLM and BGE share the text embedding wheel. Install either first, then add the other checkpoint to reuse the same CPU workers. To see how the catalog compares with the most-downloaded public Hub repositories, run `hf-infget top --limit 10`. [Top 10 coverage and next candidates](docs/hub-top-models.md)
+The catalog also includes Qwen3‑0.6B and GPT‑2 text generation, masked-token scoring, rerankers, multilingual embeddings, CLIP image retrieval, ViT class scoring, DINOv2 embeddings and CLAP audio–text scoring. Multiple checkpoints can reuse one worker wheel. For example, `hf-infget install qwen3-0.6b --wheelhouse "$PWD/wheelhouse"` registers the text model as `qwen3-0.6b-greedy`.
 
-A shortcut selects a specific checkpoint, recipe, task and device. Every installation still runs local qualification. Another model using an installed class reuses its environments. Raw tensor clients can install the base `cpu` extra for NumPy and ONNX Runtime.
+Use `hf-infget builds` for the pinned top 100 by Hugging Face downloads. Each entry lists its daemon shortcuts, standalone ONNX build route and any outstanding work. `hf-infget builds 19` inspects one rank offline. `hf-infget top --limit 100` compares today's live ranking with the installed catalog. [Top-100 coverage](docs/hub-top-100.md) · [Building an ONNX artifact](docs/ranked-builds.md)
+
+The release contains 51 catalog shortcuts across 48 repositories and nine optional worker wheels. The daemon recognizes 47 recipe IDs, including the legacy SigLIP2 processor. A shortcut selects a specific checkpoint, recipe, task and device. Every installation still runs local qualification. Another model using an installed class reuses its environments. Raw tensor clients can install the base `cpu` extra for NumPy and ONNX Runtime.
 
 See the [catalog](docs/catalog.md) for pinned revisions, resource requirements, local wheels and recovery, and the [recipe guide](docs/model-support.md) for supported inputs. The [image compatibility guide](docs/image-models.md) includes the Nyx sprite example and the status of the FLUX conversion.
 
@@ -59,4 +63,4 @@ python -m pip install ./packages/inference-client '.[test]'
 python -m pytest -q
 ```
 
-The GitHub workflow builds and tests the wheels. Pushing a matching version tag such as `v0.4.2rc3` publishes those wheels as release assets after the checks pass. Model weights stay outside Git. [Package lifecycle](specs/0.4/README.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+The GitHub workflow builds and tests the wheels. Pushing a matching version tag such as `v0.4.2rc4` publishes those wheels as release assets after the checks pass. Model weights stay outside Git. [Package lifecycle](specs/0.4/README.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)

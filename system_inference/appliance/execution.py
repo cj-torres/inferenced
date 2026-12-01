@@ -4,6 +4,8 @@ import importlib.metadata
 import importlib.util
 import platform
 from ..registry import digest, hash_file
+from . import whisper_models
+from . import florence, clap, ctc_asr, visual_models
 from ..protocol import Fault
 
 
@@ -24,18 +26,24 @@ def implementation(recipe, *, evidence_directory=None):
     providers = [name for name in ('onnxruntime', 'onnxruntime-gpu') if name in owners]
     if len(providers) != 1:
         raise Fault('BACKEND_UNAVAILABLE', 'Install exactly one ONNX Runtime distribution for this recipe')
-    modules = [package, 'numpy', 'onnxruntime', 'tokenizers']
-    distributions = [wheel, 'numpy', providers[0], 'tokenizers']
-    if pack != 'text_embedding':
+    modules = [package, 'numpy', 'onnxruntime']
+    distributions = [wheel, 'numpy', providers[0]]
+    if pack != 'ctc_asr':
+        modules.append('tokenizers')
+        distributions.append('tokenizers')
+    if pack not in ('text_embedding', 'masked_lm', 'causal_lm', 'clap', 'ctc_asr'):
         modules.append('PIL')
         distributions.append('Pillow')
-    if recipe != 'siglip2-pillow.v1' and pack != 'text_embedding':
+    if recipe not in (florence.ID, 'siglip2-pillow.v1', *visual_models.IDS, *visual_models.IMAGE_IDS) and pack not in ('text_embedding', 'masked_lm', 'causal_lm', 'clap', 'ctc_asr'):
         modules += ['torch', 'transformers']
         distributions += ['torch', 'transformers']
     if recipe in ('siglip2.v1', 'qwen3vl.v1'):
         modules.append('torchvision')
         distributions.append('torchvision')
-    if recipe == 'whisper.v1':
+    if recipe == 'mdeberta-v3-base-generator-mask.v1':
+        modules.append('sentencepiece')
+        distributions.append('sentencepiece')
+    if recipe in whisper_models.IDS:
         modules += ['scipy', 'soundfile', '_soundfile', '_cffi_backend']
         distributions += ['scipy', 'soundfile']
     for name in modules:
@@ -57,7 +65,7 @@ def implementation(recipe, *, evidence_directory=None):
         for entry in dist.files or ():
             if entry.parts and entry.parts[0].endswith('.libs') and '.so' in entry.name:
                 files['wheel/' + str(entry)] = hash_file(dist.locate_file(entry))
-    decoders = ('ffmpeg', 'ffprobe') if recipe in ('qwen3vl.v1', 'whisper.v1') else ()
+    decoders = ('ffmpeg', 'ffprobe') if recipe in (*ctc_asr.IDS, clap.ID, 'qwen3vl.v1', *whisper_models.IDS) else ()
     for name in decoders:
         files['decoder/'+name] = hash_file('/usr/bin/'+name)
     include_cuda = 'onnxruntime-gpu' in distributions

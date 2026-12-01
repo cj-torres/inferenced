@@ -1,0 +1,493 @@
+{
+  "multilingual-minilm-l12": {
+    "source": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "config_digest": "8608a89853ad88e40513d9d61d563303dea02a78ce37baf31f3346a1459c8755",
+    "layout_digest": "99f3ced9b26b8ad228710a863a8fe92f5247e06e12199a38823c561ca36fe539",
+    "weights_sha256": "eaa086f0ffee582aeb45b36e34cdd1fe2d6de2bef61f8a559a1bbc9bd955917b",
+    "graphs": {
+      "onnx/model.onnx": "10f7a088420252b26caf819236ca2c9d2987afd0fc06fec7553b542a5655a05a"
+    },
+    "processor_sha256": {
+      "1_Pooling/config.json": "4be450dde3b0273bb9787637cfbd28fe04a7ba6ab9d36ac48e92b11e350ffc23",
+      "config.json": "6300193cb75e01cf80c96decef7187dfb33094d97cc1490b7ead6ff134476e4e",
+      "config_sentence_transformers.json": "b8c64b5cece00d8424b4896ea75b512b6008576088497609dfeb6bd63e6d36b8",
+      "modules.json": "8f4b264b80206c830bebbdcae377e137925650a433b689343a63bdc9b3145460",
+      "sentence_bert_config.json": "70f4448f31320443fe3557cacea5abf2dcc4915dda8c80646bec9f3bb0aa5a1f",
+      "sentencepiece.bpe.model": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865",
+      "special_tokens_map.json": "378eb3bf733eb16e65792d7e3fda5b8a4631387ca04d2015199c4d4f22ae554d",
+      "tokenizer.json": "2c3387be76557bd40970cec13153b3bbf80407865484b209e655e5e4729076b8",
+      "tokenizer_config.json": "5036ea374ffedd706e3bef33e2e0d6953cb868ef8a490e76e32ba0faa37a6b9b"
+    },
+    "settings": {
+      "pooling": "mean",
+      "normalization": "l2",
+      "max_input_tokens": 128,
+      "dimension": 384,
+      "query_prefix": "",
+      "document_prefix": ""
+    }
+  },
+  "all-mpnet-base": {
+    "source": "sentence-transformers/all-mpnet-base-v2",
+    "config_digest": "1b3b499363c87824978cee1010d24274435bd1285905f4dab5c997f38277fcec",
+    "layout_digest": "b0242f54548f85737a0c0e7b3fb0f1f4b5516bd720cd7f0edae4fc42f7c2e9dc",
+    "weights_sha256": "78c0197b6159d92658e319bc1d72e4c73a9a03dd03815e70e555c5ef05615658",
+    "graphs": {
+      "onnx/model.onnx": "74187b16d9c946fea252e120cfd7a12c5779d8b8b86838a2e4c56573c47941bd"
+    },
+    "processor_sha256": {
+      "1_Pooling/config.json": "a37f83ada23e7887be6b88f4998927dbeac0038af301553c7cd5461413bf1a56",
+      "config.json": "d46a3e04ded82bba22528424480697d394eeda6a27484e08c5bb2bdf5906cfa0",
+      "config_sentence_transformers.json": "061ca9d39661d6c6d6de5ba27f79a1cd5770ea247f8d46412a68a498dc5ac9f3",
+      "modules.json": "84e40c8e006c9b1d6c122e02cba9b02458120b5fb0c87b746c41e0207cf642cf",
+      "sentence_bert_config.json": "cabfacded9272091a06ff595a46ef027a76ddf4ac9e77d0fcf11c605748f1667",
+      "special_tokens_map.json": "9ef40e9c160511bf3f46ceb71f1471dafa1e9473d5120bb816c36b2efa75f8ba",
+      "tokenizer.json": "b8be2c30ba5dd723a6d5ee26d013da103d5408d92ddcb23747622f9e48f1d842",
+      "tokenizer_config.json": "67f2ff7e223518e729869bb3a70f0caf8368fe549383fc11cfe2dfb42fffc268",
+      "vocab.txt": "dbd90cb94e2247bd4d4ccaecbf616d2290e66691d7d5e5bb81f063c2d0649ada"
+    },
+    "settings": {
+      "pooling": "mean",
+      "normalization": "l2",
+      "max_input_tokens": 384,
+      "dimension": 768,
+      "query_prefix": "",
+      "document_prefix": ""
+    }
+  },
+  "bge-large-en": {
+    "source": "BAAI/bge-large-en-v1.5",
+    "config_digest": "422d99eae2b948eb15c87222fe32ab708c13a2de833e1b1b7d12d2340caa2bd8",
+    "layout_digest": "4bd862a137c6fcc99e1bffb5ae5c8e5614c85a77076b21f0e778e5aa1af9437a",
+    "weights_sha256": "45e1954914e29bd74080e6c1510165274ff5279421c89f76c418878732f64ae7",
+    "graphs": {
+      "onnx/model.onnx": "69ed3f810d3b6d13f70dff9ca89966f39c0a0e877fb88211be7bcc070df2a2ce"
+    },
+    "processor_sha256": {
+      "1_Pooling/config.json": "e54c164a07274f2eb45bb724f54a79d1efcc90c41573887cd9a29aeee0597352",
+      "config.json": "446712fac367857b4b1302762fe1cd7bfa8b3c4b77b4dc5d77c4025407660896",
+      "config_sentence_transformers.json": "940d5f50db195fa6e5e6a4f122c095f77880de259d74b14a65779ed48bdd7c56",
+      "modules.json": "84e40c8e006c9b1d6c122e02cba9b02458120b5fb0c87b746c41e0207cf642cf",
+      "sentence_bert_config.json": "84e39fda68ccbff05bfa723ae9c0e70e23e2ec373b76e0f8c6e71af72a693cbf",
+      "special_tokens_map.json": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+      "tokenizer.json": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+      "tokenizer_config.json": "9261e7d79b44c8195c1cada2b453e55b00aeb81e907a6664974b4d7776172ab3",
+      "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+    },
+    "settings": {
+      "pooling": "cls",
+      "normalization": "l2",
+      "max_input_tokens": 512,
+      "dimension": 1024,
+      "query_prefix": "Represent this sentence for searching relevant passages: ",
+      "document_prefix": ""
+    }
+  },
+  "multilingual-e5-small": {
+    "source": "intfloat/multilingual-e5-small",
+    "config_digest": "f7d643cab6fdd7b392e61c12748be0b1cc9e97576b0b59f7bac78ee879a0c668",
+    "layout_digest": "05624a9b68322a0c52a699766433ee6d05bd9529ba1ebfe24b5fcd47de7dfc3c",
+    "weights_sha256": "1a55775f53449dac10a2bcbc312469fac40b96d53198c407081a831f81c98477",
+    "graphs": {
+      "onnx/model.onnx": "ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665"
+    },
+    "processor_sha256": {
+      "1_Pooling/config.json": "987f7a67a38fa564c849bb5d277c52ab9088a84368fc0be31a354125aebb12a0",
+      "config.json": "69137736cab8b8903a07fe8afaafdda25aac55415a12a55d1bffa9f581abf959",
+      "modules.json": "c6e29747481e8b5dd2b58401966aeac910de39092f90cda9a704b1545f902b04",
+      "sentence_bert_config.json": "948201d8329907aae938fa62f9ceeed53f5694dacc2b87b9f3b78b37ee986529",
+      "sentencepiece.bpe.model": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865",
+      "special_tokens_map.json": "d05497f1da52c5e09554c0cd874037a083e1dc1b9cfd48034d1c717f1afc07a7",
+      "tokenizer.json": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39",
+      "tokenizer_config.json": "a1d6bc8734a6f635dc158508bef000f8e2e5a759c7d92f984b2c86e5ff53425b"
+    },
+    "settings": {
+      "pooling": "mean",
+      "normalization": "l2",
+      "max_input_tokens": 512,
+      "dimension": 384,
+      "query_prefix": "query: ",
+      "document_prefix": "passage: "
+    }
+  },
+  "multilingual-mpnet": {
+    "source": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+    "config_digest": "b7687b1ff3030905ce0d4abd096488ecb232735a832fe0441a201cab1555f7ba",
+    "layout_digest": "92df56598380515a17a9fb2f122a28ac01de397e494e1acf517e660f9f7bac82",
+    "weights_sha256": "b5722100700c48b74c9c199c5f39ff9493c94d1497f719e791d4bc3861d7714a",
+    "graphs": {
+      "onnx/model.onnx": "253e00bb467fcdcac714a7b2443330c28ffbecb6d1f791c92caaf2af468bfbaa"
+    },
+    "processor_sha256": {
+      "1_Pooling/config.json": "a37f83ada23e7887be6b88f4998927dbeac0038af301553c7cd5461413bf1a56",
+      "config.json": "8b94b5c10efd3c3ca667e5ccd501314eb670cefbf7a465f0a3fc0928a1a0ab87",
+      "config_sentence_transformers.json": "b8c64b5cece00d8424b4896ea75b512b6008576088497609dfeb6bd63e6d36b8",
+      "modules.json": "8f4b264b80206c830bebbdcae377e137925650a433b689343a63bdc9b3145460",
+      "sentence_bert_config.json": "70f4448f31320443fe3557cacea5abf2dcc4915dda8c80646bec9f3bb0aa5a1f",
+      "sentencepiece.bpe.model": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865",
+      "special_tokens_map.json": "378eb3bf733eb16e65792d7e3fda5b8a4631387ca04d2015199c4d4f22ae554d",
+      "tokenizer.json": "2c3387be76557bd40970cec13153b3bbf80407865484b209e655e5e4729076b8",
+      "tokenizer_config.json": "a312d5bef89ec4c9355638520a31582e761f205d79df3002a3bd390d7077455f"
+    },
+    "settings": {
+      "pooling": "mean",
+      "normalization": "l2",
+      "max_input_tokens": 128,
+      "dimension": 768,
+      "query_prefix": "",
+      "document_prefix": ""
+    }
+  },
+  "bge-base-en": {
+    "source": "BAAI/bge-base-en-v1.5",
+    "config_digest": "097cc7b8d0e76bbf63bfe9e1819eb71a86a33619e51f73058101d7b7cc4c0b39",
+    "layout_digest": "b66d58219d966815fbbaaf40908b001f5cb03535baf0cd789c27d3dd97542176",
+    "weights_sha256": "c7c1988aae201f80cf91a5dbbd5866409503b89dcaba877ca6dba7dd0a5167d7",
+    "graphs": {
+      "onnx/model.onnx": "9bc579acdba21c253c62a9bf866891355a63ffa3442b52c8a37d75b2ccb91848"
+    },
+    "processor_sha256": {
+      "1_Pooling/config.json": "c9bef85e8bbf4b2eab4941b3fb62bd33f88686748b478f2e264d256472d9643b",
+      "config.json": "bc00af31a4a31b74040d73370aa83b62da34c90b75eb77bfa7db039d90abd591",
+      "config_sentence_transformers.json": "940d5f50db195fa6e5e6a4f122c095f77880de259d74b14a65779ed48bdd7c56",
+      "modules.json": "84e40c8e006c9b1d6c122e02cba9b02458120b5fb0c87b746c41e0207cf642cf",
+      "sentence_bert_config.json": "84e39fda68ccbff05bfa723ae9c0e70e23e2ec373b76e0f8c6e71af72a693cbf",
+      "special_tokens_map.json": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+      "tokenizer.json": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+      "tokenizer_config.json": "9261e7d79b44c8195c1cada2b453e55b00aeb81e907a6664974b4d7776172ab3",
+      "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+    },
+    "settings": {
+      "pooling": "cls",
+      "normalization": "l2",
+      "max_input_tokens": 512,
+      "dimension": 768,
+      "query_prefix": "Represent this sentence for searching relevant passages: ",
+      "document_prefix": ""
+    }
+  },
+  "multilingual-e5-large": {
+    "source": "intfloat/multilingual-e5-large",
+    "config_digest": "909257a1535cba20a5a01950fb1c130a90414d7353fd4e91b5ade5c628101d59",
+    "layout_digest": "dcf4ac535141cc1830b390d0a0250237a528688782f31cc0c12fd60b6a18065f",
+    "weights_sha256": "020afdebf2762b29fcaf286629a96c3b3b65af241f6a08226b1cfee60a21def6",
+    "graphs": {
+      "onnx/model.onnx": "bb5a52503a3ef35247f5b5ae6c473aaae60505dd3ffaef56d7b69e2f84683c05",
+      "onnx/model.onnx_data": "0cf1883fee81c63819a44e2ba0efa51d4043d9759685a4ebebbde97e0623d15c"
+    },
+    "processor_sha256": {
+      "1_Pooling/config.json": "56c469dba9e31869bb7dfceb9b3d76ac06549d1ba869509d8eb4e8aeb31d62d1",
+      "config.json": "e42d98d0c211928d788467aa951000391017f647c76ca8ce2ef6dd8d0c9ce5ca",
+      "modules.json": "c6e29747481e8b5dd2b58401966aeac910de39092f90cda9a704b1545f902b04",
+      "sentence_bert_config.json": "948201d8329907aae938fa62f9ceeed53f5694dacc2b87b9f3b78b37ee986529",
+      "sentencepiece.bpe.model": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865",
+      "special_tokens_map.json": "06e405a36dfe4b9604f484f6a1e619af1a7f7d09e34a8555eb0b77b66318067f",
+      "tokenizer.json": "62c24cdc13d4c9952d63718d6c9fa4c287974249e16b7ade6d5a85e7bbb75626",
+      "tokenizer_config.json": "efb5c0d09722e5fe59a462cd2a9976ee216d55b037597d997cd3fe833216da15"
+    },
+    "settings": {
+      "pooling": "mean",
+      "normalization": "l2",
+      "max_input_tokens": 512,
+      "dimension": 1024,
+      "query_prefix": "query: ",
+      "document_prefix": "passage: "
+    }
+  },
+  "multilingual-e5-base": {
+    "source": "intfloat/multilingual-e5-base",
+    "config_digest": "cc90a26d1081c4cd71b5b69e857001962df44e5305c0edb5c3e70b49ce39ead2",
+    "layout_digest": "86f32c0580bb5b763bdf1799fa1114be79be6aac0b689c5df83ea9a9aaf84db2",
+    "weights_sha256": "a18a44fad1d0b46ded15928144138cff1135d5cc8233bdd90be5f18822de09a7",
+    "graphs": {
+      "onnx/model.onnx": "84a4d426f7e87a6bf5bf195f0bae2c4a7d15f675b23ca96f42fab8326d7a77aa"
+    },
+    "processor_sha256": {
+      "1_Pooling/config.json": "f586ab6c734af7b8d14d898bfa7faa886f23b46f86dd1730514309893af13d75",
+      "config.json": "9dab198f24c8c0879e481cf7822005d5ecbceedbacb390ffafa594e28d31bac4",
+      "modules.json": "c6e29747481e8b5dd2b58401966aeac910de39092f90cda9a704b1545f902b04",
+      "sentence_bert_config.json": "948201d8329907aae938fa62f9ceeed53f5694dacc2b87b9f3b78b37ee986529",
+      "sentencepiece.bpe.model": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865",
+      "special_tokens_map.json": "06e405a36dfe4b9604f484f6a1e619af1a7f7d09e34a8555eb0b77b66318067f",
+      "tokenizer.json": "62c24cdc13d4c9952d63718d6c9fa4c287974249e16b7ade6d5a85e7bbb75626",
+      "tokenizer_config.json": "efb5c0d09722e5fe59a462cd2a9976ee216d55b037597d997cd3fe833216da15"
+    },
+    "settings": {
+      "pooling": "mean",
+      "normalization": "l2",
+      "max_input_tokens": 512,
+      "dimension": 768,
+      "query_prefix": "query: ",
+      "document_prefix": "passage: "
+    }
+  },
+  "gte-small": {
+    "source": "thenlper/gte-small",
+    "config_digest": "52376e0fe5e12795b99a6aa898a8ea529cf175458e4921c09960d46cd9ab6827",
+    "layout_digest": "05624a9b68322a0c52a699766433ee6d05bd9529ba1ebfe24b5fcd47de7dfc3c",
+    "weights_sha256": "9a1eb90bbac323ea08aa5629b624fe6ae75db121b904799c2266a1e2c2de22d2",
+    "graphs": {
+      "onnx/model.onnx": "0b01312b59bec0a2558a626f2937be4cbe4bb16d1511560153f598cec488f1f8"
+    },
+    "processor_sha256": {
+      "1_Pooling/config.json": "4be450dde3b0273bb9787637cfbd28fe04a7ba6ab9d36ac48e92b11e350ffc23",
+      "config.json": "00273cdfb3e05c7304d180270bdef8adae45023e7bdfc396338bdd815943dc59",
+      "modules.json": "73348a3d8f8ae4cc5f851dc6b98be3ea819390b814e83656d5eebbadf75fe43e",
+      "sentence_bert_config.json": "948201d8329907aae938fa62f9ceeed53f5694dacc2b87b9f3b78b37ee986529",
+      "special_tokens_map.json": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+      "tokenizer.json": "da0e79933b9ed51798a3ae27893d3c5fa4a201126cef75586296df9b4d2c62a0",
+      "tokenizer_config.json": "e1790949631401af1bfb6c9c7aeec7fcf612e274d73579d99f704faea40c8ba7",
+      "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+    },
+    "settings": {
+      "pooling": "mean",
+      "normalization": "l2",
+      "max_input_tokens": 512,
+      "dimension": 384,
+      "query_prefix": "",
+      "document_prefix": ""
+    }
+  },
+  "nomic-embed-v15": {
+    "source": "nomic-ai/nomic-embed-text-v1.5",
+    "config_digest": "4a17eef0cc969ea48e829fd900493b2a31ff3a1192c19640d9f2de12b2a150f1",
+    "layout_files": [
+      "modules.json",
+      "1_Pooling/config.json",
+      "sentence_bert_config.json"
+    ],
+    "layout_digest": "7c1ca26c9c76f591f3571d0975d6e36e472b62fc544720793c89e7dd03997289",
+    "weight_file": "model.safetensors",
+    "graphs": {
+      "onnx/model.onnx": "147d5aa88c2101237358e17796cf3a227cead1ec304ec34b465bb08e9d952965"
+    },
+    "processor_sha256": {
+      "1_Pooling/config.json": "3d6180f7233df2f529d65ea60c8db4af614fb78cbe99fd81103dcfeb9f8166a5",
+      "config.json": "9ab00bd92cee80a569f708140b7b6c1661a65891ff3765b1519e181ba2f2c92b",
+      "config_sentence_transformers.json": "482f42ca954f5a8d55bccbb437b8d6eb721ce19059c78330c815045ddd1a87eb",
+      "modules.json": "f93c503b32fa7bc2e186843f0add961caa14eb68f7be516e327df3cadbcd541a",
+      "sentence_bert_config.json": "9ee3935137f87c9ce6662ae17fe7afb7c9c64744a41247359fd228dc37e627b3",
+      "special_tokens_map.json": "5d5b662e421ea9fac075174bb0688ee0d9431699900b90662acd44b2a350503a",
+      "tokenizer.json": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+      "tokenizer_config.json": "d7e0000bcc80134debd2222220427e6bf5fa20a669f40a0d0d1409cc18e0a9bc",
+      "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+    },
+    "settings": {
+      "pooling": "mean",
+      "normalization": "layer_norm_l2",
+      "max_input_tokens": 512,
+      "dimension": 768,
+      "query_prefix": "search_query: ",
+      "document_prefix": "search_document: "
+    },
+    "weights_sha256": "9e7d262b1fe5ea350782829496efa831901b77486bbde1cea54a4c822d010d5c"
+  },
+  "contriever": {
+    "source": "facebook/contriever",
+    "config_digest": "d15192ec4b8f58a9e7ee74370b404803131568716a3f0f6cb5286355eda43ff0",
+    "layout_files": [],
+    "layout_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "weight_file": "pytorch_model.bin",
+    "graphs": {},
+    "processor_sha256": {
+      "config.json": "56dc991b1bc2b4c52208e2c4c88e46b9e4a31a4bbaa335f2319e3dcdb8ed33be",
+      "special_tokens_map.json": "303df45a03609e4ead04bc3dc1536d0ab19b5358db685b6f3da123d05ec200e3",
+      "tokenizer.json": "5fd1c882abbd30517dced455a2c9768945ec726b96727927e4959348d9de550b",
+      "tokenizer_config.json": "9a8ed9b01c8a56b555dcdc31cd526ba9e488cfc16ee5a101b3ce64af81d34f3d",
+      "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+    },
+    "settings": {
+      "pooling": "mean",
+      "normalization": "none",
+      "max_input_tokens": 512,
+      "dimension": 768,
+      "query_prefix": "",
+      "document_prefix": ""
+    },
+    "weights_sha256": "d0b6e2516913f812360475154323f50e2b1e1da0ce6a435175e08f218784c6fb"
+  },
+  "granite-english-r2": {
+    "source": "ibm-granite/granite-embedding-small-english-r2",
+    "config_digest": "68f9c94a9e334b682e485cff87888762e9ae8a18adba21a03b0bebc7330f78d6",
+    "layout_files": [
+      "modules.json",
+      "1_Pooling/config.json",
+      "sentence_bert_config.json"
+    ],
+    "layout_digest": "9d4df1002b0ae36bc006bc58b617d431c9b2af9683dca47fc9f869ff02653032",
+    "weight_file": "model.safetensors",
+    "graphs": {},
+    "processor_sha256": {
+      "1_Pooling/config.json": "7fae3727656cff4a760964a58f1e4b31695c97c75d2e26346df32a87d494bbca",
+      "config.json": "154518e6452854eb11123ce433d165f2773437aa0f36935d2204249b2c327198",
+      "modules.json": "0580fad756940809b1bc064ce1e7c1275c8b0dd80869562fe0abeb6f7059cb97",
+      "sentence_bert_config.json": "23aa234ef6021d513cdf56947c07aaa6977000d85dcd1fd423f650b3382a39ca",
+      "special_tokens_map.json": "ea97ecdbcc73713039d8d64dbb05e3689495c96657fbd9a18f5bed381be81049",
+      "tokenizer.json": "6c8aaa9a542084f2457eab775d4eeb51f92a70c0fd9de28d5edb0ddec3c08d30",
+      "tokenizer_config.json": "c16f1b07f93d05be753ec0acf8cb511d895a8bdb09669f6b156df81e3f96c2eb"
+    },
+    "settings": {
+      "pooling": "cls",
+      "normalization": "l2",
+      "max_input_tokens": 512,
+      "dimension": 384,
+      "query_prefix": "",
+      "document_prefix": ""
+    },
+    "weights_sha256": "dcbfaf2ee50d358763cbc0c08e5b045ecbf6aeb02dc0e86ffb910029bf9ebb5f"
+  },
+  "arctic-large-v2": {
+    "hidden_output": "token_embeddings",
+    "source": "Snowflake/snowflake-arctic-embed-l-v2.0",
+    "config_digest": "e51e83a7e2b8296046dcb42af2a47d4a5663d8253a74ba5532d4cc83c7cceb04",
+    "layout_files": [
+      "modules.json",
+      "1_Pooling/config.json"
+    ],
+    "layout_digest": "b281eae0afa0122587bcf35914cd354df4c6bbf54d36c1e725a336f70bb0df92",
+    "weight_file": "model.safetensors",
+    "graphs": {
+      "onnx/model.onnx": "f74aa79745ccfb1e75daa7e8e6552a78402d4de193eb8ca67a931358d3e0a25e",
+      "onnx/model.onnx_data": "fe7d75ff258fbda10a6bea63c5422df5579d625355b1aca69ba6923c0ba604a9"
+    },
+    "processor_sha256": {
+      "1_Pooling/config.json": "13e69897522ee8255104483ed9f219465d1be3936654a54a318758738052789e",
+      "config.json": "706f5d1eb9ddf64b5d3067c562b893b80ad1022db7f68c20eb07ff24d33b6c15",
+      "config_sentence_transformers.json": "e4037d7ad09d5c33b4c8b132e485f2fc0866707688ce46d2c642f066be1d3bd4",
+      "modules.json": "84e40c8e006c9b1d6c122e02cba9b02458120b5fb0c87b746c41e0207cf642cf",
+      "sentencepiece.bpe.model": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865",
+      "special_tokens_map.json": "8c785abebea9ae3257b61681b4e6fd8365ceafde980c21970d001e834cf10835",
+      "tokenizer.json": "39feb9863a378165ab9c5c689047203d789422966c0c58721c5309fd039a8edc",
+      "tokenizer_config.json": "cb058b4c5c0c08738eb028c2ae82ed55cd84ce8999ece76b13472af80f0f77f1"
+    },
+    "settings": {
+      "pooling": "cls",
+      "normalization": "l2",
+      "max_input_tokens": 512,
+      "dimension": 1024,
+      "query_prefix": "query: ",
+      "document_prefix": ""
+    },
+    "weights_sha256": "21bf1a120b1c6562aeec379dfa9039b0d360591c784cb1c6786e87256b738ee1"
+  },
+  "xenova-minilm": {
+    "source": "Xenova/all-MiniLM-L6-v2",
+    "config_digest": "85dcf909264b0ce6349e8cbc0b9afaf4f8be603c73fd2733bea7c6de23f7fcf3",
+    "layout_files": [],
+    "layout_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "weight_file": null,
+    "graphs": {
+      "onnx/model.onnx": "759c3cd2b7fe7e93933ad23c4c9181b7396442a2ed746ec7c1d46192c469c46e"
+    },
+    "processor_sha256": {
+      "config.json": "7135149f7cffa1a573466c6e4d8423ed73b62fd2332c575bf738a0d033f70df7",
+      "special_tokens_map.json": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+      "tokenizer.json": "da0e79933b9ed51798a3ae27893d3c5fa4a201126cef75586296df9b4d2c62a0",
+      "tokenizer_config.json": "9261e7d79b44c8195c1cada2b453e55b00aeb81e907a6664974b4d7776172ab3",
+      "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+    },
+    "settings": {
+      "pooling": "mean",
+      "normalization": "l2",
+      "max_input_tokens": 256,
+      "dimension": 384,
+      "query_prefix": "",
+      "document_prefix": ""
+    }
+  },
+  "bge-m3-dense": {
+    "source": "BAAI/bge-m3",
+    "config_digest": "fd3a6e29010e43cc45b1bf667c42f460a186772f382e432887c7ae774206f11f",
+    "layout_files": [
+      "modules.json",
+      "1_Pooling/config.json",
+      "sentence_bert_config.json"
+    ],
+    "layout_digest": "f105c7aa7b7f848ec69d6527bd8ac5cc26e10ff86df7ea4a759da51d6bbc556d",
+    "weight_file": "pytorch_model.bin",
+    "graphs": {
+      "onnx/model.onnx": "f84251230831afb359ab26d9fd37d5936d4d9bb5d1d5410e66442f630f24435b",
+      "onnx/model.onnx_data": "1eebfb28493f67bba03ce0ef64bfdc7fc5a3bd9d7493f818bb1d78cd798416b4"
+    },
+    "processor_sha256": {
+      "1_Pooling/config.json": "e54c164a07274f2eb45bb724f54a79d1efcc90c41573887cd9a29aeee0597352",
+      "config.json": "26159e7ad065073448460117eb24b7a4572f6f4e78eadff65dc0a11c052449fa",
+      "config_sentence_transformers.json": "1eef72430e7194a1e59680e635aed81ffa083f05668dbc5bb1c56c04c0999c38",
+      "modules.json": "84e40c8e006c9b1d6c122e02cba9b02458120b5fb0c87b746c41e0207cf642cf",
+      "sentence_bert_config.json": "eb9b44b13c0f52a3b3685c3b1cbdea1ba8b04bea123b98f61610048940776eb1",
+      "sentencepiece.bpe.model": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865",
+      "special_tokens_map.json": "8c785abebea9ae3257b61681b4e6fd8365ceafde980c21970d001e834cf10835",
+      "tokenizer.json": "21106b6d7dab2952c1d496fb21d5dc9db75c28ed361a05f5020bbba27810dd08",
+      "tokenizer_config.json": "a62b2b6784f990259fddef5f16388693a8043be4f69179e6a5257eeb3f9abac4"
+    },
+    "settings": {
+      "pooling": "cls",
+      "normalization": "l2",
+      "max_input_tokens": 512,
+      "dimension": 1024,
+      "query_prefix": "",
+      "document_prefix": "",
+      "representation": "dense"
+    },
+    "weights_sha256": "b5e0ce3470abf5ef3831aa1bd5553b486803e83251590ab7ff35a117cf6aad38",
+    "hidden_output": "token_embeddings"
+  },
+  "qwen3-embedding-06b": {
+    "source": "Qwen/Qwen3-Embedding-0.6B",
+    "config_digest": "f15f1d7cd6fb7356f63745a1965de0bdd1dfdd1b5728f1e38def317c84530512",
+    "layout_files": [
+      "modules.json",
+      "1_Pooling/config.json"
+    ],
+    "layout_digest": "74ab6ad33c9e356ce6ad2f5e9eed3a77ba388358a57e685466c5b706374751a8",
+    "weights_sha256": "0437e45c94563b09e13cb7a64478fc406947a93cb34a7e05870fc8dcd48e23fd",
+    "graphs": {},
+    "export_files": [
+      "onnx/model.onnx",
+      "onnx/weights.bin"
+    ],
+    "processor_sha256": {
+      "1_Pooling/config.json": "37bf193fa101f19101bfad9c31d3eb0f786e247b7b1e5cb7f007d730eed1ddbd",
+      "config.json": "b5bf1f51fc45be473a54718cef92448d90a1be001bf9b9a44b8c7f10a19feaa9",
+      "config_sentence_transformers.json": "10667c72ddb772627bf1780cb7f86af8e2ae0032b8c243c731172064105c6961",
+      "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+      "modules.json": "84e40c8e006c9b1d6c122e02cba9b02458120b5fb0c87b746c41e0207cf642cf",
+      "tokenizer.json": "def76fb086971c7867b829c23a26261e38d9d74e02139253b38aeb9df8b4b50a",
+      "tokenizer_config.json": "253153d0738ceb4c668d2eff957714dd2bea0b56de772a9fdccd96cbf517e6a0",
+      "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    },
+    "settings": {
+      "pooling": "last_token",
+      "normalization": "l2",
+      "max_input_tokens": 512,
+      "dimension": 1024,
+      "query_prefix": "Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery:",
+      "document_prefix": "",
+      "padding_side": "left"
+    }
+  },
+  "gte-multilingual-base": {
+    "source": "Alibaba-NLP/gte-multilingual-base",
+    "config_digest": "c911a4ab07cad24760a05c6d8ad1d0cbd76cd2927c05866dc8d05f52a86f0e13",
+    "layout_digest": "9bbb1f14439872e2dd5fb8e4ac3b0ef802088e28ec27703da0a4445b641f109b",
+    "weights_sha256": "f5a35a10faa54da7717870af1517c9b41e9bd8e3880bc5a8e9363d4c3c63e9b0",
+    "graphs": {},
+    "processor_sha256": {
+      "1_Pooling/config.json": "c9bef85e8bbf4b2eab4941b3fb62bd33f88686748b478f2e264d256472d9643b",
+      "config.json": "5429ee3c3e642201d2147e95c59a96fc7fda0f82fcb47c9ce96bd5ebce889bdd",
+      "modules.json": "84e40c8e006c9b1d6c122e02cba9b02458120b5fb0c87b746c41e0207cf642cf",
+      "sentence_bert_config.json": "23aa234ef6021d513cdf56947c07aaa6977000d85dcd1fd423f650b3382a39ca",
+      "special_tokens_map.json": "8c785abebea9ae3257b61681b4e6fd8365ceafde980c21970d001e834cf10835",
+      "tokenizer.json": "f59925fcb90c92b894cb93e51bb9b4a6105c5c249fe54ce1c704420ac39b81af",
+      "tokenizer_config.json": "24cebbf2ef20fc317256e03e52ac7b2ca326586f946a8427ecac036332bf0933"
+    },
+    "settings": {
+      "pooling": "cls",
+      "normalization": "l2",
+      "max_input_tokens": 512,
+      "dimension": 768,
+      "query_prefix": "",
+      "document_prefix": ""
+    }
+  }
+}

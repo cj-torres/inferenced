@@ -12,7 +12,8 @@ def test_catalog_is_offline_and_uses_immutable_pins(tmp_path, monkeypatch, capsy
     opts = ["--state-dir", str(tmp_path)]
     assert cli.main([*opts, "catalog"]) == 0
     models = json.loads(capsys.readouterr().out)["models"]
-    names = [name for row in models for name in [row["repository"], *row["aliases"]]]
+    names = [name for row in models for name in set([row["name"], *row["aliases"]])]
+    assert not set(names).intersection(row["repository"] for row in models)
     assert len(set(names)) == len(names)
     qwen = next(row for row in models if "qwen" in row["aliases"])
     assert (qwen["repository"], qwen["pack"], qwen["task"]) == ("Qwen/Qwen3-VL-2B-Instruct", "qwen3vl", "generation")
@@ -149,3 +150,12 @@ def test_daemon_cannot_select_install_directory_or_version(tmp_path, monkeypatch
     monkeypatch.setattr(cli, "resolve", lambda *args: pytest.fail("started a model download"))
     assert cli.main(["--state-dir", str(tmp_path), "install", "siglip2", "--recipe-root", str(tmp_path / "local")])
     assert expected_error in capsys.readouterr().err
+
+
+def test_clip_repository_default_and_explicit_task_shortcuts():
+    rows = cli.catalog()
+    for repo in ("openai/clip-vit-base-patch32", "openai/clip-vit-large-patch14",
+                 "laion/CLIP-ViT-B-32-laion2B-s34B-b79K"):
+        assert cli.catalog_entry(rows, repo)["task"] == "scoring"
+        for entry in [row for row in rows if row["repository"] == repo]:
+            assert cli.catalog_entry(rows, entry["name"]) == entry

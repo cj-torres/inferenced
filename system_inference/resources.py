@@ -119,6 +119,10 @@ class WorkerResources:
     def status(self):
         return {"contained": self.contained, "reason": self.reason, "parent_memory_max_bytes": self.parent_memory_max_bytes}
 
+    @property
+    def memory_ceiling(self):
+        return min(self.memory_budget_bytes, self.parent_memory_max_bytes or self.memory_budget_bytes)
+
     def reserve(self, key, memory_bytes, pids=64):
         if not self.prepared:
             self.prepare()
@@ -126,8 +130,7 @@ class WorkerResources:
             raise ResourceError("Invalid worker resource reservation")
         if key in self.handles:
             raise ResourceError("Worker reservation already exists")
-        ceiling = self.parent_memory_max_bytes or self.memory_budget_bytes
-        if sum(h.memory_bytes for h in self.handles.values() if not h.removed) + memory_bytes > ceiling:
+        if sum(h.memory_bytes for h in self.handles.values() if not h.removed) + memory_bytes > self.memory_ceiling:
             raise ResourceError("Worker memory reservations exceed the service budget")
         if not self.contained:
             if self.production:

@@ -45,8 +45,11 @@ async def run(pool,job,module,arguments,*,runtime,memory_bytes,read_dirs=(),writ
             occupied+=sum(w.entry.get('device_memory_bytes',0) for w in broker.sessions.values() if (w.state in ('READY','LOADING') or w.device_reclamation_pending) and w.entry['execution']['device'].get('id')==device.id)
             if not device.memory_free or device.memory_free<device_memory_bytes+512*1024**2 or occupied+device_memory_bytes>broker.config.get('device_budgets',{}).get(device.id,0):
                 raise Fault('RESOURCE_EXHAUSTED','Preparation GPU memory is unavailable',True)
-        while sum(h.memory_bytes for h in broker.resources.handles.values() if not h.removed)+memory_bytes>broker.config['limits']['memory_bytes']-128*1024**2:
-            idle=[w for w in [*pool.sessions.values(),*broker.sessions.values()] if w.state=='READY' and not w.running and not w.lease_count and not broker.is_pinned(w)]
+        room = broker.worker_memory_room()
+        if memory_bytes > room:
+            raise Fault('RESOURCE_EXHAUSTED','Preparation exceeds the effective service memory budget')
+        while sum(h.memory_bytes for h in broker.resources.handles.values() if not h.removed)+memory_bytes > room:
+            idle=[w for w in [*pool.sessions.values(),*broker.sessions.values()] if broker.evictable(w)]
             if not idle:raise Fault('RESOURCE_EXHAUSTED','Preparation is waiting for unreserved model memory',True)
             await min(idle,key=lambda w:w.last_used).kill(graceful=True)
         handle=broker.resources.reserve('preparation-'+secrets.token_hex(16),memory_bytes,pids=192)

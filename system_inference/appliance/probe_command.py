@@ -2,7 +2,6 @@
 import argparse,json
 from pathlib import Path
 import time
-from PIL import Image
 from .media import Context,probe,CODECS
 from .catalogue import atomic_json
 from ..protocol import Fault
@@ -15,6 +14,7 @@ def main():
         for value in request:
             path=value['path'];part=value['part'];kind=part['type']
             if kind=='image':
+                from PIL import Image
                 with Image.open(path) as image:
                     if image.format not in ('JPEG','PNG','WEBP') or getattr(image,'n_frames',1)!=1:raise Fault('UNSUPPORTED_FORMAT','Expected a supported still image')
                     width,height=image.size

@@ -1,0 +1,1 @@
+"""Sealed CPU CLAP workers."""

@@ -412,6 +412,15 @@ class Supervisor:
     def is_pinned(self,worker):
         if worker.profile not in self.config['warm_profiles']:return False
         return next((w for w in self.sessions.values() if w.profile==worker.profile and w.state in ('READY','LOADING')),None) is worker
+
+    def evictable(self, worker):
+        return (worker.state == 'READY' and not worker.lease_count and not worker.running
+                and not self.is_pinned(worker) and not worker.reclamation_pending
+                and not getattr(worker, 'device_reclamation_pending', False))
+
+    def worker_memory_room(self):
+        return min(self.config['limits']['memory_bytes'], self.resources.memory_ceiling) - 128*MiB
+
     def placement(self,profile,hint='auto',workload='interactive',constraints=None):
         candidates=self.registry.candidates(profile)
         from .hardware import placement_constraints
@@ -437,10 +446,11 @@ class Supervisor:
         # Reserve capacity against all unleased/unevictable and unreclaimed workers before ranking.
         blocked=[w for w in self.sessions.values() if w.state in ('READY','LOADING') and (w.lease_count or w.running or self.is_pinned(w) or w.state=='LOADING') or w.reclamation_pending]
         occupied=sum(getattr(w,'entry',self.registry.get(w.profile))['load_memory_bytes'] for w in blocked)
-        occupied+=sum(w.variant['memory_bytes'] for w in native)
-        room=self.config['limits']['memory_bytes']-128*MiB
+        native_blocked=[w for w in native if not self.evictable(w)]
+        occupied+=sum(w.variant['memory_bytes'] for w in native_blocked)
+        room=self.worker_memory_room()
         prior_candidates=candidates
-        candidates=[e for e in candidates if any(getattr(w,'entry',{}).get('certificate',{}).get('execution_id')==e['certificate']['execution_id'] for w in blocked) or (occupied+e['load_memory_bytes']<=room and len(blocked)+len(native)<self.config['limits']['max_sessions'])]
+        candidates=[e for e in candidates if any(getattr(w,'entry',{}).get('certificate',{}).get('execution_id')==e['certificate']['execution_id'] for w in blocked) or (occupied+e['load_memory_bytes']<=room and len(blocked)+len(native_blocked)<self.config['limits']['max_sessions'])]
         if prior_candidates and not candidates:raise Fault('RESOURCE_EXHAUSTED','No requested execution fits host capacity',True)
         measured=[self.measurements.estimate(e) for e in candidates if 'performance' in e]
         if not measured and len(candidates)==1 and candidates[0]['execution']['provider']=='CPUExecutionProvider' and hint!='accelerator_required' and not kind:
@@ -470,10 +480,15 @@ class Supervisor:
                 active=[(k,w) for k,w in self.sessions.items() if w.state in ('READY','LOADING')]
                 native=[w for w in getattr(self,'native_sessions',{}).values() if w.state in ('READY','LOADING') or w.reclamation_pending]
                 def reservation(k,w):return getattr(w,'entry',self.registry.get(w.profile))['load_memory_bytes']
-                while len(active)+len(native)>=limits['max_sessions'] or sum(reservation(k,w) for k,w in active)+sum(w.variant['memory_bytes'] for w in native)+required>limits['memory_bytes']-128*MiB:
-                    candidates=[(k,w) for k,w in active if not w.lease_count and not w.running and not self.is_pinned(w) and w.state=='READY']
+                while len(active)+len(native)>=limits['max_sessions'] or sum(reservation(k,w) for k,w in active)+sum(w.variant['memory_bytes'] for w in native)+required>self.worker_memory_room():
+                    candidates=[w for _,w in active if self.evictable(w)] + [w for w in native if self.evictable(w)]
                     if not candidates:raise Fault('RESOURCE_EXHAUSTED','All model capacity is reserved',True)
-                    victim_key,victim=min(candidates,key=lambda x:x[1].last_used);await victim.kill(graceful=True);active=[x for x in active if x[0]!=victim_key]
+                    victim=min(candidates,key=lambda w:w.last_used)
+                    await victim.kill(graceful=True)
+                    if victim.reclamation_pending:
+                        raise Fault('RESOURCE_EXHAUSTED','Worker memory is still being reclaimed',True)
+                    active=[(k,w) for k,w in active if w is not victim]
+                    native=[w for w in native if w is not victim]
                 worker=Worker(self,profile);worker.entry=entry;worker.selection=reason;self.sessions[key]=worker
                 task=asyncio.create_task(worker.start());self.loading[key]=task
                 task.add_done_callback(lambda t,k=key:self.loading.pop(k,None))

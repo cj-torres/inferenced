@@ -1,0 +1,6 @@
+# CTC speech qualification recordings
+
+These two recordings and their transcripts come from Google’s [FLEURS dataset](https://huggingface.co/datasets/google/fleurs), by Alexis Conneau and coauthors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). inferenced converts the development recordings from float PCM to 16-bit mono PCM at their original 16 kHz sampling rate. Each recorded utterance retains its original duration.
+
+- `ja.wav` uses `dev/10339149383603832153.wav` from the [ja_jp development archive](https://huggingface.co/datasets/google/fleurs/blob/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/ja_jp/audio/dev.tar.gz). The [published transcript](https://huggingface.co/datasets/google/fleurs/blob/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/ja_jp/dev.tsv) is “興味をそそられる村を30分ほど散策するのは価値があります。”
+- `pt.wav` uses `dev/10165966771567591302.wav` from the [pt_br development archive](https://huggingface.co/datasets/google/fleurs/blob/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/pt_br/audio/dev.tar.gz). The [published transcript](https://huggingface.co/datasets/google/fleurs/blob/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/pt_br/dev.tsv) is “Então, Lakkha Singh tomou a frente para cantar os bhajans.”

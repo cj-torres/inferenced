@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "inferenced-recipe-masked-lm"
+version = "0.4.2rc4"
+description = "Offline masked language candidate scoring for inferenced"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["jsonschema==4.26.0"]
+
+[project.optional-dependencies]
+serve = [
+    "numpy>=1.26,<3",
+    "onnx==1.19.0",
+    "onnxruntime==1.29.0",
+    "tokenizers==0.22.2",
+    "sentencepiece==0.2.1",
+]
+reference = [
+    "numpy>=1.26,<3",
+    "onnx==1.19.0",
+    "torch==2.11.0",
+    "transformers==5.5.0",
+    "tokenizers==0.22.2",
+    "sentencepiece==0.2.1",
+]
+
+[tool.setuptools]
+packages = ["inferenced_recipe_masked_lm"]
+
+[tool.setuptools.package-data]
+inferenced_recipe_masked_lm = ["fixtures/*.json"]
+
+[tool.setuptools.exclude-package-data]
+"*" = ["README_FIRST.md"]

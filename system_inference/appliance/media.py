@@ -118,7 +118,7 @@ def image(path, context):
     return result
 
 
-def audio(path, context, *, sample_rate=16000, time_range=None, track=None):
+def audio(path, context, *, sample_rate=16000, time_range=None, track=None, max_seconds=None):
     metadata = probe(path, context)
     streams = [s for s in metadata['streams'] if s['codec_type'] == 'audio']
     if track is not None:
@@ -131,6 +131,8 @@ def audio(path, context, *, sample_rate=16000, time_range=None, track=None):
     start, end = (time_range['start_seconds'], time_range['end_seconds']) if time_range else (0,metadata['duration'])
     if not 0 <= start < end <= metadata['duration']+.001:
         raise Fault('INPUT_LIMIT', 'Audio range exceeds actual duration')
+    if max_seconds is not None and end - start > max_seconds:
+        raise Fault('INPUT_LIMIT', f'Audio selection exceeds {max_seconds} seconds')
     context.reserve(math.ceil((end-start+1)*sample_rate)*4*3)
     command = ['/usr/bin/ffmpeg','-v','error','-threads','1','-protocol_whitelist','file,pipe',
                '-format_whitelist','wav,flac,mp3,ogg,mov,matroska,webm','-i',str(path),'-ss',str(start),'-t',str(end-start),

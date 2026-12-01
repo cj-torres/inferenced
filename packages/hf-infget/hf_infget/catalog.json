@@ -72,5 +72,615 @@
       "bge-small",
       "bge-small-en-v1.5"
     ]
+  },
+  {
+    "repository": "cross-encoder/ms-marco-MiniLM-L6-v2",
+    "revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a",
+    "model_class": "Text reranking",
+    "recipe_id": "ms-marco-minilm-l6.v1",
+    "task": "scoring",
+    "target": "cpu",
+    "name": "ms-marco-minilm-l6",
+    "aliases": [
+      "ms-marco-reranker"
+    ],
+    "preparation": "export-onnx-from-source",
+    "pack": "text_embedding"
+  },
+  {
+    "repository": "BAAI/bge-reranker-v2-m3",
+    "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+    "model_class": "Text reranking",
+    "recipe_id": "bge-reranker-v2-m3.v1",
+    "task": "scoring",
+    "target": "cpu",
+    "name": "bge-reranker-v2-m3",
+    "aliases": [
+      "bge-reranker"
+    ],
+    "preparation": "export-onnx-from-source",
+    "pack": "text_embedding"
+  },
+  {
+    "repository": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+    "model_class": "Text embedding",
+    "recipe_id": "multilingual-minilm-l12.v1",
+    "task": "embedding",
+    "target": "cpu",
+    "name": "paraphrase-multilingual-minilm-l12-v2",
+    "preparation": "verify-upstream-onnx",
+    "pack": "text_embedding",
+    "aliases": []
+  },
+  {
+    "repository": "sentence-transformers/all-mpnet-base-v2",
+    "revision": "e8c3b32edf5434bc2275fc9bab85f82640a19130",
+    "model_class": "Text embedding",
+    "recipe_id": "all-mpnet-base.v1",
+    "task": "embedding",
+    "target": "cpu",
+    "name": "all-mpnet-base-v2",
+    "preparation": "verify-upstream-onnx",
+    "pack": "text_embedding",
+    "aliases": []
+  },
+  {
+    "repository": "BAAI/bge-large-en-v1.5",
+    "revision": "d4aa6901d3a41ba39fb536a557fa166f842b0e09",
+    "model_class": "Text embedding",
+    "recipe_id": "bge-large-en.v1",
+    "task": "embedding",
+    "target": "cpu",
+    "name": "bge-large-en-v1.5",
+    "preparation": "verify-upstream-onnx",
+    "pack": "text_embedding",
+    "aliases": []
+  },
+  {
+    "repository": "intfloat/multilingual-e5-small",
+    "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+    "model_class": "Text embedding",
+    "recipe_id": "multilingual-e5-small.v1",
+    "task": "embedding",
+    "target": "cpu",
+    "name": "multilingual-e5-small",
+    "preparation": "verify-upstream-onnx",
+    "pack": "text_embedding",
+    "aliases": []
+  },
+  {
+    "repository": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+    "revision": "4328cf26390c98c5e3c738b4460a05b95f4911f5",
+    "model_class": "Text embedding",
+    "recipe_id": "multilingual-mpnet.v1",
+    "task": "embedding",
+    "target": "cpu",
+    "name": "paraphrase-multilingual-mpnet-base-v2",
+    "preparation": "verify-upstream-onnx",
+    "pack": "text_embedding",
+    "aliases": []
+  },
+  {
+    "repository": "BAAI/bge-base-en-v1.5",
+    "revision": "a5beb1e3e68b9ab74eb54cfd186867f64f240e1a",
+    "model_class": "Text embedding",
+    "recipe_id": "bge-base-en.v1",
+    "task": "embedding",
+    "target": "cpu",
+    "name": "bge-base-en-v1.5",
+    "preparation": "verify-upstream-onnx",
+    "pack": "text_embedding",
+    "aliases": []
+  },
+  {
+    "repository": "intfloat/multilingual-e5-large",
+    "revision": "3d7cfbdacd47fdda877c5cd8a79fbcc4f2a574f3",
+    "model_class": "Text embedding",
+    "recipe_id": "multilingual-e5-large.v1",
+    "task": "embedding",
+    "target": "cpu",
+    "name": "multilingual-e5-large",
+    "preparation": "verify-upstream-onnx",
+    "pack": "text_embedding",
+    "aliases": []
+  },
+  {
+    "repository": "intfloat/multilingual-e5-base",
+    "revision": "d128750597153bb5987e10b1c3493a34e5a4502a",
+    "model_class": "Text embedding",
+    "recipe_id": "multilingual-e5-base.v1",
+    "task": "embedding",
+    "target": "cpu",
+    "name": "multilingual-e5-base",
+    "preparation": "verify-upstream-onnx",
+    "pack": "text_embedding",
+    "aliases": []
+  },
+  {
+    "repository": "thenlper/gte-small",
+    "revision": "17e1f347d17fe144873b1201da91788898c639cd",
+    "model_class": "Text embedding",
+    "recipe_id": "gte-small.v1",
+    "task": "embedding",
+    "target": "cpu",
+    "name": "gte-small",
+    "preparation": "verify-upstream-onnx",
+    "pack": "text_embedding",
+    "aliases": []
+  },
+  {
+    "repository": "nomic-ai/nomic-embed-text-v1.5",
+    "revision": "e9b6763023c676ca8431644204f50c2b100d9aab",
+    "model_class": "Text embedding",
+    "recipe_id": "nomic-embed-v15.v1",
+    "task": "embedding",
+    "target": "cpu",
+    "name": "nomic-embed-text-v1.5",
+    "preparation": "verify-upstream-onnx",
+    "pack": "text_embedding",
+    "aliases": []
+  },
+  {
+    "repository": "facebook/contriever",
+    "revision": "2bd46a25019aeea091fd42d1f0fd4801675cf699",
+    "model_class": "Text embedding",
+    "recipe_id": "contriever.v1",
+    "task": "embedding",
+    "target": "cpu",
+    "name": "contriever",
+    "preparation": "export-onnx-from-source",
+    "pack": "text_embedding",
+    "aliases": []
+  },
+  {
+    "repository": "ibm-granite/granite-embedding-small-english-r2",
+    "revision": "2ab6fa8ea2d674564defd37171ae19079b864b33",
+    "model_class": "Text embedding",
+    "recipe_id": "granite-english-r2.v1",
+    "task": "embedding",
+    "target": "cpu",
+    "name": "granite-embedding-small-english-r2",
+    "preparation": "export-onnx-from-source",
+    "pack": "text_embedding",
+    "aliases": []
+  },
+  {
+    "repository": "Snowflake/snowflake-arctic-embed-l-v2.0",
+    "revision": "ac6544c8a46e00af67e330e85a9028c66b8cfd9a",
+    "model_class": "Text embedding",
+    "recipe_id": "arctic-large-v2.v1",
+    "task": "embedding",
+    "target": "cpu",
+    "name": "snowflake-arctic-embed-l-v2.0",
+    "preparation": "verify-upstream-onnx",
+    "pack": "text_embedding",
+    "aliases": []
+  },
+  {
+    "repository": "Xenova/all-MiniLM-L6-v2",
+    "revision": "751bff37182d3f1213fa05d7196b954e230abad9",
+    "model_class": "Text embedding",
+    "recipe_id": "xenova-minilm.v1",
+    "task": "embedding",
+    "target": "cpu",
+    "name": "xenova-all-minilm-l6-v2",
+    "preparation": "verify-upstream-onnx",
+    "pack": "text_embedding",
+    "aliases": []
+  },
+  {
+    "repository": "BAAI/bge-m3",
+    "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+    "model_class": "Dense text embedding",
+    "recipe_id": "bge-m3-dense.v1",
+    "task": "embedding",
+    "target": "cpu",
+    "name": "bge-m3-dense",
+    "preparation": "verify-upstream-onnx",
+    "pack": "text_embedding",
+    "aliases": []
+  },
+  {
+    "repository": "Qwen/Qwen3-Embedding-0.6B",
+    "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+    "model_class": "Text embedding",
+    "recipe_id": "qwen3-embedding-06b.v1",
+    "task": "embedding",
+    "target": "cpu",
+    "name": "qwen3-embedding-0.6b",
+    "preparation": "export-onnx-from-source",
+    "pack": "text_embedding",
+    "aliases": []
+  },
+  {
+    "repository": "Alibaba-NLP/gte-multilingual-base",
+    "revision": "6dde5e2ebcac02a5459a3cf310346901fa1dc8ff",
+    "model_class": "Text embedding",
+    "recipe_id": "gte-multilingual-base.v1",
+    "task": "embedding",
+    "target": "cpu",
+    "name": "gte-multilingual-base",
+    "preparation": "export-onnx-from-source",
+    "pack": "gte_embedding",
+    "aliases": []
+  },
+  {
+    "repository": "google-bert/bert-base-uncased",
+    "revision": "86b5e0934494bd15c9632b12f734a8a67f723594",
+    "model_class": "Masked token candidate scoring",
+    "recipe_id": "bert-base-uncased-mask.v1",
+    "task": "scoring",
+    "target": "cpu",
+    "name": "bert-base-uncased-mask",
+    "preparation": "export-onnx-from-source",
+    "pack": "masked_lm",
+    "aliases": [
+      "bert-base-uncased"
+    ]
+  },
+  {
+    "repository": "FacebookAI/xlm-roberta-base",
+    "revision": "e73636d4f797dec63c3081bb6ed5c7b0bb3f2089",
+    "model_class": "Masked token candidate scoring",
+    "recipe_id": "xlm-roberta-base-mask.v1",
+    "task": "scoring",
+    "target": "cpu",
+    "name": "xlm-roberta-base-mask",
+    "preparation": "export-onnx-from-source",
+    "pack": "masked_lm",
+    "aliases": [
+      "xlm-roberta-base"
+    ]
+  },
+  {
+    "repository": "FacebookAI/roberta-base",
+    "revision": "e2da8e2f811d1448a5b465c236feacd80ffbac7b",
+    "model_class": "Masked token candidate scoring",
+    "recipe_id": "roberta-base-mask.v1",
+    "task": "scoring",
+    "target": "cpu",
+    "name": "roberta-base-mask",
+    "preparation": "export-onnx-from-source",
+    "pack": "masked_lm",
+    "aliases": [
+      "roberta-base"
+    ]
+  },
+  {
+    "repository": "distilbert/distilbert-base-uncased",
+    "revision": "12040accade4e8a0f71eabdb258fecc2e7e948be",
+    "model_class": "Masked token candidate scoring",
+    "recipe_id": "distilbert-base-uncased-mask.v1",
+    "task": "scoring",
+    "target": "cpu",
+    "name": "distilbert-base-uncased-mask",
+    "preparation": "export-onnx-from-source",
+    "pack": "masked_lm",
+    "aliases": [
+      "distilbert-base-uncased"
+    ]
+  },
+  {
+    "repository": "FacebookAI/roberta-large",
+    "revision": "722cf37b1afa9454edce342e7895e588b6ff1d59",
+    "model_class": "Masked token candidate scoring",
+    "recipe_id": "roberta-large-mask.v1",
+    "task": "scoring",
+    "target": "cpu",
+    "name": "roberta-large-mask",
+    "preparation": "export-onnx-from-source",
+    "pack": "masked_lm",
+    "aliases": [
+      "roberta-large"
+    ]
+  },
+  {
+    "repository": "FacebookAI/xlm-roberta-large",
+    "revision": "c23d21b0620b635a76227c604d44e43a9f0ee389",
+    "model_class": "Masked token candidate scoring",
+    "recipe_id": "xlm-roberta-large-mask.v1",
+    "task": "scoring",
+    "target": "cpu",
+    "name": "xlm-roberta-large-mask",
+    "preparation": "export-onnx-from-source",
+    "pack": "masked_lm",
+    "aliases": [
+      "xlm-roberta-large"
+    ]
+  },
+  {
+    "repository": "microsoft/mdeberta-v3-base",
+    "revision": "a0484667b22365f84929a935b5e50a51f71f159d",
+    "model_class": "Masked token candidate scoring",
+    "recipe_id": "mdeberta-v3-base-generator-mask.v1",
+    "task": "scoring",
+    "target": "cpu",
+    "name": "mdeberta-v3-base-generator-mask",
+    "preparation": "export-onnx-from-source",
+    "pack": "masked_lm",
+    "aliases": [
+      "mdeberta-v3-base"
+    ]
+  },
+  {
+    "repository": "openai-community/gpt2",
+    "revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+    "model_class": "Greedy text generation",
+    "recipe_id": "gpt2-greedy.v1",
+    "name": "gpt2-greedy",
+    "task": "generation",
+    "target": "cpu",
+    "preparation": "published-onnx",
+    "pack": "causal_lm",
+    "aliases": [
+      "gpt2"
+    ]
+  },
+  {
+    "repository": "facebook/opt-125m",
+    "revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+    "model_class": "Greedy text generation",
+    "recipe_id": "opt-125m-greedy.v1",
+    "name": "opt-125m-greedy",
+    "task": "generation",
+    "target": "cpu",
+    "preparation": "export-onnx-from-source",
+    "pack": "causal_lm",
+    "aliases": [
+      "opt-125m"
+    ]
+  },
+  {
+    "repository": "Qwen/Qwen3-0.6B",
+    "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "model_class": "Greedy text generation",
+    "recipe_id": "qwen3-0.6b-greedy.v1",
+    "name": "qwen3-0.6b-greedy",
+    "task": "generation",
+    "target": "cpu",
+    "preparation": "export-onnx-from-source",
+    "pack": "causal_lm",
+    "aliases": [
+      "qwen3-0.6b"
+    ]
+  },
+  {
+    "repository": "Qwen/Qwen2.5-1.5B-Instruct",
+    "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "model_class": "Greedy text generation",
+    "recipe_id": "qwen2.5-1.5b-greedy.v1",
+    "task": "generation",
+    "target": "cpu",
+    "name": "qwen2.5-1.5b-greedy",
+    "preparation": "export-onnx-from-source",
+    "pack": "causal_lm",
+    "aliases": [
+      "qwen2.5-1.5b-instruct"
+    ]
+  },
+  {
+    "repository": "openai/whisper-base",
+    "revision": "e37978b90ca9030d5170a5c07aadb050351a65bb",
+    "model_class": "Speech transcription",
+    "recipe_id": "whisper.v1",
+    "task": "transcription",
+    "target": "cpu",
+    "name": "whisper-base",
+    "aliases": [
+      "whisper-base"
+    ],
+    "preparation": "export-onnx-from-source",
+    "pack": "whisper"
+  },
+  {
+    "repository": "openai/whisper-small",
+    "revision": "973afd24965f72e36ca33b3055d56a652f456b4d",
+    "model_class": "Speech transcription",
+    "recipe_id": "whisper.v1",
+    "task": "transcription",
+    "target": "cpu",
+    "name": "whisper-small",
+    "aliases": [
+      "whisper-small"
+    ],
+    "preparation": "export-onnx-from-source",
+    "pack": "whisper"
+  },
+  {
+    "repository": "openai/clip-vit-base-patch32",
+    "revision": "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
+    "model_class": "CLIP image-text retrieval",
+    "recipe_id": "clip-base-p32.v1",
+    "task": "scoring",
+    "target": "cpu",
+    "name": "clip-base-p32-score",
+    "aliases": [
+      "clip-base-p32",
+      "clip-base-p32-score"
+    ],
+    "preparation": "export-onnx-from-source",
+    "pack": "siglip2"
+  },
+  {
+    "repository": "openai/clip-vit-base-patch32",
+    "revision": "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
+    "model_class": "CLIP image-text retrieval",
+    "recipe_id": "clip-base-p32.v1",
+    "task": "embedding",
+    "target": "cpu",
+    "name": "clip-base-p32-embed",
+    "aliases": [
+      "clip-base-p32-embed"
+    ],
+    "preparation": "export-onnx-from-source",
+    "pack": "siglip2"
+  },
+  {
+    "repository": "openai/clip-vit-large-patch14",
+    "revision": "32bd64288804d66eefd0ccbe215aa642df71cc41",
+    "model_class": "CLIP image-text retrieval",
+    "recipe_id": "clip-large-p14.v1",
+    "task": "scoring",
+    "target": "cpu",
+    "name": "clip-large-p14-score",
+    "aliases": [
+      "clip-large-p14",
+      "clip-large-p14-score"
+    ],
+    "preparation": "export-onnx-from-source",
+    "pack": "siglip2"
+  },
+  {
+    "repository": "openai/clip-vit-large-patch14",
+    "revision": "32bd64288804d66eefd0ccbe215aa642df71cc41",
+    "model_class": "CLIP image-text retrieval",
+    "recipe_id": "clip-large-p14.v1",
+    "task": "embedding",
+    "target": "cpu",
+    "name": "clip-large-p14-embed",
+    "aliases": [
+      "clip-large-p14-embed"
+    ],
+    "preparation": "export-onnx-from-source",
+    "pack": "siglip2"
+  },
+  {
+    "repository": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+    "revision": "1a25a446712ba5ee05982a381eed697ef9b435cf",
+    "model_class": "CLIP image-text retrieval",
+    "recipe_id": "clip-laion-b32.v1",
+    "task": "scoring",
+    "target": "cpu",
+    "name": "clip-laion-b32-score",
+    "aliases": [
+      "clip-laion-b32",
+      "clip-laion-b32-score"
+    ],
+    "preparation": "export-onnx-from-source",
+    "pack": "siglip2"
+  },
+  {
+    "repository": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+    "revision": "1a25a446712ba5ee05982a381eed697ef9b435cf",
+    "model_class": "CLIP image-text retrieval",
+    "recipe_id": "clip-laion-b32.v1",
+    "task": "embedding",
+    "target": "cpu",
+    "name": "clip-laion-b32-embed",
+    "aliases": [
+      "clip-laion-b32-embed"
+    ],
+    "preparation": "export-onnx-from-source",
+    "pack": "siglip2"
+  },
+  {
+    "repository": "google/vit-base-patch16-224",
+    "revision": "3f49326eb077187dfe1c2a2bb15fbd74e6ab91e3",
+    "model_class": "Image classification",
+    "recipe_id": "vit-imagenet.v1",
+    "task": "scoring",
+    "target": "cpu",
+    "name": "vit-imagenet",
+    "aliases": [
+      "vit-imagenet"
+    ],
+    "preparation": "export-onnx-from-source",
+    "pack": "siglip2"
+  },
+  {
+    "repository": "facebook/dinov2-base",
+    "revision": "f9e44c814b77203eaa57a6bdbbd535f21ede1415",
+    "model_class": "Image embedding",
+    "recipe_id": "dinov2-base.v1",
+    "task": "embedding",
+    "target": "cpu",
+    "name": "dinov2-base",
+    "aliases": [
+      "dinov2-base"
+    ],
+    "preparation": "export-onnx-from-source",
+    "pack": "siglip2"
+  },
+  {
+    "repository": "laion/clap-htsat-fused",
+    "revision": "365dea6ef167def6676140ed93bbc43f84dabb28",
+    "model_class": "Audio to text similarity",
+    "recipe_id": "clap-htsat-fused.v1",
+    "name": "clap-htsat-fused",
+    "task": "scoring",
+    "target": "cpu",
+    "preparation": "export-onnx-from-source",
+    "pack": "clap",
+    "aliases": [
+      "clap"
+    ]
+  },
+  {
+    "repository": "jonatasgrosman/wav2vec2-large-xlsr-53-japanese",
+    "revision": "cf031e020336460d15a417eba710bbc5bb43be9a",
+    "model_class": "Speech transcription",
+    "recipe_id": "wav2vec2-ctc-ja.v1",
+    "task": "transcription",
+    "target": "cpu",
+    "name": "wav2vec2-large-xlsr-53-japanese",
+    "preparation": "export-onnx-from-source",
+    "pack": "ctc_asr",
+    "aliases": []
+  },
+  {
+    "repository": "jonatasgrosman/wav2vec2-large-xlsr-53-portuguese",
+    "revision": "634ac655299bcdc46c83bc01da9bab52d2987e4f",
+    "model_class": "Speech transcription",
+    "recipe_id": "wav2vec2-ctc-pt.v1",
+    "task": "transcription",
+    "target": "cpu",
+    "name": "wav2vec2-large-xlsr-53-portuguese",
+    "preparation": "export-onnx-from-source",
+    "pack": "ctc_asr",
+    "aliases": []
+  },
+  {
+    "repository": "microsoft/Florence-2-base",
+    "revision": "5ca5edf5bd017b9919c05d08aebef5e4c7ac3bac",
+    "model_class": "Image captioning",
+    "recipe_id": "florence2-base-caption.v1",
+    "name": "florence2-base-caption",
+    "task": "generation",
+    "target": "cpu",
+    "preparation": "export-onnx-from-source",
+    "pack": "florence2",
+    "aliases": [
+      "florence2"
+    ]
+  },
+  {
+    "repository": "google-t5/t5-small",
+    "revision": "df1b051c49625cf57a3d0d8d3863ed4d13564fe4",
+    "model_class": "Text-to-text generation",
+    "recipe_id": "t5-small-greedy.v1",
+    "task": "generation",
+    "target": "cpu",
+    "name": "t5-small",
+    "aliases": [
+      "t5-small",
+      "t5-small-greedy"
+    ],
+    "preparation": "verify-upstream-onnx",
+    "pack": "causal_lm"
+  },
+  {
+    "repository": "Systran/faster-whisper-small",
+    "revision": "536b0662742c02347bc0e980a01041f333bce120",
+    "model_class": "Speech transcription",
+    "recipe_id": "faster-whisper-small.v1",
+    "task": "transcription",
+    "target": "cpu",
+    "name": "faster-whisper-small",
+    "aliases": [
+      "faster-whisper-small"
+    ],
+    "preparation": "export-onnx-from-source",
+    "pack": "faster_whisper"
   }
 ]

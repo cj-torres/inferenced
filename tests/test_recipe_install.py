@@ -139,3 +139,40 @@ def test_text_workers_only_probe_dependencies_for_their_role():
     assert {"torch", "transformers"} <= reference
     assert not {"torch", "transformers"}.intersection(serving)
     assert not {"PIL.Image", "torchvision", "onnxscript", "soundfile"}.intersection(serving | reference)
+
+
+def test_gte_provisions_two_private_roles_from_the_shared_text_wheel(tmp_path, monkeypatch):
+    wheelhouse = tmp_path / "wheels"
+    wheelhouse.mkdir()
+    make_wheel(wheelhouse, "inferenced-recipe-text-embedding", install.VERSION, ("serve", "reference", "gte-reference"))
+    make_wheel(wheelhouse, "torch", "2.11.0+cpu")
+    monkeypatch.setenv("PIP_NO_INDEX", "1")
+    monkeypatch.setattr(install, "ROLE_PROBE", """
+from importlib import metadata, util
+from pathlib import Path
+import sys
+runtime = Path(sys.prefix)
+assert sys.argv[1] == 'text_embedding'
+expected = 'gte-reference' if runtime.parent.name == 'gte_embedding' else 'reference'
+assert sys.argv[2] == ('serve' if runtime.name == 'serve' else expected)
+assert (util.find_spec('torch') is not None) == (runtime.name == 'reference')
+assert metadata.version('inferenced-recipe-text-embedding') == sys.argv[3]
+""")
+    root = tmp_path / "recipes"
+    default = install.ensure_recipe("text_embedding", root, wheelhouse)
+    gte = install.ensure_recipe("gte_embedding", root, wheelhouse)
+    for directory in [default, gte]:
+        assert json.loads((directory / "ready.json").read_text())["pack"] == directory.name
+    assert default != gte
+    for role in ["serve", "reference"]:
+        assert not (default / role / "bin/python").samefile(gte / role / "bin/python")
+
+
+def test_faster_whisper_adds_original_reference_only():
+    assert install.SHARED_WHEELS['faster_whisper'] == 'whisper'
+    assert install.REFERENCE_EXTRAS.get('whisper', 'reference') == 'reference'
+    assert install.REFERENCE_EXTRAS['faster_whisper'] == 'ct2-reference'
+    extra_modules = {'ctranslate2','faster_whisper.feature_extractor'}
+    assert extra_modules <= set(install.role_modules('faster_whisper','reference'))
+    assert not extra_modules.intersection(install.role_modules('faster_whisper','serve'))
+    assert not extra_modules.intersection(install.role_modules('whisper','reference'))

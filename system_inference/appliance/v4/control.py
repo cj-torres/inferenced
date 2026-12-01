@@ -6,7 +6,12 @@ from .sources import Sources
 from .jobs import PreparationJobs
 from ..jobs import TERMINAL, Jobs, Deduplication
 from ..stages import run
+from .. import florence, clap, ctc_asr, visual_models
+from .. import whisper_models
+from .. import text_rerankers
 from ..recipes import RECIPES
+from ..causal_lm import PROFILES as CAUSAL_LMS
+from ..masked_lm import CHECKPOINTS as MASKED_LMS
 from ..text_encoders import KINDS as TEXT_ENCODERS
 from ..recipe_runtime import PACK_FOR_RECIPE, PACK_VERSION
 
@@ -175,7 +180,7 @@ class Control:
             atomic_json(snapshot/'acquisition.json',{'version':1,'repository':origin['reference'],'revision':origin['revision'],'files':[{'path':f['path'],'size':f['encoded_bytes'],'sha256':f['sha256']} for f in plan['files']]})
         await asyncio.to_thread(copy_source)
         exported=root/'exported';reference=root/'reference.json';output=root/'prepared.json'
-        fixtures = None if kind == 'whisper' or kind in TEXT_ENCODERS else Path(__file__).resolve().parents[1] / 'data/fixtures'
+        fixtures = None if kind in (florence.KIND, clap.KIND, *ctc_asr.PROFILES, *CAUSAL_LMS, *MASKED_LMS) or kind in whisper_models.KINDS or kind in (*TEXT_ENCODERS, *text_rerankers.KINDS) else Path(__file__).resolve().parents[1] / 'data/fixtures'
         fixture_args = ['--fixtures', fixtures] if fixtures is not None else []
         fixture_dirs = [fixtures] if fixtures is not None else []
         job.phase('REFERENCE')
@@ -183,8 +188,29 @@ class Control:
                   (['--task',task] if qwen else [kind])+['--source',snapshot,*fixture_args,'--output',reference],runtime=reference_runtime,memory_bytes=spec.get('preparation_memory_bytes', (18 if qwen else 10)*1024**3),read_dirs=fixture_dirs,write_dirs=[root])
         job.phase('EXPORTING')
         siglip = kind in ('siglip2', 'siglip2-pillow')
-        if kind in TEXT_ENCODERS:
+        if kind in ctc_asr.PROFILES:
+            export_module = 'inferenced_recipe_ctc_asr.export'
+            export_args = [kind]
+        elif kind == florence.KIND:
+            export_module = 'inferenced_recipe_florence2.export'
+            export_args = [kind]
+        elif kind == clap.KIND:
+            export_module = 'inferenced_recipe_clap.export'
+            export_args = [kind]
+        elif kind in CAUSAL_LMS:
+            export_module = 'inferenced_recipe_causal_lm.export'
+            export_args = [kind]
+        elif kind in MASKED_LMS:
+            export_module = 'inferenced_recipe_masked_lm.export'
+            export_args = [kind]
+        elif kind in TEXT_ENCODERS:
             export_module = 'inferenced_recipe_text_embedding.export'
+            export_args = [kind]
+        elif kind in text_rerankers.KINDS:
+            export_module = 'inferenced_recipe_text_embedding.reranker_export'
+            export_args = [kind]
+        elif kind in visual_models.PROFILES:
+            export_module = 'inferenced_recipe_siglip2.image_export' if kind in visual_models.IMAGE_PROFILES else 'inferenced_recipe_siglip2.clip_export'
             export_args = [kind]
         elif qwen:
             export_module = 'system_inference.appliance.export_qwen'

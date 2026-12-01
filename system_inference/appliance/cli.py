@@ -48,7 +48,7 @@ def parser():
     mode=p.add_mutually_exclusive_group(required=True);mode.add_argument('--preview',action='store_true');mode.add_argument('--activate',action='store_true')
     for name in ('infer','embed','score','transcribe','generate'):
         p=command(name);p.add_argument('model');p.add_argument('--input');p.add_argument('--jsonl',action='store_true');p.add_argument('--text');p.add_argument('--text-file');p.add_argument('--image',action='append',default=[]);p.add_argument('--audio');p.add_argument('--video');p.add_argument('--candidate',action='append',default=[])
-        p.add_argument('--device',choices=['auto','cpu','gpu','npu']);p.add_argument('--cpu-graph-fallback',choices=['allow','deny']);p.add_argument('--purpose',choices=['query','document'],default='query');p.add_argument('--pin');p.add_argument('--timeout',type=float,default=600);p.add_argument('--detach',action='store_true');p.add_argument('--max-new-tokens',type=int,default=128);p.add_argument('--temperature',type=float,default=0);p.add_argument('--language');p.add_argument('--timestamps',action='store_true')
+        p.add_argument('--device',choices=['auto','cpu','gpu','npu']);p.add_argument('--cpu-graph-fallback',choices=['allow','deny']);p.add_argument('--purpose',choices=['query','document'],default='query');p.add_argument('--pin');p.add_argument('--timeout',type=float,default=600);p.add_argument('--detach',action='store_true');p.add_argument('--max-new-tokens',type=int);p.add_argument('--temperature',type=float,default=0);p.add_argument('--language');p.add_argument('--timestamps',action='store_true')
     p=command('jobs');p.add_argument('--registration',action='store_true')
     p=command('resume');p.add_argument('job');p.add_argument('--set',action='append',default=[]);p.add_argument('--detach',action='store_true');p.add_argument('--timeout',type=float,default=600)
     for name in ('wait','cancel'):
@@ -89,7 +89,9 @@ def natural(args):
     if args.cpu_graph_fallback:value['schedule']['cpu_graph_fallback']=args.cpu_graph_fallback
     if args.pin:value['pin_id']=args.pin
     if task=='generation':
-        value.update(input={'messages':[{'role':'user','parts':xs}]},options={'max_new_tokens':args.max_new_tokens,'temperature':args.temperature})
+        value.update(input={'messages':[{'role':'user','parts':xs}]},options={'temperature':args.temperature})
+        if args.max_new_tokens is not None:
+            value['options']['max_new_tokens'] = args.max_new_tokens
     elif task=='scoring':
         value['input']={'query':{'parts':xs},'candidates':[{'parts':[{'type':'text','text':s}]} for s in args.candidate]}
     else:

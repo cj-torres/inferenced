@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "inferenced-recipe-text-embedding"
-version = "0.4.2rc3"
+version = "0.4.2rc4"
 description = "Offline MiniLM and BGE sentence embeddings for inferenced"
 requires-python = ">=3.12"
 dependencies = ["jsonschema==4.26.0"]
@@ -23,9 +23,19 @@ reference = [
     "transformers==5.5.0",
     "tokenizers==0.22.2",
 ]
+gte-reference = [
+    "numpy>=1.26,<3",
+    "onnx==1.19.0",
+    "torch==2.11.0",
+    "transformers==5.23.0",
+    "tokenizers==0.23.3",
+]
 
 [tool.setuptools]
 packages = ["inferenced_recipe_text_embedding"]
+
+[tool.setuptools.package-data]
+inferenced_recipe_text_embedding = ["minilm-reference.json.gz"]
 
 [tool.setuptools.exclude-package-data]
 "*" = ["README_FIRST.md"]

@@ -6,6 +6,10 @@ from . import fixture_directory
 
 
 def run(args):
+    from system_inference.appliance.whisper_models import CT2
+    if args.kind == CT2:
+        from .ct2_reference import run as original_reference
+        return original_reference(args)
     import torch
     from transformers import WhisperForConditionalGeneration, AutoTokenizer, WhisperFeatureExtractor
 

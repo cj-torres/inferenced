@@ -49,7 +49,7 @@ def source(tmp_path, kind):
 REQUEST = {'targets':['cpu'], 'require_all_targets':True, 'task':'embedding'}
 
 
-@pytest.mark.parametrize('kind', text_encoders.KINDS)
+@pytest.mark.parametrize('kind', ['minilm-mean', 'bge-cls'])
 def test_cpu_embedding_plan_requests_only_the_declared_source_layout(tmp_path, monkeypatch, kind):
     doc, available = source(tmp_path, kind)
     first = planning.plan(doc, {'config.json':available['config.json']}, REQUEST)
@@ -93,13 +93,47 @@ def test_reject_missing_sentence_modules_and_unreviewed_module_stages(tmp_path):
         planning.plan(doc, available, REQUEST)
 
 
+def test_upstream_onnx_plan_verifies_every_external_graph_file(tmp_path, monkeypatch):
+    from system_inference.registry import canonical, hash_file
+
+    kind = 'multilingual-e5-large'
+    doc, available = source(tmp_path, 'minilm-mean')
+    config = json.loads((tmp_path / 'config.json').read_text())
+    layout = [json.loads((tmp_path / name).read_text()) for name in text_encoders.LAYOUT_FILES]
+    graphs = {}
+    for name in ('onnx/model.onnx', 'onnx/model.onnx_data'):
+        path = tmp_path / name
+        path.write_bytes(name.encode())
+        graphs[name] = hash_file(path)
+        available[name] = str(path)
+        doc['files'].append({'source_key': 'main', 'path': name, 'file_id': name, 'encoded_bytes': path.stat().st_size})
+    profile = {
+        'config_digest': hashlib.sha256(canonical(config)).hexdigest(),
+        'layout_digest': hashlib.sha256(canonical(layout)).hexdigest(),
+        'processor_sha256': {name: hash_file(tmp_path / name) for name in text_encoders.PROCESSOR_FILES},
+        'graphs': graphs,
+    }
+    monkeypatch.setitem(text_encoders.PROFILES, kind, profile)
+    monkeypatch.setitem(text_encoders.WEIGHTS, kind, hash_file(tmp_path / 'model.safetensors'))
+    staged = dict(available)
+    del staged['onnx/model.onnx_data']
+    missing = planning.plan(doc, staged, REQUEST)
+    assert [f['path'] for f in missing['required_assets']] == ['onnx/model.onnx_data']
+    result = planning.plan(doc, available, REQUEST)
+    assert result['kind'] == kind
+    assert set(graphs) <= {file['path'] for file in result['files']}
+    (tmp_path / 'onnx/model.onnx_data').write_bytes(b'changed')
+    with pytest.raises(Fault, match='ONNX graph differs'):
+        planning.plan(doc, available, REQUEST)
+
+
 @pytest.mark.parametrize('kind', text_encoders.KINDS)
 def test_embedding_call_contract_accepts_only_single_text_parts(kind):
     spec = RECIPES[kind]
     model = {'task':'embedding','recipe':spec['recipe'],'contract':{'settings':spec['settings']}}
     contract = describe_io(model)
     assert contract['input_modalities'] == ['text']
-    assert contract['output_schema']['properties']['dimension'] == {'const':384}
+    assert contract['output_schema']['properties']['dimension'] == {'const':spec['settings']['dimension']}
     assert contract['options_schema']['properties']['purpose']['default'] == 'query'
     validator = Draft202012Validator(contract['input_schema'])
     text = {'type':'text','text':'water'}

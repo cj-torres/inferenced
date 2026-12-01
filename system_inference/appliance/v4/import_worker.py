@@ -1,20 +1,37 @@
 """Validate independently authored local packages against installed procedures."""
-import argparse,copy
+import argparse
 from pathlib import Path
 from .common import *
 from .packages import runtime_model,manifest_for
 from ..recipes import RECIPES
+from .. import visual_models
 from ..execution import check_model
 from ..onnx_assets import validate as validate_onnx
+
+
+def check_recipe_settings(folder, recipe, task, settings):
+    """A procedure can serve several supported processor or decoding settings."""
+    if recipe['version'] != '1':
+        raise Fault('NEEDS_ADAPTER', 'Unsupported package procedure version')
+    candidates = [(kind, spec) for kind, spec in RECIPES.items()
+                  if spec['recipe'] == recipe['id'] and task in spec['tasks']]
+    for kind, spec in candidates:
+        expected = spec['settings']
+        if kind == 'vit-imagenet':
+            config = read(folder / 'config.json', 1024 * 1024)
+            if visual_models.match(config) != kind:
+                raise Fault('NEEDS_ADAPTER', 'ImageNet label settings use an unreviewed configuration')
+            expected = {**expected, 'class_labels': visual_models.imagenet_labels(config)}
+        if settings == expected:
+            return
+    raise Fault('NEEDS_ADAPTER', 'Package settings require a supported recipe variant')
 
 
 def inspect(folder):
     folder=Path(folder);m=read(folder/'model.json',4*1024**2);validate(m,'model-manifest')
     if m['contract'].get('recipe') != m['recipe']['id'] or m['contract'].get('task') != m['task']:
         raise Fault('PROFILE_MISMATCH', 'Package task or recipe differs from its semantic contract')
-    choices=[r for r in RECIPES.values() if r['recipe']==m['recipe']['id'] and m['task'] in r['tasks']]
-    if len(choices)!=1 or m['recipe']['version']!='1':raise Fault('NEEDS_ADAPTER','No installed compatible package recipe')
-    if m['contract'].get('settings')!=choices[0]['settings']:raise Fault('NEEDS_ADAPTER','Package settings require an explicitly supported recipe variant')
+    check_recipe_settings(folder, m['recipe'], m['task'], m['contract'].get('settings'))
     files=[{'path':f['path'],'size':f['encoded_bytes'],'sha256':f['sha256']} for f in m['files']]
     computed={'model_id':digest('natural-model-v1',m['contract']),'artifact_id':digest('natural-artifact-v1',files)}
     if m['task']=='embedding':computed['vector_space_id']=digest('natural-vector-space-v1',m['contract'])

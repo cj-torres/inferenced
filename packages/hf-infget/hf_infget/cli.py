@@ -14,6 +14,13 @@ def catalog():
     return json.loads(files('hf_infget').joinpath('catalog.json').read_text(encoding='utf-8'))
 
 
+def catalog_entry(entries, selector):
+    # Each shortcut and registered name selects one task. For a repository with
+    # several tasks the first entry is the catalog's default.
+    return next((row for row in entries if selector == row['name'] or selector in row['aliases']),
+                None) or next((row for row in entries if selector == row['repository']), None)
+
+
 def save(path,value):
     path.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
     fd, temporary = tempfile.mkstemp(prefix=path.stem + '.', dir=path.parent)
@@ -46,6 +53,12 @@ def parser():
     p.add_argument('--socket');p.add_argument('--state-dir');p.add_argument('--cache-dir');p.add_argument('--json',action='store_true')
     sub=p.add_subparsers(dest='command',required=True)
     sub.add_parser('catalog', help='List packaged model IDs and ONNX recipes, offline')
+    builds = sub.add_parser('builds', help='Inspect pinned ONNX build paths and blockers for the top-100 snapshot')
+    builds.add_argument('model', nargs='?', help='Snapshot rank or full repository ID')
+    build = sub.add_parser('build-onnx', help='Build ONNX graphs in a new directory with a separate offline worker')
+    build.add_argument('model', help='Snapshot rank or full repository ID')
+    build.add_argument('--output', required=True)
+    build.add_argument('--python', required=True, help='Python in the dedicated ONNX build venv')
     top = sub.add_parser('top', help='Rank public Hub models by 30-day downloads and check their catalog coverage')
     top.add_argument('--limit', type=int, default=10, metavar='K', help='Number of model repositories (default 10)')
     install = sub.add_parser('install', help='Prepare and register a pinned catalog model')
@@ -194,6 +207,17 @@ def run(args,journal,path):
 def main(argv=None):
     args=parser().parse_args(argv);root=Path(args.state_dir or os.environ.get('XDG_STATE_HOME',str(Path.home()/'.local/state')))/'hf-infget'
     try:
+        if args.command in ('builds', 'build-onnx'):
+            from .builds import build, describe, select_model, snapshot
+            data = snapshot()
+            if args.command == 'build-onnx':
+                result = build(select_model(data['models'], args.model), args.output, args.python, args.cache_dir)
+            else:
+                rows = [select_model(data['models'], args.model)] if args.model else data['models']
+                entries = catalog()
+                result = {**data, 'models': [describe(row, entries) for row in rows]}
+            print(json.dumps(result, indent=2))
+            return 0
         if args.command == 'top':
             from .top import top_models
             print(json.dumps(top_models(args.limit, catalog()), indent=2))
@@ -204,7 +228,7 @@ def main(argv=None):
         if args.command in ('import','plan','install'):
             if not 0<args.timeout<=86400:raise Fault('PROTOCOL_ERROR','Timeout must be positive and at most 24 hours')
             if args.command == 'install':
-                entry = next((e for e in catalog() if (args.repository == e['repository'] or args.repository in e['aliases'])), None)
+                entry = catalog_entry(catalog(), args.repository)
                 if entry is None:
                     raise Fault('NEEDS_ADAPTER', 'Unknown catalog model ID. Run hf-infget catalog to list supported IDs.')
             token='import_'+secrets.token_hex(16);path=root/(token+'.json')

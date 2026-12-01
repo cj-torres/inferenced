@@ -1,7 +1,13 @@
 """Reviewed sentence-transformer contracts understood by the offline planner."""
-from ..protocol import Fault
+import hashlib
+import json
+from pathlib import Path
 
-KINDS = ('minilm-mean', 'bge-cls')
+from ..protocol import Fault
+from ..registry import canonical
+
+PROFILES = json.loads((Path(__file__).parent / 'data/text-encoder-profiles.json').read_text())
+KINDS = ('minilm-mean', 'bge-cls', *PROFILES)
 IDS = tuple(kind + '.v1' for kind in KINDS)
 LAYOUT_FILES = ('modules.json', '1_Pooling/config.json', 'sentence_bert_config.json')
 PROCESSOR_FILES = (*LAYOUT_FILES, 'config.json', 'config_sentence_transformers.json',
@@ -11,10 +17,46 @@ PROCESSOR_FILES = (*LAYOUT_FILES, 'config.json', 'config_sentence_transformers.j
 WEIGHTS = {
     'minilm-mean': '53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db',
     'bge-cls': '3c9f31665447c8911517620762200d2245a2518d6e7208acc78cd9db317e21ad',
+    **{kind: profile['weights_sha256'] for kind, profile in PROFILES.items() if 'weights_sha256' in profile},
 }
 
 
+def processor_files(kind):
+    return tuple(PROFILES[kind]['processor_sha256']) if kind in PROFILES else PROCESSOR_FILES
+
+
+def layout_files(kind):
+    return PROFILES.get(kind, {}).get('layout_files', LAYOUT_FILES)
+
+
+def weight_file(kind):
+    return PROFILES.get(kind, {}).get('weight_file', 'model.safetensors')
+
+
+def published_graphs(kind):
+    return PROFILES.get(kind, {}).get('graphs', {})
+
+
+def check_assets(kind, digests):
+    """Bind the upstream tokenizer and published graph bytes to the reviewed profile."""
+    if kind in PROFILES:
+        expected = {**PROFILES[kind]['processor_sha256'], **published_graphs(kind)}
+        if any(digests.get(name) != digest for name, digest in expected.items()):
+            raise Fault('NEEDS_ADAPTER', 'The tokenizer, configuration or ONNX graph differs from the reviewed checkpoint')
+
+
+def known_profile(config):
+    fingerprint = hashlib.sha256(canonical(config)).hexdigest()
+    for kind, profile in PROFILES.items():
+        if fingerprint == profile['config_digest']:
+            return kind
+    return None
+
+
 def encoder_kind(config):
+    kind = known_profile(config)
+    if kind:
+        return kind
     expected = {'model_type': 'bert', 'architectures': ['BertModel'], 'hidden_size': 384,
                 'num_attention_heads': 12, 'intermediate_size': 1536, 'vocab_size': 30522,
                 'max_position_embeddings': 512, 'type_vocab_size': 2, 'hidden_act': 'gelu',
@@ -28,7 +70,13 @@ def encoder_kind(config):
     raise Fault('NEEDS_ADAPTER', 'No reviewed text embedding recipe for this encoder depth')
 
 
-def check_layout(kind, modules, pooling, sequence):
+def check_layout(kind, *layout):
+    if kind in PROFILES:
+        fingerprint = hashlib.sha256(canonical(layout)).hexdigest()
+        if fingerprint != PROFILES[kind]['layout_digest']:
+            raise Fault('NEEDS_ADAPTER', 'Sentence-transformer modules, pooling or sequence settings differ from the reviewed encoder')
+        return
+    modules, pooling, sequence = layout
     stages = [('Transformer', ''), ('Pooling', '1_Pooling'), ('Normalize', '2_Normalize')]
     expected = [{'idx': i, 'name': str(i), 'path': path, 'type': 'sentence_transformers.models.' + name}
                 for i, (name, path) in enumerate(stages)]

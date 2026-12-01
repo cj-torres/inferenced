@@ -10,12 +10,15 @@ from pathlib import Path
 import time
 from ..registry import digest,hash_file
 from ..hardware import discover
+from . import florence, clap, ctc_asr, visual_models
 from ..protocol import Fault
 from .source_receipt import verify_receipt,CONFIG_FILES
 from .catalogue import atomic_json
 from .execution import implementation,check_model
 from .recipes import RECIPES
-from . import text_encoders
+from . import whisper_models
+from . import text_rerankers
+from . import causal_lm, masked_lm, text_encoders
 
 
 def assemble(kind,task,acquired,artifacts,export_override=None):
@@ -37,25 +40,109 @@ def _assemble(kind,task,acquired,artifacts,export_override=None):
     source_receipt=verify_receipt(source);export_receipt=verify_receipt(exported)
     processor_files=CONFIG_FILES
     weights=[f for f in source_receipt['files'] if f['path'].endswith('.safetensors')]
+    if kind in visual_models.PROFILES:
+        processor_files = visual_models.processor_files(kind)
+        assets = {f['path']: f for f in source_receipt['files']}
+        visual_models.check(kind, {name:f['sha256'] for name,f in assets.items()})
+        weights = [assets[visual_models.PROFILES[kind]['weight']]]
+        graph_files = {'onnx/image.onnx','onnx/image.weights'}
+        if kind in visual_models.CLIP_KINDS:
+            graph_files.update({'onnx/text.onnx','onnx/text.weights'})
+        if (any(export_receipt[k] != source_receipt[k] for k in ('repository','revision'))
+                or (export_receipt.get('exporter') or {}).get('recipe') != kind + '.fp32.v1'
+                or {f['path'] for f in export_receipt['files']} != graph_files):
+            raise Fault('PROFILE_MISMATCH', 'CLIP export differs from the reviewed checkpoint or graph manifest')
+    if kind in whisper_models.PINNED:
+        processor_files = whisper_models.processor_files(kind)
+        weights = [f for f in source_receipt['files'] if f['path'] == whisper_models.weight_file(kind)]
+        if whisper_models.kind_for(json.loads((source/'config.json').read_text())) != kind:
+            raise Fault('NEEDS_ADAPTER', 'Whisper source differs from the requested checkpoint')
+        whisper_models.check_files(kind, {f['path']:f['sha256'] for f in source_receipt['files']})
+        if (any(export_receipt[k] != source_receipt[k] for k in ('repository','revision'))
+                or (export_receipt.get('exporter') or {}).get('recipe') != 'whisper.fp32.v1'):
+            raise Fault('PROFILE_MISMATCH', 'Whisper export receipt differs from the acquired source')
+    if kind in text_rerankers.KINDS:
+        processor_files = text_rerankers.PROCESSOR_FILES[kind]
+        text_rerankers.verify_source(kind, json.loads((source/'config.json').read_text()),
+                                     {f['path']:f for f in source_receipt['files']})
+        if (any(export_receipt[key] != source_receipt[key] for key in ('repository','revision'))
+                or (export_receipt.get('exporter') or {}).get('recipe') != kind + '.fp32.v1'
+                or {f['path'] for f in export_receipt['files']} != {'onnx/model.onnx','onnx/parameters.bin'}):
+            raise Fault('PROFILE_MISMATCH', 'ONNX export receipt differs from the acquired reranker or recipe')
     if kind in text_encoders.KINDS:
-        processor_files=text_encoders.PROCESSOR_FILES
+        processor_files=text_encoders.processor_files(kind)
         assets={f['path']: f for f in source_receipt['files']}
-        if not set(processor_files).issubset(assets) or [f['path'] for f in weights] != ['model.safetensors']:
+        text_encoders.check_assets(kind, {name: row['sha256'] for name, row in assets.items()})
+        weight = text_encoders.weight_file(kind)
+        if (not set(processor_files).issubset(assets) or (weight and weight not in assets)
+                or (kind not in text_encoders.PROFILES and [f['path'] for f in weights] != ['model.safetensors'])):
             raise Fault('NEEDS_ADAPTER', 'Incomplete sentence-transformer source receipt')
+        weights = [assets[weight]] if weight else [assets[name] for name in text_encoders.published_graphs(kind)]
+        export_files = (text_encoders.published_graphs(kind)
+                        or text_encoders.PROFILES.get(kind, {}).get('export_files', ['onnx/model.onnx']))
         if (any(export_receipt[key] != source_receipt[key] for key in ('repository', 'revision'))
                 or (export_receipt.get('exporter') or {}).get('recipe') != kind + '.fp32.v1'
-                or [f['path'] for f in export_receipt['files']] != ['onnx/model.onnx']):
+                or sorted(f['path'] for f in export_receipt['files']) != sorted(export_files)):
             raise Fault('PROFILE_MISMATCH', 'ONNX export receipt differs from the selected encoder source or recipe')
+        for record in export_receipt['files']:
+            if text_encoders.published_graphs(kind) and record['sha256'] != text_encoders.published_graphs(kind)[record['path']]:
+                raise Fault('PROFILE_MISMATCH', 'Sealed model graph differs from the reviewed upstream ONNX graph')
         if kind != text_encoders.encoder_kind(json.loads((source/'config.json').read_text())):
             raise Fault('NEEDS_ADAPTER','The requested embedding recipe differs from the source encoder')
-        text_encoders.check_layout(kind, *(json.loads((source/path).read_text()) for path in text_encoders.LAYOUT_FILES))
-        text_encoders.check_weights(kind, assets['model.safetensors']['sha256'])
+        text_encoders.check_layout(kind, *(json.loads((source/path).read_text()) for path in text_encoders.layout_files(kind)))
+        if weight:
+            text_encoders.check_weights(kind, assets[weight]['sha256'])
+    if kind in ctc_asr.PROFILES:
+        processor_files = ctc_asr.PROCESSOR_FILES
+        ctc_asr.check_files(kind, {f['path']: f['sha256'] for f in source_receipt['files']})
+        weights = [f for f in source_receipt['files'] if f['path'] == 'pytorch_model.bin']
+        if (any(source_receipt[k] != export_receipt[k] for k in ('repository','revision'))
+                or (export_receipt.get('exporter') or {}).get('recipe') != kind + '.fp32.v1'
+                or {f['path'] for f in export_receipt['files']} != {'onnx/model.onnx','onnx/weights.bin'}):
+            raise Fault('PROFILE_MISMATCH', 'The CTC export differs from its reviewed source or graph')
+    if kind in (florence.KIND, clap.KIND):
+        profile = florence if kind == florence.KIND else clap
+        processor_files = profile.PROCESSOR_FILES
+        profile.check_files({f['path']: f['sha256'] for f in source_receipt['files']})
+        if (any(source_receipt[key] != export_receipt[key] for key in ('repository','revision'))
+                or (export_receipt.get('exporter') or {}).get('recipe') != kind + '.fp32.v1'
+                or {f['path'] for f in export_receipt['files']} != profile.EXPORT_FILES):
+            raise Fault('PROFILE_MISMATCH', f'{kind} export differs from its reviewed source or graph files')
+    if kind in masked_lm.CHECKPOINTS:
+        processor_files = masked_lm.processor_files(kind)
+        weights = [f for f in source_receipt['files'] if f['path'] == masked_lm.weight_file(kind)]
+        masked_lm.check_files(kind, {f['path']: f['sha256'] for f in source_receipt['files']})
+        if (any(source_receipt[key] != export_receipt[key] for key in ('repository','revision'))
+                or (export_receipt.get('exporter') or {}).get('recipe') != kind + '.fp32.v1'
+                or sorted(f['path'] for f in export_receipt['files']) != ['onnx/model.onnx','onnx/weights.bin']):
+            raise Fault('PROFILE_MISMATCH', 'Masked language export does not match the reviewed source or graph')
+    if kind in causal_lm.PROFILES:
+        assets = causal_lm.PROFILES[kind].assets
+        causal_lm.check_files(kind, {f['path']:f['sha256'] for f in source_receipt['files']})
+        processor_files = [p for p in assets if not causal_lm.is_network(p)]
+        weights = sorted((f for f in source_receipt['files'] if causal_lm.is_network(f['path'])), key=lambda f:f['path'])
+        exported_files = {f['path']:f['sha256'] for f in export_receipt['files']}
+        expected = {'onnx/model.onnx','onnx/tokenizer.json'}
+        if kind == causal_lm.T5:
+            expected = {*recipe['networks'].values(), 'onnx/tokenizer.json'}
+            if any(exported_files.get(path) != assets[path] for path in recipe['networks'].values()):
+                raise Fault('PROFILE_MISMATCH', 'Prepared T5 graph differs from the reviewed upstream graph')
+        elif kind != 'gpt2-greedy':
+            expected.add('onnx/weights.bin')
+        if (any(source_receipt[key] != export_receipt[key] for key in ('repository','revision'))
+                or (export_receipt.get('exporter') or {}).get('recipe') != kind + '.fp32.v1'
+                or set(exported_files) != expected
+                or (kind == 'gpt2-greedy' and exported_files['onnx/model.onnx'] != assets['onnx/decoder_model.onnx'])):
+            raise Fault('PROFILE_MISMATCH','Causal decoder export does not match its reviewed source')
     processor=[f for f in source_receipt['files'] if f['path'] in processor_files and f['path'] not in ('README.md','LICENSE')]
-    if kind in text_encoders.KINDS:
+    if kind in (florence.KIND, clap.KIND, *ctc_asr.PROFILES, *visual_models.PROFILES, *causal_lm.PROFILES, *masked_lm.CHECKPOINTS) or kind in (*text_encoders.KINDS, *text_rerankers.KINDS):
         processor.sort(key=lambda f: f['path'])
     contract={'version':2,'task':task,
               'recipe':recipe['recipe'],'settings':recipe['settings'],'processor_assets':processor,
               'source_networks':weights}
+    if kind == 'vit-imagenet':
+        config = json.loads((source/'config.json').read_text())
+        contract['settings'] = {**contract['settings'], 'class_labels':visual_models.imagenet_labels(config)}
     model_id=digest('natural-model-v1',contract)
     target=Path(artifacts)/model_id.split(':')[1];target.mkdir(parents=True,exist_ok=True)
     manifest=[]
@@ -108,7 +195,7 @@ def main(argv=None):
     args=p.parse_args(argv)
     if args.device not in RECIPES[args.kind].get('targets', ('cpu','gpu')):
         p.error('This recipe does not support the requested execution device')
-    if args.fixtures is None and args.kind != 'whisper' and args.kind not in text_encoders.KINDS:
+    if args.fixtures is None and args.kind not in (florence.KIND, clap.KIND, *ctc_asr.PROFILES, *causal_lm.PROFILES, *masked_lm.CHECKPOINTS) and args.kind not in whisper_models.KINDS and args.kind not in (*text_encoders.KINDS, *text_rerankers.KINDS):
         p.error('--fixtures is required for this model class')
     model=assemble(args.kind,args.task,args.acquired,args.artifacts,args.exported)
     from .onnx_assets import validate as validate_network_assets

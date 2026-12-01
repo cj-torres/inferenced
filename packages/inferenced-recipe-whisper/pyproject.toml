@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "inferenced-recipe-whisper"
-version = "0.4.2rc3"
+version = "0.4.2rc4"
 description = "Offline whisper inference and preparation stages for inferenced"
 requires-python = ">=3.12"
 dependencies = ["jsonschema==4.26.0"]
@@ -32,6 +32,12 @@ reference = [
     "onnxscript==0.7.2",
     "scipy==1.17.1",
     "soundfile==0.13.1",
+]
+
+ct2-reference = [
+    "inferenced-recipe-whisper[reference]",
+    "ctranslate2==4.9.1",
+    "faster-whisper==1.2.1",
 ]
 
 [tool.setuptools]

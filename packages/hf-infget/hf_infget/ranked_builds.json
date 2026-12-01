@@ -1,0 +1,4169 @@
+{
+  "observed_at_utc": "2026-12-01T07:38:12+00:00",
+  "metric": "downloads_last_30_days",
+  "source": "https://huggingface.co/models?sort=downloads",
+  "models": [
+    {
+      "rank": 1,
+      "repository": "sentence-transformers/all-MiniLM-L6-v2",
+      "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+      "downloads": 158752466,
+      "pipeline_tag": "sentence-similarity",
+      "architecture": "BertModel",
+      "build": {
+        "method": "upstream-onnx",
+        "files": [
+          ["1_Pooling/config.json", 190, "d1514c3162bbe87b343f565fadc62e6c06f04f03"],
+          ["config.json", 612, "72b987fd805cfa2b58c4c8c952b274a11bfd5a00"],
+          ["config_sentence_transformers.json", 116, "fd1b291129c607e5d49799f87cb219b27f98acdf"],
+          ["modules.json", 349, "952a9b81c0bfd99800fabf352f69c7ccd46c5e43"],
+          ["onnx/model.onnx", 90405214, "6fd5d72fe4589f189f8ebc006442dbb529bb7ce38f8082112682524616046452"],
+          ["sentence_bert_config.json", 53, "59d594003bf59880a884c574bf88ef7555bb0202"],
+          ["special_tokens_map.json", 112, "e7b0375001f109a6b8873d756ad4f7bbb15fbaa5"],
+          ["tokenizer.json", 466247, "cb202bfe2e3c98645018a6d12f182a434c9d3e02"],
+          ["tokenizer_config.json", 350, "c79f2b6a0cea6f4b564fed1938984bace9d30ff0"],
+          ["vocab.txt", 231508, "fb140275c155a9c7c5a3b3e0e77a9e839594a938"]
+        ],
+        "graphs": [
+          "onnx/model.onnx"
+        ]
+      },
+      "verification": {
+        "standalone_graphs": {
+          "onnx/model.onnx": "6fd5d72fe4589f189f8ebc006442dbb529bb7ce38f8082112682524616046452"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": null,
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "artifact_id": "sha256:c8ab5b2d1ab771e2e8ed22351f39e429b7fa36adddea00f12e80722f4ac06692",
+            "dimensions": 384,
+            "package_id": "sha256:0a44c2dfa6f68a1ecfe1aa6fe9b7b49aa4d8b0b4fa15301cca3f6e2222e0661c",
+            "prior_release": "0.4.2rc3"
+          }
+        ]
+      }
+    },
+    {
+      "rank": 2,
+      "repository": "argmaxinc/whisperkit-coreml",
+      "revision": "0f63a7800b00dd0226abd051b906c246e1907482",
+      "downloads": 107696962,
+      "pipeline_tag": "automatic-speech-recognition",
+      "architecture": "whisperkit",
+      "blocked_reason": "Bind the feature extractor, encoder and stateful token decoder of one Core ML variant to a source-equivalent ONNX graph. Compare transcripts and emitted timestamps with WhisperKit on an Apple runtime.",
+      "verification": {},
+      "remaining_work": {
+        "adapter_family": "whisperkit",
+        "workload": "16 kHz audio → transcript",
+        "acceptance": "Bind the feature extractor, encoder and stateful token decoder of one Core ML variant to a source-equivalent ONNX graph. Compare transcripts and emitted timestamps with WhisperKit on an Apple runtime.",
+        "listed_weight_formats": {
+          "compiled Core ML": {
+            "available_files": 477,
+            "total_bytes_across_variants": 30714971029
+          },
+          "bin": {
+            "available_files": 3,
+            "total_bytes_across_variants": 75992528
+          }
+        },
+        "access": "public"
+      }
+    },
+    {
+      "rank": 3,
+      "repository": "autogluon/chronos-2",
+      "revision": "60088152a34e242427b44c3100014473a0157d53",
+      "downloads": 72600589,
+      "pipeline_tag": "time-series-forecasting",
+      "architecture": "Chronos2Model",
+      "build": {
+        "method": "chronos-forecast",
+        "files": [
+          ["config.json", 1067, "f3207394965100a2aa18820b87da3d2bbad3b1f0"],
+          ["model.safetensors", 477930472, "ddcda3c7508bf2528087723e98a20707cc04b7f370ae275a9fd88078ddba4f42"]
+        ]
+      },
+      "verification": {
+        "standalone_graphs": {
+          "bundle/forecast.onnx": "39b24e6948de03de16971b358de6d8d5a7a8e21b328c7e463258c873d0832990"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": {
+          "reference": "Chronos2Pipeline.predict_quantiles"
+        },
+        "daemon": "tensor",
+        "cpu_receipts": [
+          {
+            "profile_id": "sha256:c59124116331bb1360dba8f0b4ff392c5412b9eed1f84a66bc9dbe86438899ce",
+            "bundle_id": "sha256:8cc17bb01af506afd31764745ff1dc10d41c4217d5969fdb1ffa9dba1205dff9",
+            "fixture_count": 8,
+            "public_check": {
+              "profile": "sha256:c59124116331bb1360dba8f0b4ff392c5412b9eed1f84a66bc9dbe86438899ce",
+              "model": "autogluon/chronos-2",
+              "shape": [
+                1,
+                16,
+                3
+              ],
+              "max_abs": 5.364418029785156e-07
+            }
+          }
+        ]
+      }
+    },
+    {
+      "rank": 4,
+      "repository": "cross-encoder/ms-marco-MiniLM-L6-v2",
+      "revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a",
+      "downloads": 52221388,
+      "pipeline_tag": "text-ranking",
+      "architecture": "BertForSequenceClassification",
+      "build": {
+        "method": "upstream-onnx",
+        "files": [
+          ["config.json", 794, "88bc4f74b33a2073abc9a66cb532b889448ac3ed"],
+          ["onnx/model.onnx", 91011230, "5d3e70fd0c9ff14b9b5169a51e957b7a9c74897afd0a35ce4bd318150c1d4d4a"],
+          ["special_tokens_map.json", 132, "7520992f25914d962f0e2fd0e0566fc33d19ec59"],
+          ["tokenizer.json", 711396, "688882a79f44442ddc1f60d70334a7ff5df0fb47"],
+          ["tokenizer_config.json", 1330, "a2435fedfac32b9ad70f052d4f84007730cd3109"],
+          ["vocab.txt", 231508, "fb140275c155a9c7c5a3b3e0e77a9e839594a938"]
+        ],
+        "graphs": [
+          "onnx/model.onnx"
+        ]
+      },
+      "verification": {
+        "standalone_graphs": {
+          "onnx/model.onnx": "5d3e70fd0c9ff14b9b5169a51e957b7a9c74897afd0a35ce4bd318150c1d4d4a"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": null,
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "recipe": "ms-marco-minilm-l6.v1",
+            "execution_id": "sha256:6edc63b6dca46c11c956b89f2b36fdd86ec1d66529e58f66c7f953377238ef1f",
+            "name": "ms-marco-minilm-l6",
+            "model_id": "sha256:afb42e53afd07cb1e573463f10111513648febd357ba81d209c36d502a71a4be",
+            "artifact_id": "sha256:0f09a7fe5e3ce43f46d99f36a55d12495d1aebe98d9371f59369de9c8a0c4271",
+            "cases": 4,
+            "reference_engine": {
+              "engine": "transformers.AutoModelForSequenceClassification",
+              "torch": "2.11.0+cpu",
+              "transformers": "5.5.0"
+            },
+            "maximum_absolute_error": 5.7220458984375e-06
+          }
+        ]
+      }
+    },
+    {
+      "rank": 5,
+      "repository": "BAAI/bge-small-en-v1.5",
+      "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+      "downloads": 42048217,
+      "pipeline_tag": "feature-extraction",
+      "architecture": "BertModel",
+      "build": {
+        "method": "upstream-onnx",
+        "files": [
+          ["1_Pooling/config.json", 190, "1da070f0993788c8851a652170ff013aa54dd519"],
+          ["config.json", 743, "3992bf890728a92476c700e6e657fd696eb94160"],
+          ["config_sentence_transformers.json", 124, "dcb0c0d97d09b930d13600b1a773ddb27e441aab"],
+          ["modules.json", 349, "952a9b81c0bfd99800fabf352f69c7ccd46c5e43"],
+          ["onnx/model.onnx", 133093490, "828e1496d7fabb79cfa4dcd84fa38625c0d3d21da474a00f08db0f559940cf35"],
+          ["sentence_bert_config.json", 52, "ea85692bff64b0d1917833c31ddbca8ab10f5455"],
+          ["special_tokens_map.json", 125, "a8b3208c2884c4efb86e49300fdd3dc877220cdf"],
+          ["tokenizer.json", 711396, "688882a79f44442ddc1f60d70334a7ff5df0fb47"],
+          ["tokenizer_config.json", 366, "37fca74771bc76a8e01178ce3a6055a0995f8093"],
+          ["vocab.txt", 231508, "fb140275c155a9c7c5a3b3e0e77a9e839594a938"]
+        ],
+        "graphs": [
+          "onnx/model.onnx"
+        ]
+      },
+      "verification": {
+        "standalone_graphs": {
+          "onnx/model.onnx": "828e1496d7fabb79cfa4dcd84fa38625c0d3d21da474a00f08db0f559940cf35"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": null,
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "artifact_id": "sha256:ffce623592d15df31f0a41f5341bcb2e0022e394af0f9bf3f16700bfe92d600b",
+            "dimensions": 384,
+            "package_id": "sha256:31995df1efc63e6f3f5e792446d2de5639dda18385eff84727c9d9fa3755b891",
+            "prior_release": "0.4.2rc3"
+          }
+        ]
+      }
+    },
+    {
+      "rank": 6,
+      "repository": "BAAI/bge-m3",
+      "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+      "downloads": 37143960,
+      "pipeline_tag": "sentence-similarity",
+      "architecture": "XLMRobertaModel",
+      "build": {
+        "method": "upstream-onnx",
+        "files": [
+          ["1_Pooling/config.json", 191, "9bd85925f325e25246d94c4918dc02ab98f2a1b7"],
+          ["config.json", 687, "e6eda1c72da8f9dc30fdd9b69c73d35af3b7a7ad"],
+          ["config_sentence_transformers.json", 123, "1fba91c78a6c8e17227058ab6d4d3acb5d8630a9"],
+          ["modules.json", 349, "952a9b81c0bfd99800fabf352f69c7ccd46c5e43"],
+          ["onnx/model.onnx", 724923, "f84251230831afb359ab26d9fd37d5936d4d9bb5d1d5410e66442f630f24435b"],
+          ["onnx/model.onnx_data", 2266820608, "1eebfb28493f67bba03ce0ef64bfdc7fc5a3bd9d7493f818bb1d78cd798416b4"],
+          ["sentence_bert_config.json", 54, "0140ba1eac83a3c9b857d64baba91969d988624b"],
+          ["sentencepiece.bpe.model", 5069051, "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865"],
+          ["special_tokens_map.json", 964, "b1879d702821e753ffe4245048eee415d54a9385"],
+          ["tokenizer.json", 17098108, "21106b6d7dab2952c1d496fb21d5dc9db75c28ed361a05f5020bbba27810dd08"],
+          ["tokenizer_config.json", 444, "dc69ac559dcba2694012009aaa108c614541789a"]
+        ],
+        "graphs": [
+          "onnx/model.onnx"
+        ]
+      },
+      "verification": {
+        "standalone_graphs": {
+          "onnx/model.onnx": "f84251230831afb359ab26d9fd37d5936d4d9bb5d1d5410e66442f630f24435b"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": null,
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "recipe": "bge-m3-dense.v1",
+            "dimension": 1024,
+            "cases": 7,
+            "vectors": 16,
+            "reference_engine": {
+              "engine": "transformers.AutoModel",
+              "torch": "2.11.0+cpu",
+              "transformers": "5.5.0"
+            },
+            "maximum_absolute_error": 4.721805453300476e-07,
+            "minimum_cosine_similarity": 0.9999999999903052
+          }
+        ]
+      }
+    },
+    {
+      "rank": 7,
+      "repository": "Comfy-Org/MiniMax-H3",
+      "revision": "4b53a35191437de05370da548e59aeabe2a5a09a",
+      "downloads": 33366602,
+      "pipeline_tag": null,
+      "architecture": "diffusion-single-file",
+      "blocked_reason": "Select the compatible audio/video codec, text encoder and joint denoiser. Verify noise prediction and seeded frames and audio against the published pipeline.",
+      "verification": {},
+      "remaining_work": {
+        "adapter_family": "minimax-h3",
+        "workload": "prompt and frame conditioning → video",
+        "acceptance": "Select the compatible audio/video codec, text encoder and joint denoiser. Verify noise prediction and seeded frames and audio against the published pipeline.",
+        "listed_weight_formats": {
+          "safetensors": {
+            "available_files": 39,
+            "total_bytes_across_variants": 534682323227
+          }
+        },
+        "access": "public"
+      }
+    },
+    {
+      "rank": 8,
+      "repository": "google-bert/bert-base-uncased",
+      "revision": "86b5e0934494bd15c9632b12f734a8a67f723594",
+      "downloads": 32420306,
+      "pipeline_tag": "fill-mask",
+      "architecture": "BertForMaskedLM",
+      "build": {
+        "method": "upstream-onnx",
+        "files": [
+          ["config.json", 570, "45a2321a7ecfdaaf60a6c1fd7f5463994cc8907d"],
+          ["model.onnx", 532091246, "44d7a2896d341c51fb1eba89aea3a590e6af0ce33e25481136f7eeecb62e5f7f"],
+          ["tokenizer.json", 466062, "949a6f013d67eb8a5b4b5b46026217b888021b88"],
+          ["tokenizer_config.json", 48, "e5c73d8a50df1f56fb5b0b8002d7cf4010afdccb"],
+          ["vocab.txt", 231508, "fb140275c155a9c7c5a3b3e0e77a9e839594a938"]
+        ],
+        "graphs": [
+          "model.onnx"
+        ]
+      },
+      "verification": {
+        "standalone_graphs": {
+          "model.onnx": "44d7a2896d341c51fb1eba89aea3a590e6af0ce33e25481136f7eeecb62e5f7f"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": null,
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "name": "bert-base-uncased-mask",
+            "model_id": "sha256:728e86078c537140146e5de4a02bf72764ee8da24c5b55a471673e10e10c81e1",
+            "execution_id": "sha256:c52f1cf6eb1ced953b92d6501ce350bcd76111d144806ca62ee378114df99590",
+            "maximum_absolute_error": 1.2806798736497704e-06
+          }
+        ]
+      }
+    },
+    {
+      "rank": 9,
+      "repository": "openai-community/gpt2",
+      "revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+      "downloads": 30356318,
+      "pipeline_tag": "text-generation",
+      "architecture": "GPT2LMHeadModel",
+      "build": {
+        "method": "upstream-onnx",
+        "files": [
+          ["config.json", 665, "10c66461e4c109db5a2196bff4bb59be30396ed8"],
+          ["generation_config.json", 124, "3dc481ecc3b2c47a06ab4e20dba9d7f4b447bdf3"],
+          ["merges.txt", 456318, "226b0752cac7789c48f0cb3ec53eda48b7be36cc"],
+          ["onnx/decoder_model.onnx", 653665842, "e3fc9615868ff8f5e0429b892a0f6ca692784ba6c4ca31c4e9ee8218e7cce34f"],
+          ["tokenizer.json", 1355256, "4b988bccc9dc5adacd403c00b4704976196548f8"],
+          ["tokenizer_config.json", 26, "be4d21d94f3b4687e5a54d84bf6ab46ed0f8defd"],
+          ["vocab.json", 1042301, "1f1d9aaca301414e7f6c9396df506798ff4eb9a6"]
+        ],
+        "graphs": [
+          "onnx/decoder_model.onnx"
+        ]
+      },
+      "verification": {
+        "standalone_graphs": {
+          "onnx/decoder_model.onnx": "e3fc9615868ff8f5e0429b892a0f6ca692784ba6c4ca31c4e9ee8218e7cce34f"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": null,
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "name": "gpt2-greedy",
+            "model_id": "sha256:5abb5278b2a562b520bf2bab41d6c7a66bc0d7bdf9376b528077e435ecacbac6",
+            "execution_id": "sha256:01d80272065dc94dfb60ba3813e4e251d889f1132d7edc2dc858677aa7f914aa",
+            "maximum_absolute_error": 0.0001068115234375
+          }
+        ]
+      }
+    },
+    {
+      "rank": 10,
+      "repository": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+      "revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+      "downloads": 24410830,
+      "pipeline_tag": "sentence-similarity",
+      "architecture": "BertModel",
+      "build": {
+        "method": "upstream-onnx",
+        "files": [
+          ["1_Pooling/config.json", 190, "d1514c3162bbe87b343f565fadc62e6c06f04f03"],
+          ["config.json", 645, "c06d5b49495f044e6380e68a60538be17a6bd5d1"],
+          ["config_sentence_transformers.json", 122, "b974b349cb2d419ada11181750a733ff82f291ad"],
+          ["modules.json", 229, "f7640f94e81bb7f4f04daf1668850b38763a13d9"],
+          ["onnx/model.onnx", 470301610, "10f7a088420252b26caf819236ca2c9d2987afd0fc06fec7553b542a5655a05a"],
+          ["sentence_bert_config.json", 53, "5fd10429389515d3e5cccdeda08cae5fea1ae82e"],
+          ["sentencepiece.bpe.model", 5069051, "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865"],
+          ["special_tokens_map.json", 239, "2ea7ad0e45a9d1d1591782ba7e29a703d0758831"],
+          ["tokenizer.json", 9081518, "2c3387be76557bd40970cec13153b3bbf80407865484b209e655e5e4729076b8"],
+          ["tokenizer_config.json", 526, "3c1b565ae10a15a1d0c31096f834af2fd9359e91"]
+        ],
+        "graphs": [
+          "onnx/model.onnx"
+        ]
+      },
+      "verification": {
+        "standalone_graphs": {
+          "onnx/model.onnx": "10f7a088420252b26caf819236ca2c9d2987afd0fc06fec7553b542a5655a05a"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": null,
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "recipe": "multilingual-minilm-l12.v1",
+            "dimension": 384,
+            "cases": 7,
+            "vectors": 16,
+            "reference_engine": {
+              "engine": "transformers.AutoModel",
+              "torch": "2.11.0+cpu",
+              "transformers": "5.5.0"
+            },
+            "maximum_absolute_error": 2.8312206268310547e-07,
+            "minimum_cosine_similarity": 0.9999999999988256
+          }
+        ]
+      }
+    },
+    {
+      "rank": 11,
+      "repository": "microsoft/Florence-2-base",
+      "revision": "5ca5edf5bd017b9919c05d08aebef5e4c7ac3bac",
+      "downloads": 23042320,
+      "pipeline_tag": "image-text-to-text",
+      "architecture": "Florence2ForConditionalGeneration",
+      "blocked_reason": "This checkpoint uses the managed florence2-base-caption.v1 preparation path. Use hf-infget install florence2-base-caption.",
+      "verification": {
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "model_id": "sha256:56248e76e84854ef1db0d8a02724b8720828ad5bb85f72d3a53035a6cb6100ba",
+            "artifact": "sha256:f9106895385bebd1d5a09e87e396c49d81e1176965171e051e957b87fd57181f",
+            "execution_id": "sha256:d3efdf5c763d7825853d074f995a62a7cc36f99c2036e579a76cbdafdc5f3595",
+            "maximum_absolute_error": 0.0013418197631835938
+          }
+        ]
+      }
+    },
+    {
+      "rank": 12,
+      "repository": "sentence-transformers/all-mpnet-base-v2",
+      "revision": "e8c3b32edf5434bc2275fc9bab85f82640a19130",
+      "downloads": 17893618,
+      "pipeline_tag": "sentence-similarity",
+      "architecture": "MPNetForMaskedLM",
+      "build": {
+        "method": "upstream-onnx",
+        "files": [
+          ["1_Pooling/config.json", 190, "4e09f293dfe90bba49f87cfe7996271f07be2666"],
+          ["config.json", 571, "b9fd4298819da011007a6a4ceb728c860914fc88"],
+          ["config_sentence_transformers.json", 116, "fd1b291129c607e5d49799f87cb219b27f98acdf"],
+          ["modules.json", 349, "952a9b81c0bfd99800fabf352f69c7ccd46c5e43"],
+          ["onnx/model.onnx", 435826548, "74187b16d9c946fea252e120cfd7a12c5779d8b8b86838a2e4c56573c47941bd"],
+          ["sentence_bert_config.json", 53, "4eb670bb4e7f34e9031acec2b86d39e5c921198e"],
+          ["special_tokens_map.json", 239, "378d4fa393d5eaccf69c437a20f1cda6ac65c14d"],
+          ["tokenizer.json", 466021, "7c8e194053bc80e27e19bb2125469e4f289ab2b3"],
+          ["tokenizer_config.json", 363, "20ae1276042f43d1c80f4f7b7f084a8704592c1d"],
+          ["vocab.txt", 231536, "1c51ab79a2298a340952d3e6012042a9c84bbe4d"]
+        ],
+        "graphs": [
+          "onnx/model.onnx"
+        ]
+      },
+      "verification": {
+        "standalone_graphs": {
+          "onnx/model.onnx": "74187b16d9c946fea252e120cfd7a12c5779d8b8b86838a2e4c56573c47941bd"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": null,
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "recipe": "all-mpnet-base.v1",
+            "dimension": 768,
+            "cases": 7,
+            "vectors": 16,
+            "reference_engine": {
+              "engine": "transformers.AutoModel",
+              "torch": "2.11.0+cpu",
+              "transformers": "5.5.0"
+            },
+            "maximum_absolute_error": 8.977949619293213e-07,
+            "minimum_cosine_similarity": 0.9999999999809814
+          }
+        ]
+      }
+    },
+    {
+      "rank": 13,
+      "repository": "openai/clip-vit-base-patch32",
+      "revision": "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
+      "downloads": 16470351,
+      "pipeline_tag": "zero-shot-image-classification",
+      "architecture": "CLIPModel",
+      "build": {
+        "method": "optimum-onnx",
+        "files": [
+          ["config.json", 4186, "a2a88b96561196777ca173b15309ea859f4d2ce0"],
+          ["merges.txt", 524657, "bbfec752c9a675946c6dce106def6f35c882dcc2"],
+          ["preprocessor_config.json", 316, "5a12a1eb250987a4eee0e3e7d7338c4b22724be1"],
+          ["pytorch_model.bin", 605247071, "a63082132ba4f97a80bea76823f544493bffa8082296d62d71581a4feff1576f"],
+          ["special_tokens_map.json", 389, "9bfb42aa97dcd61e89f279ccaee988bccb4fabae"],
+          ["tokenizer.json", 2224041, "564c0ebd5ce29c4ee4864004aee693deadd3128c"],
+          ["tokenizer_config.json", 592, "4fdaf6842dd5a725b940c92b6b692490ce59d548"],
+          ["vocab.json", 862328, "182766ce89b439768edadda342519f33802f5364"]
+        ],
+        "task": "zero-shot-image-classification"
+      },
+      "verification": {
+        "standalone_graphs": {
+          "model.onnx": "2d6e92d06344c4fa9c9c7bbb5d663c87bc78f9bfcf35ad127d236cc159114883"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": null,
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "recipe": "clip-base-p32.v1",
+            "execution_id": "sha256:aa825bb314111f293aba429fe8ace305c096f0ce2e8db0b0503919a4e4182f11",
+            "name": "clip-base-p32-score",
+            "model_id": "sha256:00b46c02066f9b6e2ab6510f5271e5ce2c955a6e21e005449e0178332ed1af11",
+            "artifact_id": "sha256:b67d7486c4172d685a0b65ee958712869cbedb94a7f2920ae89d6cbbcf986808",
+            "cases": 9,
+            "reference_engine": {
+              "engine": "transformers.CLIPModel",
+              "processor": "CLIPImageProcessorPil",
+              "torch": "2.11.0+cpu",
+              "transformers": "5.5.0"
+            },
+            "maximum_absolute_error": 1.9457149505797133e-05,
+            "maximum_embedding_error": 4.0978193283081055e-07,
+            "maximum_pixel_error": 0.0
+          },
+          {
+            "recipe": "clip-base-p32.v1",
+            "execution_id": "sha256:10f0d1f23859b79f8cf5c864283d33d90b9980674701c50b2282dae28dc06eef",
+            "name": "clip-base-p32-embed",
+            "model_id": "sha256:c3b33ea1ccde6675734e3869e81e24f2d83ee5eb3f74c7e92fc8e06854dfce75",
+            "artifact_id": "sha256:b67d7486c4172d685a0b65ee958712869cbedb94a7f2920ae89d6cbbcf986808",
+            "cases": 9,
+            "reference_engine": {
+              "engine": "transformers.CLIPModel",
+              "processor": "CLIPImageProcessorPil",
+              "torch": "2.11.0+cpu",
+              "transformers": "5.5.0"
+            },
+            "maximum_absolute_error": 1.9457149505797133e-05,
+            "maximum_embedding_error": 4.0978193283081055e-07,
+            "maximum_pixel_error": 0.0
+          }
+        ]
+      }
+    },
+    {
+      "rank": 14,
+      "repository": "google-t5/t5-small",
+      "revision": "df1b051c49625cf57a3d0d8d3863ed4d13564fe4",
+      "downloads": 15979832,
+      "pipeline_tag": "translation",
+      "architecture": "T5ForConditionalGeneration",
+      "build": {
+        "method": "upstream-onnx",
+        "files": [
+          ["config.json", 1206, "378f74060b20f6a9a1ea41b03fc0504466206255"],
+          ["generation_config.json", 147, "d52815623b46b7db1c4b957b5a83a8ad30b0146a"],
+          ["onnx/decoder_model.onnx", 232468834, "2256c6365e8243581be4d67b4cd19b9c483de8e998bf319194f4a709d0efa9a4"],
+          ["onnx/encoder_model.onnx", 141404302, "3ebb633a3a8121ca86badcd8fa84eae8a32ce49a938af351731d430f136e0dc4"],
+          ["spiece.model", 791656, "4e28ff6ebdf584f5372d9de68867399142435d9a"],
+          ["tokenizer.json", 1389353, "41911369be79611d82d152725113e66206bd7b79"],
+          ["tokenizer_config.json", 2324, "4fd6c49c32ecf41886dba213d40030f063c72b07"]
+        ],
+        "graphs": [
+          "onnx/encoder_model.onnx",
+          "onnx/decoder_model.onnx"
+        ]
+      },
+      "verification": {
+        "standalone_graphs": {
+          "onnx/encoder_model.onnx": "3ebb633a3a8121ca86badcd8fa84eae8a32ce49a938af351731d430f136e0dc4",
+          "onnx/decoder_model.onnx": "2256c6365e8243581be4d67b4cd19b9c483de8e998bf319194f4a709d0efa9a4"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": null,
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "execution_id": "sha256:1e1742886c917fe9ef923a5462c5d5613a8ac1349fd8327c10084e601cb7935c",
+            "name": "t5-small",
+            "model_id": "sha256:5762d49f5cc26e5dc84db969b5ade712228aa2b8ea264d98dd0171f89153b37b",
+            "artifact_id": "sha256:158b97c8658f91da06021cf6bbc48b6252f5adc7174118df2d3d8556ab920a1c",
+            "cases": 5,
+            "reference_engine": {
+              "engine": "transformers.generate",
+              "torch": "2.11.0+cpu",
+              "transformers": "5.5.0"
+            },
+            "maximum_absolute_error": 1.9073486328125e-05
+          }
+        ]
+      }
+    },
+    {
+      "rank": 15,
+      "repository": "jonatasgrosman/wav2vec2-large-xlsr-53-japanese",
+      "revision": "cf031e020336460d15a417eba710bbc5bb43be9a",
+      "downloads": 15588159,
+      "pipeline_tag": "automatic-speech-recognition",
+      "architecture": "Wav2Vec2ForCTC",
+      "build": {
+        "method": "optimum-onnx",
+        "files": [
+          ["config.json", 1567, "18458ce9324d1e48c3957285a718584b5def32a8"],
+          ["preprocessor_config.json", 158, "0886a48276922a77013d8aa4681192138ae90d90"],
+          ["pytorch_model.bin", 1271531927, "4f6821dcd79770fcd4c11487c4ee5c040b3a7e1863425224014ba5ea8fbc1b67"],
+          ["special_tokens_map.json", 85, "25bc39604f72700b3b8e10bd69bb2f227157edd1"],
+          ["vocab.json", 29298, "6987c9c0e3dca61b6158ceffdb70288a9d1393e6"]
+        ],
+        "task": "automatic-speech-recognition"
+      },
+      "verification": {
+        "standalone_graphs": {
+          "model.onnx": "a9d9129cff4667ba8efce74fa7f4b77ee806e45a3245878974ebaf001db46189"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": null,
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "recipe_id": "wav2vec2-ctc-ja.v1",
+            "native_reference": {
+              "engine": "transformers.Wav2Vec2ForCTC and Wav2Vec2CTCTokenizer",
+              "torch": "2.11.0+cpu",
+              "transformers": "5.5.0"
+            },
+            "cases": 4,
+            "all_frame_ids_exact": true,
+            "decoded_transcripts_exact": true,
+            "maximum_sampled_logit_error": 0.0002498626708984375
+          }
+        ]
+      }
+    },
+    {
+      "rank": 16,
+      "repository": "BAAI/bge-large-en-v1.5",
+      "revision": "d4aa6901d3a41ba39fb536a557fa166f842b0e09",
+      "downloads": 15466321,
+      "pipeline_tag": "feature-extraction",
+      "architecture": "BertModel",
+      "build": {
+        "method": "upstream-onnx",
+        "files": [
+          ["1_Pooling/config.json", 191, "9bd85925f325e25246d94c4918dc02ab98f2a1b7"],
+          ["config.json", 779, "ab101ed8d012df683ef32f92cea51e97615ad07c"],
+          ["config_sentence_transformers.json", 124, "dcb0c0d97d09b930d13600b1a773ddb27e441aab"],
+          ["modules.json", 349, "952a9b81c0bfd99800fabf352f69c7ccd46c5e43"],
+          ["onnx/model.onnx", 1336854281, "69ed3f810d3b6d13f70dff9ca89966f39c0a0e877fb88211be7bcc070df2a2ce"],
+          ["sentence_bert_config.json", 52, "ea85692bff64b0d1917833c31ddbca8ab10f5455"],
+          ["special_tokens_map.json", 125, "a8b3208c2884c4efb86e49300fdd3dc877220cdf"],
+          ["tokenizer.json", 711396, "688882a79f44442ddc1f60d70334a7ff5df0fb47"],
+          ["tokenizer_config.json", 366, "37fca74771bc76a8e01178ce3a6055a0995f8093"],
+          ["vocab.txt", 231508, "fb140275c155a9c7c5a3b3e0e77a9e839594a938"]
+        ],
+        "graphs": [
+          "onnx/model.onnx"
+        ]
+      },
+      "verification": {
+        "standalone_graphs": {
+          "onnx/model.onnx": "69ed3f810d3b6d13f70dff9ca89966f39c0a0e877fb88211be7bcc070df2a2ce"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": null,
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "recipe": "bge-large-en.v1",
+            "dimension": 1024,
+            "cases": 7,
+            "vectors": 16,
+            "reference_engine": {
+              "engine": "transformers.AutoModel",
+              "torch": "2.11.0+cpu",
+              "transformers": "5.5.0"
+            },
+            "maximum_absolute_error": 1.5317345969378948e-06,
+            "minimum_cosine_similarity": 0.999999999893693
+          }
+        ]
+      }
+    },
+    {
+      "rank": 17,
+      "repository": "Qwen/Qwen3-4B-Instruct-2507",
+      "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+      "downloads": 14685959,
+      "pipeline_tag": "text-generation",
+      "architecture": "Qwen3ForCausalLM",
+      "build": {
+        "method": "qwen-genai-int4",
+        "files": [
+          ["config.json", 727, "6988f134db143052042f2bd6e0c897bc6a605189"],
+          ["generation_config.json", 238, "432531a002c181a19de338313d2375e9d7494d7e"],
+          ["model-00001-of-00003.safetensors", 3957900840, "75311d91bb08cf0b882913da464a1e722a31fb44db35208663487efb7a3d8ed6"],
+          ["model-00002-of-00003.safetensors", 3987450520, "0b48adbb1f60e901153d91907ba11ce63bd4b8b584482e730f48808d055dfba1"],
+          ["model-00003-of-00003.safetensors", 99630640, "7dd39ccca5e4de123c74c14af44c9bf2eb75df33b4614382af0134528e060d5d"],
+          ["model.safetensors.index.json", 32819, "4747b0297d3109f14db49886972e3369c9a00b2a"],
+          ["tokenizer.json", 11422654, "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"],
+          ["tokenizer_config.json", 9377, "51c1be0d9192e7f6e6596de71d0f07d58fbc32ac"]
+        ],
+        "task": "text-generation"
+      },
+      "verification": {
+        "standalone_graphs": {
+          "model.onnx": "a7bb1486ec274b8c847123cfdbbde16e19427a08806619c07fd7292b14b2def9"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": {
+          "engine": "Transformers CPU BF16 greedy",
+          "transformers": "5.5.0",
+          "torch": "2.11.0+cpu",
+          "first_tokens_exact": 4,
+          "quantization": "INT4 blockwise weight-only",
+          "onnxruntime_genai": "0.20.0"
+        },
+        "scope": "INT4 decoder tested against native greedy output. Quantized continuations can differ.",
+        "token_prefixes": [
+          2,
+          3,
+          2,
+          3
+        ],
+        "case_count": 4,
+        "external_data": {
+          "model.onnx.data": {
+            "size": 2650112000,
+            "sha256": "cbf2e1e87fc245f0530112ba60f1b579f72c801f961da1f9f3ad8646112bcdc1"
+          }
+        }
+      }
+    },
+    {
+      "rank": 18,
+      "repository": "BAAI/bge-reranker-v2-m3",
+      "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+      "downloads": 14322062,
+      "pipeline_tag": "text-classification",
+      "architecture": "XLMRobertaForSequenceClassification",
+      "build": {
+        "method": "optimum-onnx",
+        "files": [
+          ["config.json", 795, "9f62673cb00ec41dcec8947b9ed16f6f2eb23ba2"],
+          ["model.safetensors", 2271071852, "d9e3e081faff1eefb84019509b2f5558fd74c1a05a2c7db22f74174fcedb5286"],
+          ["sentencepiece.bpe.model", 5069051, "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865"],
+          ["special_tokens_map.json", 964, "b1879d702821e753ffe4245048eee415d54a9385"],
+          ["tokenizer.json", 17098273, "69564b696052886ed0ac63fa393e928384e0f8caada38c1f4864a9bfbf379c15"],
+          ["tokenizer_config.json", 1173, "328a00a9a560aadcf2a3064f917517359eb3cc26"]
+        ],
+        "fp32_parameter_bytes": 2271023108,
+        "task": "text-classification"
+      },
+      "verification": {
+        "standalone_graphs": {
+          "model.onnx": "843643db16ba75d1e75587e8315e71bf699ba0e874ecf267a98da33c17ee7b58"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": null,
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "recipe": "bge-reranker-v2-m3.v1",
+            "execution_id": "sha256:468f309733a20a2fc722999a3d565e5ac72725897835a6f293a4dc1fe25bfb9d",
+            "name": "bge-reranker-v2-m3",
+            "model_id": "sha256:388fba5378c937493fb2abe37f6267fbdf7058cc0c3b1b1f5c4e416eaec29ab7",
+            "artifact_id": "sha256:d5aa9b7dad7e4e6f1f75703fb8a6194eae625603d060a275c5047a78f418af05",
+            "cases": 4,
+            "reference_engine": {
+              "engine": "transformers.AutoModelForSequenceClassification",
+              "torch": "2.11.0+cpu",
+              "transformers": "5.5.0"
+            },
+            "maximum_absolute_error": 3.743171691894531e-05
+          }
+        ]
+      }
+    },
+    {
+      "rank": 19,
+      "repository": "hexgrad/Kokoro-82M",
+      "revision": "f3ff3571791e39611d31c381e3a41a3af07b4987",
+      "downloads": 13923459,
+      "pipeline_tag": "text-to-speech",
+      "architecture": "unspecified",
+      "build": {
+        "method": "kokoro-tts",
+        "files": [
+          ["config.json", 2351, "14a726edd3718279eac426630879ff743955b16a"],
+          ["kokoro-v1_0.pth", 327212226, "496dba118d1a58f5f3db2efc88dbdc216e0483fc89fe6e47ee1f2c53f18ad1e4"],
+          ["voices/af_heart.pt", 523425, "0ab5709b8ffab19bfd849cd11d98f75b60af7733253ad0d67b12382a102cb4ff"]
+        ],
+        "reference_code": {
+          "repository": "hexgrad/kokoro",
+          "revision": "dfb907a02bba8152ca444717ca5d78747ccb4bec",
+          "files": [
+            ["kokoro/custom_stft.py", 7746, "94fed3f9ac22bba31135bf8c4ea795762c7ab3ff44f1984d11e7babf27462d69"],
+            ["kokoro/istftnet.py", 19505, "66515cb3369d1c0bbb2015ad7293d019fb1f80fefcb2d56e70e73b6b146af11c"],
+            ["kokoro/model.py", 6605, "301c55350a068c4ed3b4cbd1209d2afb848bebca72db5657405e47e9dfb604db"],
+            ["kokoro/modules.py", 7784, "6e14dadc706efc9a8d90e8b4919d45d57342555b242c642cd26f26c65eedc085"]
+          ]
+        }
+      },
+      "verification": {
+        "standalone_graphs": {
+          "kokoro.onnx": "4ff235ee0f38a43eebe5a152b63c2e2716da55e32c4c513aeed2205d2b69ffa5"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": {
+          "reference": "hexgrad Kokoro native complex STFT, af_heart voice",
+          "fixtures": [
+            {
+              "phonemes": "həlˈoʊ",
+              "speed": 1.0,
+              "samples": 31800,
+              "mel_envelope_cosine": 0.9573424445105371,
+              "rms_ratio": 1.122689962387085,
+              "exact_token_durations": true
+            },
+            {
+              "phonemes": "wˈɜːld",
+              "speed": 1.15,
+              "samples": 29400,
+              "mel_envelope_cosine": 0.9560456928205554,
+              "rms_ratio": 1.114013910293579,
+              "exact_token_durations": true
+            },
+            {
+              "phonemes": "tˈɛst",
+              "speed": 0.9,
+              "samples": 34800,
+              "mel_envelope_cosine": 0.9591745343646563,
+              "rms_ratio": 1.0278722047805786,
+              "exact_token_durations": true
+            },
+            {
+              "phonemes": "wˌʌn tˈuː",
+              "speed": 1.0,
+              "samples": 35400,
+              "mel_envelope_cosine": 0.9596315417412471,
+              "rms_ratio": 1.074583649635315,
+              "exact_token_durations": true
+            }
+          ],
+          "input": "phoneme IDs from config.json, length-indexed style in af_heart.npy and positive speed",
+          "scope": "phoneme-to-waveform, single utterance; stochastic vocoder",
+          "sample_rate_hz": 24000
+        },
+        "scope": "Phoneme-to-waveform synthesis using the af_heart voice and 24 kHz output."
+      }
+    },
+    {
+      "rank": 20,
+      "repository": "Qwen/Qwen3-14B",
+      "revision": "40c069824f4251a91eefaf281ebe4c544efd3e18",
+      "downloads": 13342504,
+      "pipeline_tag": "text-generation",
+      "architecture": "Qwen3ForCausalLM",
+      "build": {
+        "method": "qwen-genai-int4",
+        "files": [
+          ["config.json", 728, "37e7491082573462e8545299cdf6938e8b684e31"],
+          ["generation_config.json", 239, "20a8a9156fc8c3f25295ca067f61fdf120d517c5"],
+          ["model-00001-of-00008.safetensors", 3841788544, "e942bdbdf08857d16a8fef7d1dae9fceabeb4e84def6043485fe2f6f085dab0e"],
+          ["model-00002-of-00008.safetensors", 3963750816, "f7c9c6eee628f5ad831d2d1d292e120505e5fcadeb38f88b4d3c4cb86306ccf9"],
+          ["model-00003-of-00008.safetensors", 3963750880, "dfb8c5df9404b41ad6ae74e8b6b367135f017b4467b884cf71b17c71954f18a9"],
+          ["model-00004-of-00008.safetensors", 3963750880, "eab286fec759e3e59ab228621aefa0fef14ed56039e06f959e67257d5af7604d"],
+          ["model-00005-of-00008.safetensors", 3963750880, "97f0dc2992e59da95c466eff6f4fd0c8335843bbc36ed5c913a6f5150748c0e6"],
+          ["model-00006-of-00008.safetensors", 3963750880, "9e8e76a013cd5e253865b792991e0b410f869b136b3c500079b531b09198e99e"],
+          ["model-00007-of-00008.safetensors", 3963750880, "0aee70ee6e91dc00d818804fb47f124d13ee4ad5b4a64553e09dbf9391cd5750"],
+          ["model-00008-of-00008.safetensors", 1912371880, "0d6b92296e326d39bbbaeb32c3ec454ac606da843d4c8ffa8edf010b62b8c9e0"],
+          ["model.safetensors.index.json", 36514, "b4d92f9fec7ec78a89aaf1cf9d740ffc69cb9aac"],
+          ["tokenizer.json", 11422654, "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"],
+          ["tokenizer_config.json", 9732, "417d038a63fa3de29cfde265caedae14d1a58d92"]
+        ],
+        "task": "text-generation"
+      },
+      "verification": {
+        "standalone_graphs": {
+          "model.onnx": "23bf5850c2407164e70dda5139cdf3e0e0ba43cf4e6620b7fa06b4c636574254"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": {
+          "engine": "Transformers CPU BF16 greedy",
+          "transformers": "5.5.0",
+          "torch": "2.11.0+cpu",
+          "first_tokens_exact": 3,
+          "quantization": "INT4 blockwise weight-only",
+          "onnxruntime_genai": "0.20.0"
+        },
+        "scope": "INT4 decoder tested against native greedy output. Quantized continuations can differ.",
+        "token_prefixes": [
+          1,
+          3,
+          2,
+          0
+        ],
+        "case_count": 4,
+        "external_data": {
+          "model.onnx.data": {
+            "size": 11878072320,
+            "sha256": "abc06ec4552ade830c7c717efe746689692c886e2177ba662358244c511e8dc0"
+          }
+        }
+      }
+    },
+    {
+      "rank": 21,
+      "repository": "deepseek-ai/DeepSeek-V3.2",
+      "revision": "a7e62ac04ecb2c0a54d736dc46601c5606cf10a6",
+      "downloads": 12947569,
+      "pipeline_tag": "text-generation",
+      "architecture": "DeepseekV32ForCausalLM",
+      "blocked_reason": "Export sparse attention and mixture-of-experts routing with the exact source scales. Compare native next-token logits, router decisions and greedy generation on hardware sized for these shards.",
+      "verification": {},
+      "remaining_work": {
+        "adapter_family": "deepseek-v3.2",
+        "workload": "text tokens → generated tokens",
+        "acceptance": "Export sparse attention and mixture-of-experts routing with the exact source scales. Compare native next-token logits, router decisions and greedy generation on hardware sized for these shards.",
+        "listed_weight_formats": {
+          "safetensors": {
+            "available_files": 163,
+            "total_bytes_across_variants": 689483049129
+          }
+        },
+        "access": "public"
+      }
+    },
+    {
+      "rank": 22,
+      "repository": "Qwen/Qwen3-0.6B",
+      "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "downloads": 12911604,
+      "pipeline_tag": "text-generation",
+      "architecture": "Qwen3ForCausalLM",
+      "build": {
+        "method": "optimum-onnx",
+        "files": [
+          ["config.json", 726, "f5c3703b78ae2a478ae15b247e9f855e0ce2107b"],
+          ["generation_config.json", 239, "20a8a9156fc8c3f25295ca067f61fdf120d517c5"],
+          ["merges.txt", 1671853, "31349551d90c7606f325fe0f11bbb8bd5fa0d7c7"],
+          ["model.safetensors", 1503300328, "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"],
+          ["tokenizer.json", 11422654, "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"],
+          ["tokenizer_config.json", 9732, "417d038a63fa3de29cfde265caedae14d1a58d92"],
+          ["vocab.json", 2776833, "4783fe10ac3adce15ac8f358ef5462739852c569"]
+        ],
+        "fp32_parameter_bytes": 3006529536,
+        "task": "text-generation"
+      },
+      "verification": {
+        "standalone_graphs": {
+          "model.onnx": "41bb4c593b4100690ae070ba3cabe72ce1afb190734332d49d847fc3f479dc69"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": null,
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "name": "qwen3-0.6b-greedy",
+            "model_id": "sha256:857a6efba7715467abb8f6f8492fc54adfabe98e87aa1956dd74338384aefc9d",
+            "execution_id": "sha256:b1ea68036aeee4ab78cc3253d7b29137f75193d9d75e1ea087eb8b0915293e9c",
+            "maximum_absolute_error": 4.9591064453125e-05
+          }
+        ]
+      }
+    },
+    {
+      "rank": 23,
+      "repository": "google/vit-base-patch16-224",
+      "revision": "3f49326eb077187dfe1c2a2bb15fbd74e6ab91e3",
+      "downloads": 12152187,
+      "pipeline_tag": "image-classification",
+      "architecture": "ViTForImageClassification",
+      "build": {
+        "method": "optimum-onnx",
+        "files": [
+          ["config.json", 69665, "21c61d3f8f3e50137a8c5fdd5bc9b085e286315a"],
+          ["model.safetensors", 346293852, "1cea07110a4a47edc51420b2dda6f3b8b58e7256e8f44b4ea6aa9696162ccb5d"],
+          ["preprocessor_config.json", 160, "70fbc148eb26a06bac351d46fddc0a23037b4ce4"]
+        ],
+        "fp32_parameter_bytes": 346270624,
+        "task": "image-classification"
+      },
+      "verification": {
+        "standalone_graphs": {
+          "model.onnx": "0372d959b2cbedd0282c3de0b9ea59c78be5f53c27be65f2acb763c9eacc2390"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": null,
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "recipe": "vit-imagenet.v1",
+            "execution_id": "sha256:1363c21eb8847b711d3aabe5674aa5002251f9be434014ed54ed6b1d205bbef7",
+            "name": "vit-imagenet",
+            "model_id": "sha256:2fc0009002e82186c8467304af7cd40dcd788abf896080402a2d902588bf8c54",
+            "artifact_id": "sha256:1e8bba65367ac05ae285377b71590828a248cc2277e50c8fa95f197348dcb425",
+            "cases": 3,
+            "reference_engine": {
+              "engine": "ViTForImageClassification",
+              "processor": "ViTImageProcessorPil",
+              "torch": "2.11.0+cpu",
+              "transformers": "5.5.0"
+            },
+            "maximum_absolute_error": 9.775161743164062e-06,
+            "maximum_pixel_error": 0.0
+          }
+        ]
+      }
+    },
+    {
+      "rank": 24,
+      "repository": "Comfy-Org/Z-Image-Turbo",
+      "revision": "6fc90a3b1b653e935a0d175e260736de25b84df5",
+      "downloads": 11069536,
+      "pipeline_tag": null,
+      "architecture": "diffusion-single-file",
+      "blocked_reason": "Bind the matching text encoder, transformer, VAE and distilled scheduler. Compare conditioning vectors, per-step latent predictions and decoded pixels.",
+      "verification": {},
+      "remaining_work": {
+        "adapter_family": "z-image-turbo",
+        "workload": "prompt and seed → image",
+        "acceptance": "Bind the matching text encoder, transformer, VAE and distilled scheduler. Compare conditioning vectors, per-step latent predictions and decoded pixels.",
+        "listed_weight_formats": {
+          "safetensors": {
+            "available_files": 8,
+            "total_bytes_across_variants": 40670900312
+          }
+        },
+        "access": "public"
+      }
+    },
+    {
+      "rank": 25,
+      "repository": "Comfy-Org/Wan-2.2",
+      "revision": "5df3a4a3ed0628002308022198249dbbbd045d09",
+      "downloads": 11008553,
+      "pipeline_tag": "image-to-video",
+      "architecture": "diffusion-single-file",
+      "blocked_reason": "Choose a complete high/low noise or single-denoiser model variant, its matching VAE and text/image conditioners. Check schedule switching, temporal shape and decoded frame order.",
+      "verification": {},
+      "remaining_work": {
+        "adapter_family": "wan-2.2",
+        "workload": "image and prompt → video",
+        "acceptance": "Choose a complete high/low noise or single-denoiser model variant, its matching VAE and text/image conditioners. Check schedule switching, temporal shape and decoded frame order.",
+        "listed_weight_formats": {
+          "safetensors": {
+            "available_files": 44,
+            "total_bytes_across_variants": 734348897775
+          }
+        },
+        "access": "public"
+      }
+    },
+    {
+      "rank": 26,
+      "repository": "nomic-ai/nomic-embed-text-v1.5",
+      "revision": "e9b6763023c676ca8431644204f50c2b100d9aab",
+      "downloads": 10896412,
+      "pipeline_tag": "sentence-similarity",
+      "architecture": "NomicBertModel",
+      "build": {
+        "method": "upstream-onnx",
+        "files": [
+          ["1_Pooling/config.json", 286, "9472f065b9b87e268dad290b6aaceb2f205c2135"],
+          ["config.json", 2538, "785a8d58b3e2c47f9709d7ac87759a6ac96a106f"],
+          ["config_sentence_transformers.json", 140, "f370ff81cd1305bc3e2449d9d18d468af50b6396"],
+          ["modules.json", 255, "45a8beea3dc567c0172999f5eca5c9e181a4ae15"],
+          ["onnx/model.onnx", 547310275, "147d5aa88c2101237358e17796cf3a227cead1ec304ec34b465bb08e9d952965"],
+          ["sentence_bert_config.json", 58, "306f5e30b3047fbad6af657cae7db9b911d72216"],
+          ["special_tokens_map.json", 695, "9bbecc17cabbcbd3112c14d6982b51403b264bfa"],
+          ["tokenizer.json", 711396, "688882a79f44442ddc1f60d70334a7ff5df0fb47"],
+          ["tokenizer_config.json", 1191, "99ada2882080d1e1f5333a2584c433ded174795c"],
+          ["vocab.txt", 231508, "fb140275c155a9c7c5a3b3e0e77a9e839594a938"]
+        ],
+        "graphs": [
+          "onnx/model.onnx"
+        ]
+      },
+      "verification": {
+        "standalone_graphs": {
+          "onnx/model.onnx": "147d5aa88c2101237358e17796cf3a227cead1ec304ec34b465bb08e9d952965"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": null,
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "recipe": "nomic-embed-v15.v1",
+            "dimension": 768,
+            "cases": 7,
+            "vectors": 16,
+            "reference_engine": {
+              "engine": "transformers.AutoModel",
+              "torch": "2.11.0+cpu",
+              "transformers": "5.5.0"
+            },
+            "maximum_absolute_error": 2.5331974029541016e-07,
+            "minimum_cosine_similarity": 0.9999999999981564
+          }
+        ]
+      }
+    },
+    {
+      "rank": 27,
+      "repository": "amazon/chronos-2",
+      "revision": "29ec3766d36d6f73f0696f85560a422f50e8498c",
+      "downloads": 10676404,
+      "pipeline_tag": "time-series-forecasting",
+      "architecture": "Chronos2Model",
+      "build": {
+        "method": "chronos-forecast",
+        "files": [
+          ["config.json", 1067, "f3207394965100a2aa18820b87da3d2bbad3b1f0"],
+          ["model.safetensors", 477930472, "ddcda3c7508bf2528087723e98a20707cc04b7f370ae275a9fd88078ddba4f42"]
+        ]
+      },
+      "verification": {
+        "standalone_graphs": {
+          "bundle/forecast.onnx": "39b24e6948de03de16971b358de6d8d5a7a8e21b328c7e463258c873d0832990"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": {
+          "reference": "Chronos2Pipeline.predict_quantiles"
+        },
+        "daemon": "tensor",
+        "cpu_receipts": [
+          {
+            "profile_id": "sha256:2ecf759f4570f99777616f0dc9ebfcf4ee744e1341e035a769fa8f1177ce070c",
+            "bundle_id": "sha256:236367b536034cec6806902df507193f17a0d54629f53168a4f86765a66cb760",
+            "fixture_count": 8,
+            "public_check": {
+              "profile": "sha256:2ecf759f4570f99777616f0dc9ebfcf4ee744e1341e035a769fa8f1177ce070c",
+              "model": "amazon/chronos-2",
+              "shape": [
+                1,
+                16,
+                3
+              ],
+              "max_abs": 5.364418029785156e-07
+            }
+          }
+        ]
+      }
+    },
+    {
+      "rank": 28,
+      "repository": "audio-cpp/audio.cpp-gguf",
+      "revision": "6ce7ba8b319aa35d385a9481d69fc03de14ac72f",
+      "downloads": 10145539,
+      "pipeline_tag": "text-to-speech",
+      "architecture": "audio.cpp",
+      "build": {
+        "method": "pulsevad",
+        "files": [
+          ["PulseVAD-GGUF/LICENSE", 1068, "b75ee1291198e0b67da021d8584b8e36fcef43ca"],
+          ["PulseVAD-GGUF/pulsevad-2.1k-f32.gguf", 81408, "f42447bab86adaab5899eb37948026e86c18f429"],
+          ["PulseVAD-GGUF/pulsevad-81k-f32.gguf", 394240, "574482cd225645646b9474d21a5a05eb6351efc8193d7eedb7ab241696146bec"]
+        ],
+        "reference_code": {
+          "repository": "AydinAdnan/PulseVAD",
+          "revision": "af25e79d66830a3fee74541812721f6158fc92b5",
+          "files": [
+            ["pulsevad/data/mel_filterbank.npy", 65920, "6db831a2412a81992e6a67e2aa4a0a256722decd1ee09cb39bd933de8cbd34ab"],
+            ["pulsevad/data/pulsevad_2.1k.pth", 16079, "37f3ff5db87e6e2f2beec9a31e05e7b0d7b7b48030d7c93365d094e661a6f4b6"],
+            ["pulsevad/data/pulsevad_teacher_81k.pth", 351753, "85aa10563883373c5cd794d253001ec52d682817ccd33f092c7dc254cee2b9fd"],
+            ["pulsevad/frontend_np.py", 3685, "e2a246e2b877e09482a777e9fc3e944c2d254d812585b9ce5a70728e1a11be59"],
+            ["pulsevad/model.py", 4540, "1abc71f65138b619c56f0526d78e344f3f854f8b51ea83ad09cd65a3e0445b35"],
+            ["pulsevad/quantize.py", 10865, "cde3a34ac013c53bd249536ed055bb65e3733cf77d169ce09220f39e1d061767"]
+          ]
+        }
+      },
+      "verification": {
+        "standalone_graphs": {
+          "bundle/pulsevad.onnx": "b39caa76bd3d3426ed806b61f0a9043c0b25e6910a8c387c8040dd5283d9d202"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": {
+          "reference": "PulseVAD native FP32 student and unfused teacher with the NumPy reference frontend",
+          "fixtures": 8,
+          "maximum_absolute_error": 1.7881393432617188e-06,
+          "input": "one 200 ms mono 16 kHz waveform, float32 [1,3200]",
+          "output": "speech probability for the 2.1k student and 81k teacher, in that order"
+        },
+        "daemon": "tensor",
+        "cpu_receipts": [
+          {
+            "profile_id": "sha256:e53d7975db4aea034d5e22ae881b519a2a9cf15b1f40e6981835246421c98a45",
+            "bundle_id": "sha256:15763b9d898d79eb8bc53d1ddd333f36a6bce56b562301f011f3c87576aa997d",
+            "fixture_count": 8,
+            "public_check": {
+              "rank": 28,
+              "profile": "sha256:e53d7975db4aea034d5e22ae881b519a2a9cf15b1f40e6981835246421c98a45",
+              "maximum_absolute_error": {
+                "speech_probability": 1.4901161193847656e-08
+              }
+            }
+          }
+        ],
+        "scope": "PulseVAD FP32 student and teacher only, 200 ms mono at 16 kHz."
+      }
+    },
+    {
+      "rank": 29,
+      "repository": "intfloat/multilingual-e5-small",
+      "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+      "downloads": 9914667,
+      "pipeline_tag": "sentence-similarity",
+      "architecture": "BertModel",
+      "build": {
+        "method": "upstream-onnx",
+        "files": [
+          ["1_Pooling/config.json", 200, "acbd4014202bf4dbc6c03229bcbeef7c4feafb58"],
+          ["config.json", 655, "60a2a84020f1d74cc53ea9e8c4e91cf4af6c2b68"],
+          ["modules.json", 387, "ac2039abdf6ff023b27c919bb9675cfe378cb10f"],
+          ["onnx/model.onnx", 470268510, "ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665"],
+          ["sentence_bert_config.json", 57, "4eca68d85ecd3034cf4174d8a4033a75344ea62d"],
+          ["sentencepiece.bpe.model", 5069051, "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865"],
+          ["special_tokens_map.json", 167, "e0b1d18ecd0ae4ff1d47bd297d910c0cf83e504b"],
+          ["tokenizer.json", 17082730, "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39"],
+          ["tokenizer_config.json", 443, "059214673d9d6d2ee319411e2ffec8c024b816d5"]
+        ],
+        "graphs": [
+          "onnx/model.onnx"
+        ]
+      },
+      "verification": {
+        "standalone_graphs": {
+          "onnx/model.onnx": "ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": null,
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "recipe": "multilingual-e5-small.v1",
+            "dimension": 384,
+            "cases": 7,
+            "vectors": 16,
+            "reference_engine": {
+              "engine": "transformers.AutoModel",
+              "torch": "2.11.0+cpu",
+              "transformers": "5.5.0"
+            },
+            "maximum_absolute_error": 1.7136335372924805e-07,
+            "minimum_cosine_similarity": 0.999999999999434
+          }
+        ]
+      }
+    },
+    {
+      "rank": 30,
+      "repository": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+      "revision": "4328cf26390c98c5e3c738b4460a05b95f4911f5",
+      "downloads": 9301073,
+      "pipeline_tag": "sentence-similarity",
+      "architecture": "XLMRobertaModel",
+      "build": {
+        "method": "upstream-onnx",
+        "files": [
+          ["1_Pooling/config.json", 190, "4e09f293dfe90bba49f87cfe7996271f07be2666"],
+          ["config.json", 723, "5dc5669e71003d8acf24e69728e5a1dc36ed11fc"],
+          ["config_sentence_transformers.json", 122, "b974b349cb2d419ada11181750a733ff82f291ad"],
+          ["modules.json", 229, "f7640f94e81bb7f4f04daf1668850b38763a13d9"],
+          ["onnx/model.onnx", 1110068629, "253e00bb467fcdcac714a7b2443330c28ffbecb6d1f791c92caaf2af468bfbaa"],
+          ["sentence_bert_config.json", 53, "5fd10429389515d3e5cccdeda08cae5fea1ae82e"],
+          ["sentencepiece.bpe.model", 5069051, "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865"],
+          ["special_tokens_map.json", 239, "2ea7ad0e45a9d1d1591782ba7e29a703d0758831"],
+          ["tokenizer.json", 9081518, "4279db36dd166b0700071894530c745bb0a83131"],
+          ["tokenizer_config.json", 402, "d90e60f188fd2edfbc6134837ee33d96d5514751"]
+        ],
+        "graphs": [
+          "onnx/model.onnx"
+        ]
+      },
+      "verification": {
+        "standalone_graphs": {
+          "onnx/model.onnx": "253e00bb467fcdcac714a7b2443330c28ffbecb6d1f791c92caaf2af468bfbaa"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": null,
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "recipe": "multilingual-mpnet.v1",
+            "dimension": 768,
+            "cases": 7,
+            "vectors": 16,
+            "reference_engine": {
+              "engine": "transformers.AutoModel",
+              "torch": "2.11.0+cpu",
+              "transformers": "5.5.0"
+            },
+            "maximum_absolute_error": 3.0919909477233887e-07,
+            "minimum_cosine_similarity": 0.9999999999984119
+          }
+        ]
+      }
+    },
+    {
+      "rank": 31,
+      "repository": "Comfy-Org/Qwen-Image-2.1",
+      "revision": "aacf31a6d48e707f352ecba714cee0680da3479b",
+      "downloads": 8811717,
+      "pipeline_tag": "text-to-image",
+      "architecture": "diffusion-single-file",
+      "blocked_reason": "Export the matching text/vision conditioning path, diffusion transformer and VAE. Compare prompt embeddings, latent predictions and the decoded image with the selected checkpoint variant.",
+      "verification": {},
+      "remaining_work": {
+        "adapter_family": "qwen-image-2.1",
+        "workload": "prompt or image edit → image",
+        "acceptance": "Export the matching text/vision conditioning path, diffusion transformer and VAE. Compare prompt embeddings, latent predictions and the decoded image with the selected checkpoint variant.",
+        "listed_weight_formats": {
+          "safetensors": {
+            "available_files": 19,
+            "total_bytes_across_variants": 122840162345
+          }
+        },
+        "access": "public"
+      }
+    },
+    {
+      "rank": 32,
+      "repository": "BAAI/bge-base-en-v1.5",
+      "revision": "a5beb1e3e68b9ab74eb54cfd186867f64f240e1a",
+      "downloads": 8589656,
+      "pipeline_tag": "feature-extraction",
+      "architecture": "BertModel",
+      "build": {
+        "method": "upstream-onnx",
+        "files": [
+          ["1_Pooling/config.json", 190, "da5bfd57e34ca45582e4bdbaa3e6deb9efffa08d"],
+          ["config.json", 777, "09a8200d8a549a3b9dba53b67156ca26810cc720"],
+          ["config_sentence_transformers.json", 124, "dcb0c0d97d09b930d13600b1a773ddb27e441aab"],
+          ["modules.json", 349, "952a9b81c0bfd99800fabf352f69c7ccd46c5e43"],
+          ["onnx/model.onnx", 435811539, "9bc579acdba21c253c62a9bf866891355a63ffa3442b52c8a37d75b2ccb91848"],
+          ["sentence_bert_config.json", 52, "ea85692bff64b0d1917833c31ddbca8ab10f5455"],
+          ["special_tokens_map.json", 125, "a8b3208c2884c4efb86e49300fdd3dc877220cdf"],
+          ["tokenizer.json", 711396, "688882a79f44442ddc1f60d70334a7ff5df0fb47"],
+          ["tokenizer_config.json", 366, "37fca74771bc76a8e01178ce3a6055a0995f8093"],
+          ["vocab.txt", 231508, "fb140275c155a9c7c5a3b3e0e77a9e839594a938"]
+        ],
+        "graphs": [
+          "onnx/model.onnx"
+        ]
+      },
+      "verification": {
+        "standalone_graphs": {
+          "onnx/model.onnx": "9bc579acdba21c253c62a9bf866891355a63ffa3442b52c8a37d75b2ccb91848"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": null,
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "recipe": "bge-base-en.v1",
+            "dimension": 768,
+            "cases": 7,
+            "vectors": 16,
+            "reference_engine": {
+              "engine": "transformers.AutoModel",
+              "torch": "2.11.0+cpu",
+              "transformers": "5.5.0"
+            },
+            "maximum_absolute_error": 4.0978193283081055e-07,
+            "minimum_cosine_similarity": 0.9999999999945539
+          }
+        ]
+      }
+    },
+    {
+      "rank": 33,
+      "repository": "unsloth/Qwen3.8-27B-GGUF",
+      "revision": "4af51b3542f775b0a8e4b310bfb3f17e01c306c9",
+      "downloads": 8547607,
+      "pipeline_tag": null,
+      "architecture": "Qwen3_5ForConditionalGeneration",
+      "blocked_reason": "Choose one complete GGUF variant including all its shards. Recover tensors, architecture and tokenizer metadata using the source quantization; qualify token IDs and native logits. Multimodal checkpoints also need their matched projector.",
+      "verification": {},
+      "remaining_work": {
+        "adapter_family": "gguf",
+        "workload": "prompt → generated tokens",
+        "acceptance": "Choose one complete GGUF variant including all its shards. Recover tensors, architecture and tokenizer metadata using the source quantization; qualify token IDs and native logits. Multimodal checkpoints also need their matched projector.",
+        "listed_weight_formats": {
+          "gguf": {
+            "available_files": 31,
+            "total_bytes_across_variants": 480390181376
+          }
+        },
+        "access": "public"
+      }
+    },
+    {
+      "rank": 34,
+      "repository": "facebook/contriever",
+      "revision": "2bd46a25019aeea091fd42d1f0fd4801675cf699",
+      "downloads": 8275716,
+      "pipeline_tag": null,
+      "architecture": "Contriever",
+      "blocked_reason": "This checkpoint uses the managed contriever.v1 preparation path. Use hf-infget install contriever.",
+      "verification": {
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "recipe": "contriever.v1",
+            "dimension": 768,
+            "cases": 7,
+            "vectors": 16,
+            "reference_engine": {
+              "engine": "transformers.AutoModel",
+              "torch": "2.11.0+cpu",
+              "transformers": "5.5.0"
+            },
+            "maximum_absolute_error": 4.731118679046631e-07,
+            "minimum_cosine_similarity": 0.9999999999950303
+          }
+        ]
+      }
+    },
+    {
+      "rank": 35,
+      "repository": "openai/clip-vit-large-patch14",
+      "revision": "32bd64288804d66eefd0ccbe215aa642df71cc41",
+      "downloads": 8246085,
+      "pipeline_tag": "zero-shot-image-classification",
+      "architecture": "CLIPModel",
+      "build": {
+        "method": "optimum-onnx",
+        "files": [
+          ["config.json", 4519, "2c19f6666e0e163c7954df66cb901353fcad088e"],
+          ["merges.txt", 524619, "76e821f1b6f0a9709293c3b6b51ed90980b3166b"],
+          ["model.safetensors", 1710540580, "a2bf730a0c7debf160f7a6b50b3aaf3703e7e88ac73de7a314903141db026dcb"],
+          ["preprocessor_config.json", 316, "5a12a1eb250987a4eee0e3e7d7338c4b22724be1"],
+          ["special_tokens_map.json", 389, "9bfb42aa97dcd61e89f279ccaee988bccb4fabae"],
+          ["tokenizer.json", 2224003, "580c79c6862f31d1f9bd08dd1a415ba0d0502cd9"],
+          ["tokenizer_config.json", 905, "702bb12920b291cade3706cf215c1604d2255d93"],
+          ["vocab.json", 961143, "4297ea6a8d2bae1fea8f48b45e257814dcb11f69"]
+        ],
+        "fp32_parameter_bytes": 1710467384,
+        "task": "zero-shot-image-classification"
+      },
+      "verification": {
+        "standalone_graphs": {
+          "model.onnx": "e0c83cf48692b3466ed3e2f83bc49e4021061de61e1953d9d9e6b2c57aea5e36"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": null,
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "recipe": "clip-large-p14.v1",
+            "execution_id": "sha256:8e0240cfebd8986e741a7f963674d0a64b9b2d69e32b1ad27494c33bd7723f8a",
+            "name": "clip-large-p14-score",
+            "model_id": "sha256:3d46238e03e5ab336709640a21ee10fad1aeaae3f7443ca67ae4f72f29723982",
+            "artifact_id": "sha256:ffcce2eb284acf47f46ede4fdbc5145cffe4239e8b91dee920f2fa9fab09609e",
+            "cases": 9,
+            "reference_engine": {
+              "engine": "transformers.CLIPModel",
+              "processor": "CLIPImageProcessorPil",
+              "torch": "2.11.0+cpu",
+              "transformers": "5.5.0"
+            },
+            "maximum_absolute_error": 2.4915934773162007e-05,
+            "maximum_embedding_error": 3.46451997756958e-07,
+            "maximum_pixel_error": 0.0
+          },
+          {
+            "recipe": "clip-large-p14.v1",
+            "execution_id": "sha256:a822c8d278950c8e835c150a99a3085e47a505924f004e349cd611bdab151176",
+            "name": "clip-large-p14-embed",
+            "model_id": "sha256:24d2203fa26b1afb140302b9a2de7e37d72b105bb718759109fe6330f7661e2e",
+            "artifact_id": "sha256:ffcce2eb284acf47f46ede4fdbc5145cffe4239e8b91dee920f2fa9fab09609e",
+            "cases": 9,
+            "reference_engine": {
+              "engine": "transformers.CLIPModel",
+              "processor": "CLIPImageProcessorPil",
+              "torch": "2.11.0+cpu",
+              "transformers": "5.5.0"
+            },
+            "maximum_absolute_error": 2.4915934773162007e-05,
+            "maximum_embedding_error": 3.46451997756958e-07,
+            "maximum_pixel_error": 0.0
+          }
+        ]
+      }
+    },
+    {
+      "rank": 36,
+      "repository": "laion/clap-htsat-fused",
+      "revision": "365dea6ef167def6676140ed93bbc43f84dabb28",
+      "downloads": 8062551,
+      "pipeline_tag": "audio-classification",
+      "architecture": "ClapModel",
+      "blocked_reason": "This checkpoint uses the managed clap-htsat-fused.v1 preparation path. Use hf-infget install clap-htsat-fused.",
+      "verification": {
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "model_id": "sha256:76e30619f8b23310d98e26f76efbb26cc11079833b933e69ce2999326fc7ffbe",
+            "execution_id": "sha256:bfd9e7c31fc00d1bd8d46f1e442f582419962bcd1384c7d64ae2e1a51a6a3b92",
+            "artifact": "sha256:b7506d0a90745deb5ca1822dfe2e004dfd986834dd8bb46d181ec0d233b21278",
+            "maximum_absolute_error": 1.7642974853515625e-05
+          }
+        ]
+      }
+    },
+    {
+      "rank": 37,
+      "repository": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+      "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09",
+      "downloads": 7958967,
+      "pipeline_tag": "image-text-to-text",
+      "architecture": "gguf",
+      "blocked_reason": "Choose one complete GGUF variant including all its shards. Recover tensors, architecture and tokenizer metadata using the source quantization; qualify token IDs and native logits. Multimodal checkpoints also need their matched projector.",
+      "verification": {},
+      "remaining_work": {
+        "adapter_family": "gguf",
+        "workload": "prompt → generated tokens",
+        "acceptance": "Choose one complete GGUF variant including all its shards. Recover tensors, architecture and tokenizer metadata using the source quantization; qualify token IDs and native logits. Multimodal checkpoints also need their matched projector.",
+        "listed_weight_formats": {
+          "gguf": {
+            "available_files": 9,
+            "total_bytes_across_variants": 294815175840
+          }
+        },
+        "access": "public"
+      }
+    },
+    {
+      "rank": 38,
+      "repository": "intfloat/multilingual-e5-large",
+      "revision": "3d7cfbdacd47fdda877c5cd8a79fbcc4f2a574f3",
+      "downloads": 7779339,
+      "pipeline_tag": "feature-extraction",
+      "architecture": "XLMRobertaModel",
+      "build": {
+        "method": "upstream-onnx",
+        "files": [
+          ["1_Pooling/config.json", 201, "63d473457c905564c8f818cff50a22e144b45f7b"],
+          ["config.json", 690, "fc68c8c9ccbe4af4c95b6c9f8d4a3b8d6c790768"],
+          ["modules.json", 387, "ac2039abdf6ff023b27c919bb9675cfe378cb10f"],
+          ["onnx/model.onnx", 545850, "bb5a52503a3ef35247f5b5ae6c473aaae60505dd3ffaef56d7b69e2f84683c05"],
+          ["onnx/model.onnx_data", 2235363328, "0cf1883fee81c63819a44e2ba0efa51d4043d9759685a4ebebbde97e0623d15c"],
+          ["sentence_bert_config.json", 57, "4eca68d85ecd3034cf4174d8a4033a75344ea62d"],
+          ["sentencepiece.bpe.model", 5069051, "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865"],
+          ["special_tokens_map.json", 280, "d5698132694f4f1bcff08fa7d937b1701812598e"],
+          ["tokenizer.json", 17082660, "62c24cdc13d4c9952d63718d6c9fa4c287974249e16b7ade6d5a85e7bbb75626"],
+          ["tokenizer_config.json", 418, "6de1940d16d38be9877bf7cc228c9377841b311f"]
+        ],
+        "graphs": [
+          "onnx/model.onnx"
+        ]
+      },
+      "verification": {
+        "standalone_graphs": {
+          "onnx/model.onnx": "bb5a52503a3ef35247f5b5ae6c473aaae60505dd3ffaef56d7b69e2f84683c05"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": null,
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "recipe": "multilingual-e5-large.v1",
+            "dimension": 1024,
+            "cases": 7,
+            "vectors": 16,
+            "reference_engine": {
+              "engine": "transformers.AutoModel",
+              "torch": "2.11.0+cpu",
+              "transformers": "5.5.0"
+            },
+            "maximum_absolute_error": 1.000240445137024e-06,
+            "minimum_cosine_similarity": 0.999999999956521
+          }
+        ]
+      }
+    },
+    {
+      "rank": 39,
+      "repository": "Bingsu/adetailer",
+      "revision": "53cc19de382014514d9d4038601d261a7faa9b7b",
+      "downloads": 7730048,
+      "pipeline_tag": null,
+      "architecture": "ultralytics",
+      "build": {
+        "method": "adetailer-yolo",
+        "files": [
+          ["deepfashion2_yolov8s-seg.pt", 23852321, "c319c15e86443ea61f70b40620909d737c47ff2a39381536503ac5c54772f8ac"],
+          ["face_yolov8m.pt", 52026019, "717923c19b3f4bbf5250b728f1fa6b2cb72a33aed1d236ea9caf0e21ad943e5f"],
+          ["face_yolov8n.pt", 6230011, "70b640f8f60b1cf0dcc72f30caf3da9495eb2fb6509da48c53374ad6806e6a9c"],
+          ["face_yolov8n_v2.pt", 6239036, "8f5f2110f83c4e00712993fab48c771d26036e2e80ec62bd5b9cb37c29e36b36"],
+          ["face_yolov8s.pt", 22507707, "c7237eff25787377de196961140ceaed324d859ee8de5a775d93d33a0e3fab78"],
+          ["face_yolov9c.pt", 51648019, "d02fe493c31e1bbc6450f4dc6f1db86a02a59322ff1f6d318da0661d72ddd084"],
+          ["hand_yolov8n.pt", 6237883, "3991202eb69e9ddcb3b9ba80cdeb41e734ffaf844403d6c9f47d515cd88c6f29"],
+          ["hand_yolov8s.pt", 22507643, "70b540063fbc385736d8258970744a4afbc4cbf7932134bae3b24cdadeadec06"],
+          ["hand_yolov9c.pt", 51633747, "6f116f686ef5942fa0c1d08db481b3d7622047a97847eccfb2a264f9ce9777f2"],
+          ["person_yolov8m-seg.pt", 54827683, "c8ab26f517173b1fe8342d336a09f443eb61cb08dcbfc78d53fff4c2547ae81e"],
+          ["person_yolov8n-seg.pt", 6777003, "38fc8aaae97cb6e70be4ec44770005b26ed473471362afcda62a0037d7ccf432"],
+          ["person_yolov8s-seg.pt", 23850731, "53c54aec2239355faffc6c5b70d0f3d05042f386f956cbec39cec46ad456f050"]
+        ]
+      },
+      "verification": {
+        "standalone_graphs": {
+          "deepfashion2_yolov8s-seg.onnx": "4c164bbbf88a3412ff06f9aed8103a1dae7bf234768a46551a14c87a046c1c54",
+          "face_yolov8m.onnx": "ccd809ffdfd442a1b5b3a6bfa64ee423ee5c8ac0ab5c1b4867c4e73a78f77bfa",
+          "face_yolov8n.onnx": "67126fac2b579bcb38c2da78dfc1c6ba12f2426436adc878b147b54c53fefa79",
+          "face_yolov8n_v2.onnx": "28aa5594f3e04587b688b88c3b9f4aa09f141c5a5cd82b53a7f9dfd1204f90c7",
+          "face_yolov8s.onnx": "2cda795402ea7a2869cc27380e7008cb266bb8fd1fba02b2abf30b7f755cc178",
+          "face_yolov9c.onnx": "9c1e90e0af4f970cd18f5795f11f54ecfaedb17f6612014ec5c6480bfadd8379",
+          "hand_yolov8n.onnx": "4636d30126b0af304eb569eb8cedb3b39893998c3a859cee13d0c7b41e43631b",
+          "hand_yolov8s.onnx": "46f01eb53d24673ede6e5505b27ff946bbe77125ae660676460dc1bc5d26a0cb",
+          "hand_yolov9c.onnx": "dd5ab5f6881489be731cde597c546007c89b1af2af23092e6005b4e8b7147317",
+          "person_yolov8m-seg.onnx": "156b7a652893e282bd47257436ee7eed90fc20874229d46ee9225fd6a09b7652",
+          "person_yolov8n-seg.onnx": "6395f2c68a57d7b5e4b1a5bdcbeb57c59f55a12f32f22c99efe7343c6e2db1d3",
+          "person_yolov8s-seg.onnx": "3de393140dc36b4ff4431992470f11ef0bc81aaf1844d2a4389d1c57801abb20"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": {
+          "native_engine": "ultralytics 8.4.224",
+          "fixtures_per_graph": 2,
+          "input": "FP32 RGB NCHW [1,3,640,640], range 0 to 1"
+        },
+        "scope": "Twelve ADetailer detector/segmentation networks before NMS."
+      }
+    },
+    {
+      "rank": 40,
+      "repository": "FacebookAI/xlm-roberta-base",
+      "revision": "e73636d4f797dec63c3081bb6ed5c7b0bb3f2089",
+      "downloads": 7584666,
+      "pipeline_tag": "fill-mask",
+      "architecture": "XLMRobertaForMaskedLM",
+      "build": {
+        "method": "upstream-onnx",
+        "files": [
+          ["config.json", 615, "1960141250d189366dfb76630ba794a9c104ec07"],
+          ["model.onnx", 1881470773, "a76bfe6a405f1a9ace42b2dbd8fbd284dd8127a732ddcf2145b0fc9413b30d40"],
+          ["sentencepiece.bpe.model", 5069051, "db9af13bf09fd3028ca32be90d3fb66d5e470399"],
+          ["tokenizer.json", 9096718, "463f3414782c1c9405828c9b31bfa36dda1f45c5"],
+          ["tokenizer_config.json", 25, "34ddbd64a4cd3f2d9d8a9120d3662d0bf91baead"]
+        ],
+        "graphs": [
+          "model.onnx"
+        ]
+      },
+      "verification": {
+        "standalone_graphs": {
+          "model.onnx": "a76bfe6a405f1a9ace42b2dbd8fbd284dd8127a732ddcf2145b0fc9413b30d40"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": null,
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "name": "xlm-roberta-base-mask",
+            "model_id": "sha256:a9b260ad40cf806d424252b5b6f9f436b158ab484dfd7f4f393f174f26aa14fd",
+            "execution_id": "sha256:28fe3534fa6f7f6694e0954f4626ae7c642dccc5fa755408ce2948494b4d0541",
+            "maximum_absolute_error": 4.816655389205948e-06
+          }
+        ]
+      }
+    },
+    {
+      "rank": 41,
+      "repository": "Systran/faster-whisper-small",
+      "revision": "536b0662742c02347bc0e980a01041f333bce120",
+      "downloads": 7534604,
+      "pipeline_tag": "automatic-speech-recognition",
+      "architecture": "ctranslate2",
+      "blocked_reason": "This checkpoint uses the managed faster-whisper-small.v1 preparation path. Use hf-infget install faster-whisper-small.",
+      "verification": {
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "execution_id": "sha256:ff195cf005cd4e57a3f8d3c06fe6404b382ef5f0bd77b193576702db2bc9fd00",
+            "name": "faster-whisper-small",
+            "model_id": "sha256:3f318ae88bed13bd226884afa4ef1606868831bcf4c943e97c4ce6899aaa7e8b",
+            "artifact_id": "sha256:a365373a67368f898c9e8b51a719083ce8c5f5d05c03413e6b0a2c1cf5a9c90d",
+            "cases": 6,
+            "reference_engine": {
+              "beam_size": 1,
+              "compute_type": "float32",
+              "ctranslate2": "4.9.1",
+              "faster-whisper": "1.2.1"
+            },
+            "maximum_absolute_error": 1.52587890625e-05,
+            "maximum_timestamp_error_seconds": 0.0
+          }
+        ]
+      }
+    },
+    {
+      "rank": 42,
+      "repository": "ai-coustics/quail-voice-focus",
+      "revision": "e0f60cce12790d28e567c43cb3f5d9ae49cbb214",
+      "downloads": 7489450,
+      "pipeline_tag": "audio-to-audio",
+      "architecture": "aic-sdk",
+      "blocked_reason": "The distribution uses .aicmodel containers. Obtain a supported weight export or a compatible graph from the publisher and compare enhanced waveforms with the native SDK.",
+      "verification": {},
+      "remaining_work": {
+        "adapter_family": "quail-voice-focus",
+        "workload": "mono sound → isolated voice",
+        "acceptance": "The distribution uses .aicmodel containers. Obtain a supported weight export or a compatible graph from the publisher and compare enhanced waveforms with the native SDK.",
+        "listed_weight_formats": {
+          "aicmodel": {
+            "available_files": 2,
+            "total_bytes_across_variants": 14088896
+          }
+        },
+        "access": "public"
+      }
+    },
+    {
+      "rank": 43,
+      "repository": "jesdga/Qwen3.8-Flash-Next-Basalt",
+      "revision": "ba4f945556ceab750076bdbea8b1b3a7b8bf34a8",
+      "downloads": 7361953,
+      "pipeline_tag": null,
+      "architecture": "basalt",
+      "blocked_reason": "Decode one complete Basalt checkpoint and preserve its packing, architecture and quantization. Compare next-token logits with the Basalt engine before catalog installation.",
+      "verification": {},
+      "remaining_work": {
+        "adapter_family": "basalt",
+        "workload": "prompt → generated tokens",
+        "acceptance": "Decode one complete Basalt checkpoint and preserve its packing, architecture and quantization. Compare next-token logits with the Basalt engine before catalog installation.",
+        "listed_weight_formats": {
+          "basalt": {
+            "available_files": 11,
+            "total_bytes_across_variants": 1314499095654
+          },
+          "bin": {
+            "available_files": 36,
+            "total_bytes_across_variants": 6155139032
+          }
+        },
+        "access": "public"
+      }
+    },
+    {
+      "rank": 44,
+      "repository": "ibm-granite/granite-embedding-small-english-r2",
+      "revision": "2ab6fa8ea2d674564defd37171ae19079b864b33",
+      "downloads": 7357944,
+      "pipeline_tag": "feature-extraction",
+      "architecture": "ModernBertModel",
+      "build": {
+        "method": "optimum-onnx",
+        "files": [
+          ["1_Pooling/config.json", 191, "7bee187588eb931bb73f2ccf257e06f09d52a8a4"],
+          ["config.json", 1315, "8e739547c8ba5895d15a19e43b38e36dede8f1bf"],
+          ["model.safetensors", 95332048, "dcbfaf2ee50d358763cbc0c08e5b045ecbf6aeb02dc0e86ffb910029bf9ebb5f"],
+          ["modules.json", 230, "2c787222b8b9fc64a5a5c6bcf7506e2c4906bec5"],
+          ["sentence_bert_config.json", 55, "b3030f4edaca7791ed3d3bfd6dd41bb25b54718c"],
+          ["special_tokens_map.json", 694, "6bf65ea14185a88eef7e24b41c86a953a58dcbad"],
+          ["tokenizer.json", 3583228, "2f4d8583e507b7466d2490e2d6c045647a822698"],
+          ["tokenizer_config.json", 20836, "d58c30c7a9f85b40896fd7973a11b24581ab60d7"]
+        ],
+        "fp32_parameter_bytes": 190649856,
+        "task": "feature-extraction"
+      },
+      "verification": {
+        "standalone_graphs": {
+          "model.onnx": "bd94166c9e0f201e7dc5ecc9058d14e9c3711f1c5a6671f7e9da7d8df3c44dce"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": null,
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "recipe": "granite-english-r2.v1",
+            "dimension": 384,
+            "cases": 7,
+            "vectors": 16,
+            "reference_engine": {
+              "engine": "transformers.AutoModel",
+              "torch": "2.11.0+cpu",
+              "transformers": "5.5.0"
+            },
+            "maximum_absolute_error": 1.7881393432617188e-07,
+            "minimum_cosine_similarity": 0.9999999999997129
+          }
+        ]
+      }
+    },
+    {
+      "rank": 45,
+      "repository": "FacebookAI/roberta-base",
+      "revision": "e2da8e2f811d1448a5b465c236feacd80ffbac7b",
+      "downloads": 6950441,
+      "pipeline_tag": "fill-mask",
+      "architecture": "RobertaForMaskedLM",
+      "build": {
+        "method": "optimum-onnx",
+        "files": [
+          ["config.json", 481, "8db5e7ac5bfc9ec8b613b776009300fe3685d957"],
+          ["merges.txt", 456318, "226b0752cac7789c48f0cb3ec53eda48b7be36cc"],
+          ["model.safetensors", 498818054, "5bde1d28afb363d0103324efeb5afc8b2b397fe5e04beabb9b1ef355255ade81"],
+          ["tokenizer.json", 1355863, "ad0bcbeb288f0d1373d88e0762e66357f55b8311"],
+          ["tokenizer_config.json", 25, "34ddbd64a4cd3f2d9d8a9120d3662d0bf91baead"],
+          ["vocab.json", 898823, "5606f48548d99a9829d10a96cd364b816b02cd21"]
+        ],
+        "fp32_parameter_bytes": 498791788,
+        "task": "fill-mask"
+      },
+      "verification": {
+        "standalone_graphs": {
+          "model.onnx": "cc7971dd0a782a7415e7d064aa8ccb735bcd18673da1e30b4f1637d91a4b64c8"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": null,
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "name": "roberta-base-mask",
+            "model_id": "sha256:aa80e90d0ad19b80ef4c4a13da100444b86b52398d86ceba6574709a825f2a44",
+            "execution_id": "sha256:6eacc4e13a26e34900af84d704ed9482c2f386fbb6a415e51d1dd64524471e45",
+            "maximum_absolute_error": 1.9732210972955855e-06
+          }
+        ]
+      }
+    },
+    {
+      "rank": 46,
+      "repository": "Qwen/Qwen3.8-27B-FP8",
+      "revision": "c3a462cc3d38cf351f3b26cbd763469eeb74ef81",
+      "downloads": 6593529,
+      "pipeline_tag": "image-text-to-text",
+      "architecture": "Qwen3_5ForConditionalGeneration",
+      "blocked_reason": "Reconstruct the FP8 parameter and scale mapping, vision projection and hybrid attention. Compare visual tokens, native logits and greedy output.",
+      "verification": {},
+      "remaining_work": {
+        "adapter_family": "qwen3.8-fp8",
+        "workload": "image and text → generated tokens",
+        "acceptance": "Reconstruct the FP8 parameter and scale mapping, vision projection and hybrid attention. Compare visual tokens, native logits and greedy output.",
+        "listed_weight_formats": {
+          "safetensors": {
+            "available_files": 66,
+            "total_bytes_across_variants": 30866866928
+          }
+        },
+        "access": "public"
+      }
+    },
+    {
+      "rank": 47,
+      "repository": "Snowflake/snowflake-arctic-embed-l-v2.0",
+      "revision": "ac6544c8a46e00af67e330e85a9028c66b8cfd9a",
+      "downloads": 6446178,
+      "pipeline_tag": "sentence-similarity",
+      "architecture": "XLMRobertaModel",
+      "build": {
+        "method": "upstream-onnx",
+        "files": [
+          ["1_Pooling/config.json", 297, "553a16bda12e2a6d2bb35de78c6ea264b7856e6a"],
+          ["config.json", 818, "91a1faf6a9239179d70a70347628b182fa6a0cfb"],
+          ["config_sentence_transformers.json", 203, "b11fb81a2a2b0e6ce5d44aabf2a71bf8c804eaab"],
+          ["modules.json", 349, "952a9b81c0bfd99800fabf352f69c7ccd46c5e43"],
+          ["onnx/model.onnx", 702280, "f74aa79745ccfb1e75daa7e8e6552a78402d4de193eb8ca67a931358d3e0a25e"],
+          ["onnx/model.onnx_data", 2266886160, "fe7d75ff258fbda10a6bea63c5422df5579d625355b1aca69ba6923c0ba604a9"],
+          ["sentencepiece.bpe.model", 5069051, "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865"],
+          ["special_tokens_map.json", 964, "b1879d702821e753ffe4245048eee415d54a9385"],
+          ["tokenizer.json", 17083074, "39feb9863a378165ab9c5c689047203d789422966c0c58721c5309fd039a8edc"],
+          ["tokenizer_config.json", 1339, "bda426376d27170ae0a14e7d4cf4087efdc39eb5"]
+        ],
+        "graphs": [
+          "onnx/model.onnx"
+        ]
+      },
+      "verification": {
+        "standalone_graphs": {
+          "onnx/model.onnx": "f74aa79745ccfb1e75daa7e8e6552a78402d4de193eb8ca67a931358d3e0a25e"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": null,
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "recipe": "arctic-large-v2.v1",
+            "dimension": 1024,
+            "cases": 7,
+            "vectors": 16,
+            "reference_engine": {
+              "engine": "transformers.AutoModel",
+              "torch": "2.11.0+cpu",
+              "transformers": "5.5.0"
+            },
+            "maximum_absolute_error": 8.195638656616211e-07,
+            "minimum_cosine_similarity": 0.9999999999844433
+          }
+        ]
+      }
+    },
+    {
+      "rank": 48,
+      "repository": "Qwen/Qwen2.5-7B-Instruct",
+      "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "downloads": 6094765,
+      "pipeline_tag": "text-generation",
+      "architecture": "Qwen2ForCausalLM",
+      "build": {
+        "method": "qwen-genai-int4",
+        "files": [
+          ["config.json", 663, "0178295f88afc3c7f279ed284f961f8c1be00654"],
+          ["generation_config.json", 243, "0eb3c536657dcd12626e09eca4b6198c0cbcde1e"],
+          ["model-00001-of-00004.safetensors", 3945441440, "a1333e6293854747c481288ea83b348226af178dd565c49b6f9495ba1966aba7"],
+          ["model-00002-of-00004.safetensors", 3864726352, "f5d25a2772cb825164a2a2c0fb6d51a87e282abf21e4dd75bc5cfb3cd0ea6185"],
+          ["model-00003-of-00004.safetensors", 3864726424, "8efdec4c1bc12317ae1a38dc42b595ce777738a64deea3fcb8a0a91381bcdfd5"],
+          ["model-00004-of-00004.safetensors", 3556377672, "1a72d403cdf0c1ec3cb7f289f17b394a01e64394c2e9b3c0f94dbce3faf879bd"],
+          ["model.safetensors.index.json", 27752, "14d037fdda5a1311dcc0275003a7a370d84114e6"],
+          ["tokenizer.json", 7031645, "443909a61d429dff23010e5bddd28ff530edda00"],
+          ["tokenizer_config.json", 7305, "07bfe0640cb5a0037f9322287fbfc682806cf672"]
+        ],
+        "task": "text-generation"
+      },
+      "verification": {
+        "standalone_graphs": {
+          "model.onnx": "abd9f24795cff704603a1550322253cbd8720e23276da66737660d4663cc0f40"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": {
+          "engine": "Transformers CPU BF16 greedy",
+          "transformers": "5.5.0",
+          "torch": "2.11.0+cpu",
+          "first_tokens_exact": 4,
+          "quantization": "INT4 blockwise weight-only",
+          "onnxruntime_genai": "0.20.0"
+        },
+        "scope": "INT4 decoder tested against native greedy output. Quantized continuations can differ.",
+        "token_prefixes": [
+          2,
+          3,
+          6,
+          6
+        ],
+        "case_count": 4,
+        "external_data": {
+          "model.onnx.data": {
+            "size": 6619856896,
+            "sha256": "8aee510b772031e36f4e2f55c8295bbb63ebc661bd3b44731afcf7402fc89339"
+          }
+        }
+      }
+    },
+    {
+      "rank": 49,
+      "repository": "Qwen/Qwen3-Embedding-0.6B",
+      "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+      "downloads": 5907241,
+      "pipeline_tag": "feature-extraction",
+      "architecture": "Qwen3ForCausalLM",
+      "blocked_reason": "This checkpoint uses the managed qwen3-embedding-06b.v1 preparation path. Use hf-infget install qwen3-embedding-0.6b.",
+      "verification": {
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "recipe": "qwen3-embedding-06b.v1",
+            "dimension": 1024,
+            "cases": 7,
+            "vectors": 16,
+            "reference_engine": {
+              "engine": "transformers.AutoModel",
+              "torch": "2.11.0+cpu",
+              "transformers": "5.5.0"
+            },
+            "maximum_absolute_error": 1.5348196029663086e-06,
+            "minimum_cosine_similarity": 0.9999999998948637
+          }
+        ]
+      }
+    },
+    {
+      "rank": 50,
+      "repository": "MiniMaxAI/MiniMax-H3",
+      "revision": "12253298adb81e36757eabebb81d2ba1c0cc70cc",
+      "downloads": 5776058,
+      "pipeline_tag": "image-text-to-video",
+      "architecture": "minimax-h3",
+      "blocked_reason": "Bind the FL2VA video and audio branches, conditioning and matching codecs. Check joint denoising and compare reconstructed video/audio against a native run.",
+      "verification": {},
+      "remaining_work": {
+        "adapter_family": "minimax-h3",
+        "workload": "prompt and frame conditioning → video and audio",
+        "acceptance": "Bind the FL2VA video and audio branches, conditioning and matching codecs. Check joint denoising and compare reconstructed video/audio against a native run.",
+        "listed_weight_formats": {
+          "safetensors": {
+            "available_files": 104,
+            "total_bytes_across_variants": 498329662404
+          }
+        },
+        "access": "public"
+      }
+    },
+    {
+      "rank": 51,
+      "repository": "zai-org/GLM-5.3-Flash",
+      "revision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+      "downloads": 5772662,
+      "pipeline_tag": "image-text-to-text",
+      "architecture": "Glm5NextForConditionalGeneration",
+      "blocked_reason": "Export the GLM5Next processor, language/vision graph and routed expert weights. Test image-conditioned tokens and reference next-token logits.",
+      "verification": {},
+      "remaining_work": {
+        "adapter_family": "glm5-next",
+        "workload": "image and text → generated tokens",
+        "acceptance": "Export the GLM5Next processor, language/vision graph and routed expert weights. Test image-conditioned tokens and reference next-token logits.",
+        "listed_weight_formats": {
+          "safetensors": {
+            "available_files": 62,
+            "total_bytes_across_variants": 328337455672
+          }
+        },
+        "access": "public"
+      }
+    },
+    {
+      "rank": 52,
+      "repository": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "revision": "1a25a446712ba5ee05982a381eed697ef9b435cf",
+      "downloads": 5745768,
+      "pipeline_tag": "zero-shot-image-classification",
+      "architecture": "CLIPModel",
+      "build": {
+        "method": "optimum-onnx",
+        "files": [
+          ["config.json", 4355, "d26170f0026871b515cf2bd1107a3143f0530a65"],
+          ["merges.txt", 524618, "80954e3a66452c700b68842dcebc85e08dd3306a"],
+          ["model.safetensors", 605157884, "74813fbcdc750f235c9784c367ca1394d2a5c25eb0aac92761752ac239db7cff"],
+          ["preprocessor_config.json", 316, "5a12a1eb250987a4eee0e3e7d7338c4b22724be1"],
+          ["special_tokens_map.json", 389, "9bfb42aa97dcd61e89f279ccaee988bccb4fabae"],
+          ["tokenizer.json", 2224041, "564c0ebd5ce29c4ee4864004aee693deadd3128c"],
+          ["tokenizer_config.json", 904, "e3e138b103e00cb9cfb2ab6ef11d96b47ddd9e04"],
+          ["vocab.json", 862328, "182766ce89b439768edadda342519f33802f5364"]
+        ],
+        "fp32_parameter_bytes": 605109756,
+        "task": "zero-shot-image-classification"
+      },
+      "verification": {
+        "standalone_graphs": {
+          "model.onnx": "2cf072dd3df318189ec5d0c0e93b7a277279c10cd7838ff5593c6d93485a790e"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": null,
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "recipe": "clip-laion-b32.v1",
+            "execution_id": "sha256:e92fdf8fc98a6ea45110bbf0466c5b08a288ad0ad550cfc2067bec9179bc48ef",
+            "name": "clip-laion-b32-score",
+            "model_id": "sha256:151f1461602fcd1ef1c979897d7e6d86304b727d7b853fb31b80f2c8bb27a4d7",
+            "artifact_id": "sha256:a56bdbea4ca1658744b9791dabe0e3ebfc36c878adaa913dd144c690323e0113",
+            "cases": 9,
+            "reference_engine": {
+              "engine": "transformers.CLIPModel",
+              "processor": "CLIPImageProcessorPil",
+              "torch": "2.11.0+cpu",
+              "transformers": "5.5.0"
+            },
+            "maximum_absolute_error": 3.0795730936006294e-05,
+            "maximum_embedding_error": 8.791685104370117e-07,
+            "maximum_pixel_error": 0.0
+          },
+          {
+            "recipe": "clip-laion-b32.v1",
+            "execution_id": "sha256:414855094fca17762e972affdaf4058d7c3d5e6d1740c2fc0d81a749b8140731",
+            "name": "clip-laion-b32-embed",
+            "model_id": "sha256:04fd9dcdc9635e8e348974e6df23835f9379729b1b0f8b83602aacb5a78d42e9",
+            "artifact_id": "sha256:a56bdbea4ca1658744b9791dabe0e3ebfc36c878adaa913dd144c690323e0113",
+            "cases": 9,
+            "reference_engine": {
+              "engine": "transformers.CLIPModel",
+              "processor": "CLIPImageProcessorPil",
+              "torch": "2.11.0+cpu",
+              "transformers": "5.5.0"
+            },
+            "maximum_absolute_error": 3.0795730936006294e-05,
+            "maximum_embedding_error": 8.791685104370117e-07,
+            "maximum_pixel_error": 0.0
+          }
+        ]
+      }
+    },
+    {
+      "rank": 53,
+      "repository": "pyannote/speaker-diarization-3.1",
+      "revision": "84fd25912480287da0247647c3d2b4853cb3ee5d",
+      "downloads": 5709533,
+      "pipeline_tag": "automatic-speech-recognition",
+      "architecture": "pyannote-audio",
+      "blocked_reason": "Authorized access to all pinned pipeline and nested model assets is needed. Verify segmentation, speaker embeddings, clustering and time intervals together.",
+      "verification": {},
+      "remaining_work": {
+        "adapter_family": "pyannote-3.1",
+        "workload": "audio → speaker intervals",
+        "acceptance": "Authorized access to all pinned pipeline and nested model assets is needed. Verify segmentation, speaker embeddings, clustering and time intervals together.",
+        "listed_weight_formats": {},
+        "access": "gated"
+      }
+    },
+    {
+      "rank": 54,
+      "repository": "microsoft/mdeberta-v3-base",
+      "revision": "a0484667b22365f84929a935b5e50a51f71f159d",
+      "downloads": 5586016,
+      "pipeline_tag": "fill-mask",
+      "architecture": "transformers",
+      "blocked_reason": "This checkpoint uses the managed mdeberta-v3-base-generator-mask.v1 preparation path. Use hf-infget install mdeberta-v3-base-generator-mask.",
+      "verification": {
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "name": "mdeberta-v3-base-generator-mask",
+            "model_id": "sha256:524eb66b5cbb9f74d3574d2d37bc3af1c19d01a016bbbaae46088e1ba0dc95be",
+            "execution_id": "sha256:30c7ffe22fd725709c23759d3ec8d3fc642ed79aaf50b031c79e96387c8fffd0",
+            "maximum_absolute_error": 3.829832883345957e-06
+          }
+        ]
+      }
+    },
+    {
+      "rank": 55,
+      "repository": "Comfy-Org/Wan-2.1",
+      "revision": "d6258323e18f14c60d37899da97ca555f3118259",
+      "downloads": 5555430,
+      "pipeline_tag": null,
+      "architecture": "diffusion-single-file",
+      "blocked_reason": "Bind a specific Wan variant, its text/image conditioner, scheduler and VAE. Compare per-step latents and decoded frames against its native configuration.",
+      "verification": {},
+      "remaining_work": {
+        "adapter_family": "wan-2.1",
+        "workload": "text or image → video",
+        "acceptance": "Bind a specific Wan variant, its text/image conditioner, scheduler and VAE. Compare per-step latents and decoded frames against its native configuration.",
+        "listed_weight_formats": {
+          "safetensors": {
+            "available_files": 34,
+            "total_bytes_across_variants": 493116629815
+          }
+        },
+        "access": "public"
+      }
+    },
+    {
+      "rank": 56,
+      "repository": "openai/whisper-base",
+      "revision": "e37978b90ca9030d5170a5c07aadb050351a65bb",
+      "downloads": 5454881,
+      "pipeline_tag": "automatic-speech-recognition",
+      "architecture": "WhisperForConditionalGeneration",
+      "build": {
+        "method": "optimum-onnx",
+        "files": [
+          ["added_tokens.json", 34604, "e3d256c988462aa153dcabe2aa38b8e9b436c06f"],
+          ["config.json", 1983, "708cca09e7e8a9364e444efe8b4f9c2691fc5f51"],
+          ["generation_config.json", 3807, "38eda87a0b22fdb85af5dfa14cf065147337137a"],
+          ["merges.txt", 493869, "6038932a2a1f09a66991b1c2adae0d14066fa29e"],
+          ["model.safetensors", 290403936, "07cadb9f25677c8d50df603e66a98fbd842cce45047139baeb16e6219a1e807b"],
+          ["normalizer.json", 52666, "dd6ae819ad738ac1a546e9f9282ef325c33b9ea0"],
+          ["preprocessor_config.json", 184990, "c2048dfa9fd94a052e62e908d2c4dfb18534b4d2"],
+          ["special_tokens_map.json", 2194, "bf69932dca4b3719b59fdd8f6cc1978109509f6c"],
+          ["tokenizer.json", 2480466, "1e95340ff836fad1b5932e800fb7b8c5e6d78a74"],
+          ["tokenizer_config.json", 282683, "d13b786c04765fb1a06492b53587752cd67665ea"],
+          ["vocab.json", 835550, "d7016e21da8776c8a9d577d0f559600f09a240eb"]
+        ],
+        "fp32_parameter_bytes": 290375680,
+        "task": "automatic-speech-recognition"
+      },
+      "verification": {
+        "standalone_graphs": {
+          "decoder_model.onnx": "1b277ea336a5bcc3180a1b861881e9fa080e6073bad944ab9e319a0e298197c5",
+          "encoder_model.onnx": "13ef03cc8a46a1a1434cba5a54283297d5c071f9ed9e4af044efd9d676ca1fc6"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": null,
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "recipe": "whisper.v1",
+            "execution_id": "sha256:385b9540a13a6282177fac2ab3ef637d6d461acc743bc422907161cb7b943384",
+            "name": "whisper-base",
+            "model_id": "sha256:bd850a302b6736bd003479793450266ec019097f2494f9fffe73f852509bada5",
+            "artifact_id": "sha256:dbe3af1e88bc6458acaca35c2ce2d4e66e9979b68894f3d72a8a6e46020a4ffe",
+            "cases": 6,
+            "reference_engine": {
+              "source": "openai/whisper-base@e37978b90ca9030d5170a5c07aadb050351a65bb",
+              "torch": "2.11.0+cpu",
+              "transformers": "5.5.0"
+            },
+            "maximum_absolute_error": 0.0,
+            "maximum_timestamp_error_seconds": 0.0
+          }
+        ]
+      }
+    },
+    {
+      "rank": 57,
+      "repository": "Qwen/Qwen3-8B",
+      "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+      "downloads": 5407244,
+      "pipeline_tag": "text-generation",
+      "architecture": "Qwen3ForCausalLM",
+      "build": {
+        "method": "qwen-genai-int4",
+        "files": [
+          ["config.json", 728, "d46195ac87f837ad233d02b2f80f148bf7c005e0"],
+          ["generation_config.json", 239, "20a8a9156fc8c3f25295ca067f61fdf120d517c5"],
+          ["model-00001-of-00005.safetensors", 3996250744, "31d6a825ae35f11fb85b195b4c42c146c051e446433125a215336abdf95cbf5f"],
+          ["model-00002-of-00005.safetensors", 3993160032, "5991236cea6fe21f3d43cab0f0e84448734fbbe0789816202989f2ddc9d18282"],
+          ["model-00003-of-00005.safetensors", 3959604768, "c5185c4794be2d8a9784d5753c9922db38df478ce11f9ed0b415b7304d896836"],
+          ["model-00004-of-00005.safetensors", 3187841392, "b5ee7de71fbf17db3d5704e0c8f2bc7d005ca9e1d7ca2aeb19827b0cfcaa917a"],
+          ["model-00005-of-00005.safetensors", 1244659840, "20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff"],
+          ["model.safetensors.index.json", 32878, "2b85c00f1b118961cd7a477e2bba0fe197a4ce1a"],
+          ["tokenizer.json", 11422654, "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"],
+          ["tokenizer_config.json", 9732, "417d038a63fa3de29cfde265caedae14d1a58d92"]
+        ],
+        "task": "text-generation"
+      },
+      "verification": {
+        "standalone_graphs": {
+          "model.onnx": "bd4e3d71e1f50494671dbcf0f2fd7f1ec5362ff5967518e1b1a17565a305f932"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": {
+          "engine": "Transformers CPU BF16 greedy",
+          "transformers": "5.5.0",
+          "torch": "2.11.0+cpu",
+          "first_tokens_exact": 3,
+          "quantization": "INT4 blockwise weight-only",
+          "onnxruntime_genai": "0.20.0"
+        },
+        "scope": "INT4 decoder tested against native greedy output. Quantized continuations can differ.",
+        "token_prefixes": [
+          2,
+          3,
+          6,
+          0
+        ],
+        "case_count": 4,
+        "external_data": {
+          "model.onnx.data": {
+            "size": 7241596928,
+            "sha256": "974be8a4505aa5a3b280280a786aa5b40dad4930d45a4bfee1c78eddf0e617c1"
+          }
+        }
+      }
+    },
+    {
+      "rank": 58,
+      "repository": "Comfy-Org/MiniMax-H3-Image",
+      "revision": "a70325ac34ca5c0c83df578bb5e02237460c1d8d",
+      "downloads": 5386335,
+      "pipeline_tag": "text-to-image",
+      "architecture": "diffusion-single-file",
+      "blocked_reason": "Bind the image denoiser, matching encoder, VAE and sampling schedule. Compare conditional predictions and decoded RGB pixels.",
+      "verification": {},
+      "remaining_work": {
+        "adapter_family": "minimax-h3-image",
+        "workload": "prompt and seed → image",
+        "acceptance": "Bind the image denoiser, matching encoder, VAE and sampling schedule. Compare conditional predictions and decoded RGB pixels.",
+        "listed_weight_formats": {
+          "safetensors": {
+            "available_files": 8,
+            "total_bytes_across_variants": 142390449081
+          }
+        },
+        "access": "public"
+      }
+    },
+    {
+      "rank": 59,
+      "repository": "Qwen/Qwen3.5-9B",
+      "revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+      "downloads": 5384283,
+      "pipeline_tag": "image-text-to-text",
+      "architecture": "Qwen3_5ForConditionalGeneration",
+      "blocked_reason": "Implement and validate the Gated DeltaNet and attention blocks, vision projector and generation caches for the exact source.",
+      "verification": {},
+      "remaining_work": {
+        "adapter_family": "qwen3.5",
+        "workload": "image and text → generated tokens",
+        "acceptance": "Implement and validate the Gated DeltaNet and attention blocks, vision projector and generation caches for the exact source.",
+        "listed_weight_formats": {
+          "safetensors": {
+            "available_files": 4,
+            "total_bytes_across_variants": 19306310880
+          }
+        },
+        "access": "public"
+      }
+    },
+    {
+      "rank": 60,
+      "repository": "unsloth/Qwen3.8-Flash-Next-GGUF",
+      "revision": "f5d175de2cf7f720d45d6064019a81fcf056e986",
+      "downloads": 5312860,
+      "pipeline_tag": "image-text-to-text",
+      "architecture": "unspecified",
+      "blocked_reason": "Choose one complete GGUF variant including all its shards. Recover tensors, architecture and tokenizer metadata using the source quantization; qualify token IDs and native logits. Multimodal checkpoints also need their matched projector.",
+      "verification": {},
+      "remaining_work": {
+        "adapter_family": "gguf",
+        "workload": "prompt → generated tokens",
+        "acceptance": "Choose one complete GGUF variant including all its shards. Recover tensors, architecture and tokenizer metadata using the source quantization; qualify token IDs and native logits. Multimodal checkpoints also need their matched projector.",
+        "listed_weight_formats": {
+          "gguf": {
+            "available_files": 67,
+            "total_bytes_across_variants": 1638719221860
+          }
+        },
+        "access": "public"
+      }
+    },
+    {
+      "rank": 61,
+      "repository": "unsloth/gemma-4-26B-A4B-it-GGUF",
+      "revision": "c099eb48e663fd284577b04978a94ffccb261841",
+      "downloads": 5231298,
+      "pipeline_tag": "image-text-to-text",
+      "architecture": "Gemma4ForConditionalGeneration",
+      "blocked_reason": "Choose one complete GGUF variant including all its shards. Recover tensors, architecture and tokenizer metadata using the source quantization; qualify token IDs and native logits. Multimodal checkpoints also need their matched projector.",
+      "verification": {},
+      "remaining_work": {
+        "adapter_family": "gguf",
+        "workload": "prompt → generated tokens",
+        "acceptance": "Choose one complete GGUF variant including all its shards. Recover tensors, architecture and tokenizer metadata using the source quantization; qualify token IDs and native logits. Multimodal checkpoints also need their matched projector.",
+        "listed_weight_formats": {
+          "gguf": {
+            "available_files": 29,
+            "total_bytes_across_variants": 393034586944
+          }
+        },
+        "access": "public"
+      }
+    },
+    {
+      "rank": 62,
+      "repository": "pyannote/wespeaker-voxceleb-resnet34-LM",
+      "revision": "837717ddb9ff5507820346191109dc79c958d614",
+      "downloads": 5142106,
+      "pipeline_tag": null,
+      "architecture": "pyannote-audio",
+      "build": {
+        "method": "wespeaker",
+        "files": [
+          ["config.yaml", 221, "f6508f3ba9be494115516d34cab74943714b9460"],
+          ["pytorch_model.bin", 26645418, "366edf44f4c80889a3eb7a9d7bdf02c4aede3127f7dd15e274dcdb826b143c56"]
+        ],
+        "reference_code": {
+          "repository": "pyannote/pyannote-audio",
+          "revision": "853b2ab42c3ccd9ec898459d0ad24adc65167b3d",
+          "files": [
+            ["pyannote/audio/models/blocks/pooling.py", 4620, "f0cb955e8b9cf4f327e149297d3a2d9b3cf54c8a2d4cb63c70691b3f83dd6d8c"],
+            ["pyannote/audio/models/embedding/wespeaker/resnet.py", 15434, "2de7673e14e8c74d6c430e0b6e6cc844157f47ac35b67ff6238ca2d2c559eba9"],
+            ["pyannote/audio/utils/receptive_field.py", 4564, "021df3fc249a3c5146e15f879740a0ca02ad13fad6269191c8392a1ad61cd488"]
+          ]
+        }
+      },
+      "verification": {
+        "standalone_graphs": {
+          "bundle/speaker.onnx": "4a076adbbbfec8e70dcdf94922fd4cee914ca5449688ca21ebeac6067cd4eda2"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": {
+          "reference": "torchaudio.compliance.kaldi.fbank + pyannote.audio WeSpeaker ResNet34",
+          "fixtures": 8,
+          "maximum_absolute_error": 2.1141022443771362e-06,
+          "input": "one second of signed 16-bit mono PCM samples at 16 kHz, carried as int64 [1,16000]",
+          "output": "256 raw speaker embedding coordinates"
+        },
+        "daemon": "tensor",
+        "cpu_receipts": [
+          {
+            "profile_id": "sha256:c6cb7e79da79f5de8071e45b161f04198bf6b86e443bc6fce31567df379611f1",
+            "bundle_id": "sha256:6d0f59079926f0f4166827bbf98c05542b18ae1701d9e13fa54f8d0a21682aaf",
+            "fixture_count": 8,
+            "public_check": {
+              "rank": 62,
+              "profile": "sha256:c6cb7e79da79f5de8071e45b161f04198bf6b86e443bc6fce31567df379611f1",
+              "maximum_absolute_error": {
+                "embedding": 1.0784715414047241e-06
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "rank": 63,
+      "repository": "facebook/opt-125m",
+      "revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+      "downloads": 5139564,
+      "pipeline_tag": "text-generation",
+      "architecture": "OPTForCausalLM",
+      "build": {
+        "method": "optimum-onnx",
+        "files": [
+          ["config.json", 651, "b3fb716a3024261980becb2382e31a3780985130"],
+          ["generation_config.json", 137, "cf739e3ba86db7791ebab2828cc34b8a5acd3a86"],
+          ["merges.txt", 456318, "226b0752cac7789c48f0cb3ec53eda48b7be36cc"],
+          ["pytorch_model.bin", 250540281, "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9"],
+          ["special_tokens_map.json", 441, "5dfa36546b8eddce0e04df3133c30df43fcc3828"],
+          ["tokenizer_config.json", 685, "27c24ca9d908d0b678b20c698aeb9e950c44d865"],
+          ["vocab.json", 898822, "0a39732b2d8be8e493cab3da68b68cc3e28221de"]
+        ],
+        "task": "text-generation"
+      },
+      "verification": {
+        "standalone_graphs": {
+          "model.onnx": "a8a79639a39e7e6c5f6a02d8cd4214115ac5020e3eaff6e73acaa0df54e9082e"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": null,
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "name": "opt-125m-greedy",
+            "model_id": "sha256:bae9bbee38342fada88b61df11ab3ed37c8b4034685ba91b6f9736d1f058e9a4",
+            "execution_id": "sha256:e2923a7b27043aa97e0705e54cd774c2efeb8bb534b16759cd8d88a53a5b8aaa",
+            "maximum_absolute_error": 5.7220458984375e-06
+          }
+        ]
+      }
+    },
+    {
+      "rank": 64,
+      "repository": "baidu/Unlimited-OCR",
+      "revision": "17613a82366d5139300f00cf8984aef90dbfe57f",
+      "downloads": 5136881,
+      "pipeline_tag": "image-text-to-text",
+      "architecture": "UnlimitedOCRForCausalLM",
+      "blocked_reason": "Bind the custom vision encoder, image grid and text decoder. Verify OCR tokens and coordinate interpretation on known document fixtures.",
+      "verification": {},
+      "remaining_work": {
+        "adapter_family": "unlimited-ocr",
+        "workload": "document image → recognized layout and text",
+        "acceptance": "Bind the custom vision encoder, image grid and text decoder. Verify OCR tokens and coordinate interpretation on known document fixtures.",
+        "listed_weight_formats": {
+          "safetensors": {
+            "available_files": 2,
+            "total_bytes_across_variants": 13345094240
+          }
+        },
+        "access": "public"
+      }
+    },
+    {
+      "rank": 65,
+      "repository": "ornith-ai/Ornith-1.5-9B-GGUF",
+      "revision": "abdd624b12ebf020b767fff532ff44fe552b28c3",
+      "downloads": 5129661,
+      "pipeline_tag": "text-generation",
+      "architecture": "transformers",
+      "blocked_reason": "Choose one complete GGUF variant including all its shards. Recover tensors, architecture and tokenizer metadata using the source quantization; qualify token IDs and native logits. Multimodal checkpoints also need their matched projector.",
+      "verification": {},
+      "remaining_work": {
+        "adapter_family": "gguf",
+        "workload": "prompt → generated tokens",
+        "acceptance": "Choose one complete GGUF variant including all its shards. Recover tensors, architecture and tokenizer metadata using the source quantization; qualify token IDs and native logits. Multimodal checkpoints also need their matched projector.",
+        "listed_weight_formats": {
+          "gguf": {
+            "available_files": 6,
+            "total_bytes_across_variants": 49096623328
+          }
+        },
+        "access": "public"
+      }
+    },
+    {
+      "rank": 66,
+      "repository": "Alibaba-NLP/gte-multilingual-base",
+      "revision": "6dde5e2ebcac02a5459a3cf310346901fa1dc8ff",
+      "downloads": 5123435,
+      "pipeline_tag": "sentence-similarity",
+      "architecture": "GteModel",
+      "blocked_reason": "This checkpoint uses the managed gte-multilingual-base.v1 preparation path. Use hf-infget install gte-multilingual-base.",
+      "verification": {
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "recipe": "gte-multilingual-base.v1",
+            "dimension": 768,
+            "cases": 7,
+            "vectors": 16,
+            "reference_engine": {
+              "engine": "transformers.AutoModel",
+              "torch": "2.11.0+cpu",
+              "transformers": "5.23.0"
+            },
+            "maximum_absolute_error": 2.000480890274048e-06,
+            "minimum_cosine_similarity": 0.9999999999205174
+          }
+        ]
+      }
+    },
+    {
+      "rank": 67,
+      "repository": "Qwen/Qwen3.8-27B",
+      "revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0",
+      "downloads": 5121847,
+      "pipeline_tag": "image-text-to-text",
+      "architecture": "Qwen3_5ForConditionalGeneration",
+      "blocked_reason": "Bind the vision processor and hybrid text decoder, including cached recurrent state. Compare image-conditioned next-token logits and generated text.",
+      "verification": {},
+      "remaining_work": {
+        "adapter_family": "qwen3.8",
+        "workload": "image and text → generated tokens",
+        "acceptance": "Bind the vision processor and hybrid text decoder, including cached recurrent state. Compare image-conditioned next-token logits and generated text.",
+        "listed_weight_formats": {
+          "safetensors": {
+            "available_files": 18,
+            "total_bytes_across_variants": 55563006776
+          }
+        },
+        "access": "public"
+      }
+    },
+    {
+      "rank": 68,
+      "repository": "openai/gpt-oss-20b",
+      "revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+      "downloads": 5058523,
+      "pipeline_tag": "text-generation",
+      "architecture": "GptOssForCausalLM",
+      "blocked_reason": "Preserve the MXFP4 expert weights, routing, attention sinks and Harmony formatting. Compare routed experts and generated token IDs to the native checkpoint.",
+      "verification": {},
+      "remaining_work": {
+        "adapter_family": "gpt-oss",
+        "workload": "formatted text → generated tokens",
+        "acceptance": "Preserve the MXFP4 expert weights, routing, attention sinks and Harmony formatting. Compare routed experts and generated token IDs to the native checkpoint.",
+        "listed_weight_formats": {
+          "bin": {
+            "available_files": 1,
+            "total_bytes_across_variants": 13750886400
+          },
+          "safetensors": {
+            "available_files": 4,
+            "total_bytes_across_variants": 27522617888
+          }
+        },
+        "access": "public"
+      }
+    },
+    {
+      "rank": 69,
+      "repository": "Comfy-Org/Krea-2",
+      "revision": "588feaf955b08b9ac4723eeb751752ab045dba71",
+      "downloads": 4957315,
+      "pipeline_tag": "text-to-image",
+      "architecture": "diffusion-single-file",
+      "blocked_reason": "Select the intended denoiser variant and matching conditioning, VAE and scheduler. Compare intermediate latent predictions and output image.",
+      "verification": {},
+      "remaining_work": {
+        "adapter_family": "krea2",
+        "workload": "prompt and seed → image",
+        "acceptance": "Select the intended denoiser variant and matching conditioning, VAE and scheduler. Compare intermediate latent predictions and output image.",
+        "listed_weight_formats": {
+          "safetensors": {
+            "available_files": 24,
+            "total_bytes_across_variants": 164322299604
+          }
+        },
+        "access": "public"
+      }
+    },
+    {
+      "rank": 70,
+      "repository": "intfloat/multilingual-e5-base",
+      "revision": "d128750597153bb5987e10b1c3493a34e5a4502a",
+      "downloads": 4929955,
+      "pipeline_tag": "sentence-similarity",
+      "architecture": "XLMRobertaModel",
+      "build": {
+        "method": "upstream-onnx",
+        "files": [
+          ["1_Pooling/config.json", 200, "2a824fa43c359360ecddb16808b539c6be892fef"],
+          ["config.json", 694, "2b827c7eb80b3765ec6f465ab7cbfe173388c9dc"],
+          ["modules.json", 387, "ac2039abdf6ff023b27c919bb9675cfe378cb10f"],
+          ["onnx/model.onnx", 1110059084, "84a4d426f7e87a6bf5bf195f0bae2c4a7d15f675b23ca96f42fab8326d7a77aa"],
+          ["sentence_bert_config.json", 57, "4eca68d85ecd3034cf4174d8a4033a75344ea62d"],
+          ["sentencepiece.bpe.model", 5069051, "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865"],
+          ["special_tokens_map.json", 280, "d5698132694f4f1bcff08fa7d937b1701812598e"],
+          ["tokenizer.json", 17082660, "62c24cdc13d4c9952d63718d6c9fa4c287974249e16b7ade6d5a85e7bbb75626"],
+          ["tokenizer_config.json", 418, "6de1940d16d38be9877bf7cc228c9377841b311f"]
+        ],
+        "graphs": [
+          "onnx/model.onnx"
+        ]
+      },
+      "verification": {
+        "standalone_graphs": {
+          "onnx/model.onnx": "84a4d426f7e87a6bf5bf195f0bae2c4a7d15f675b23ca96f42fab8326d7a77aa"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": null,
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "recipe": "multilingual-e5-base.v1",
+            "dimension": 768,
+            "cases": 7,
+            "vectors": 16,
+            "reference_engine": {
+              "engine": "transformers.AutoModel",
+              "torch": "2.11.0+cpu",
+              "transformers": "5.5.0"
+            },
+            "maximum_absolute_error": 2.682209014892578e-07,
+            "minimum_cosine_similarity": 0.999999999997439
+          }
+        ]
+      }
+    },
+    {
+      "rank": 71,
+      "repository": "google/gemma-4-31B-it",
+      "revision": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+      "downloads": 4919819,
+      "pipeline_tag": "image-text-to-text",
+      "architecture": "Gemma4ForConditionalGeneration",
+      "blocked_reason": "Bind the checkpoint image processor, projected image tokens, decoder and cache. Verify the exact chat template and generated tokens.",
+      "verification": {},
+      "remaining_work": {
+        "adapter_family": "gemma4",
+        "workload": "image and text → generated tokens",
+        "acceptance": "Bind the checkpoint image processor, projected image tokens, decoder and cache. Verify the exact chat template and generated tokens.",
+        "listed_weight_formats": {
+          "safetensors": {
+            "available_files": 2,
+            "total_bytes_across_variants": 62546338248
+          }
+        },
+        "access": "public"
+      }
+    },
+    {
+      "rank": 72,
+      "repository": "Comfy-Org/MOSS-Image",
+      "revision": "2929efe3cdd506c0a430bcfca70a9a8d805cc095",
+      "downloads": 4917690,
+      "pipeline_tag": null,
+      "architecture": "diffusion-single-file",
+      "blocked_reason": "Select a base or SFT variant and bind the matching text conditioner, scheduler and VAE. Verify latent predictions and output pixels.",
+      "verification": {},
+      "remaining_work": {
+        "adapter_family": "moss-image",
+        "workload": "prompt and seed → image",
+        "acceptance": "Select a base or SFT variant and bind the matching text conditioner, scheduler and VAE. Verify latent predictions and output pixels.",
+        "listed_weight_formats": {
+          "safetensors": {
+            "available_files": 11,
+            "total_bytes_across_variants": 68750912696
+          }
+        },
+        "access": "public"
+      }
+    },
+    {
+      "rank": 73,
+      "repository": "dphn/dolphin-2.9.1-yi-1.5-34b",
+      "revision": "0141cba238d0faad09bc240ea7af14c9ea5aec44",
+      "downloads": 4839190,
+      "pipeline_tag": "text-generation",
+      "architecture": "LlamaForCausalLM",
+      "build": {
+        "method": "optimum-onnx",
+        "files": [
+          ["config.json", 705, "fc8e0c2328eb8dcb4505c6f238e287158d8782b5"],
+          ["generation_config.json", 158, "7a41ce7ba1f2a793653653e94ba2a97797e1712a"],
+          ["model-00001-of-00015.safetensors", 4793130760, "9a10cac63db6cee2460c3a0a46731598feafc6248e8ad7ad8529d80be2be6cc7"],
+          ["model-00002-of-00015.safetensors", 4756459720, "cb759e4d3baf4e3387b824cc58c9f709805f4ed63e045f5cec8d9f80333af8a3"],
+          ["model-00003-of-00015.safetensors", 4991370136, "3abc572986748e7b60c4e8db1599e29c1dd700270271d59d40b80f54fbc00345"],
+          ["model-00004-of-00015.safetensors", 4756459760, "9f36d3cbe5ecff5d1f87f91611fde3fde0b93aac9b63959827462d7772793704"],
+          ["model-00005-of-00015.safetensors", 4756459760, "fea9b665977a970c72a81bd839be31ce39d8241b37b3c130d6bf98f083ea489d"],
+          ["model-00006-of-00015.safetensors", 4991370160, "63dc988a58eb3a29dbc15368eff600723a73a6370ee284816fa90161f31e6af9"],
+          ["model-00007-of-00015.safetensors", 4756459760, "ef1f23365c3272e3486ab00ea9f68207ca10d7fe8d88465ba258b190de318910"],
+          ["model-00008-of-00015.safetensors", 4756459760, "9cf2b792a6776a2bc887968e9d38d445769820124d50152457b93ed3bdd059a6"],
+          ["model-00009-of-00015.safetensors", 4991370160, "4cfec1f95efb0be45b21c49fe0ab9b08ce7f2431903fb49d866e2bde508409f4"],
+          ["model-00010-of-00015.safetensors", 4756459760, "03ea735146264304c5a9c94ec9c2dce77eb5ab924537125eebb6a32a8102a0ef"],
+          ["model-00011-of-00015.safetensors", 4756459760, "23ab68eb8de3f1c36ecd979edf4738ec04e7da2175b6277c939f0bf4f84afec9"],
+          ["model-00012-of-00015.safetensors", 4991370160, "08f6cf39245af974bca8db2d3695086f9de869cc6937df119e79af1e113a9f56"],
+          ["model-00013-of-00015.safetensors", 4756459760, "7e400169e476f7b6d91571db8406a86a9495d3f75ca228dd5e18ee905c7c74da"],
+          ["model-00014-of-00015.safetensors", 4756459760, "474880d9ef9c40a73d25ba4ee066012a1a179b0a72fc0f3fea34c618281abf60"],
+          ["model-00015-of-00015.safetensors", 1211148856, "48c76af5810f7b9cb92ab93b9a7a2d819004eb15e10b57fef7c6f136fb848ba3"],
+          ["model.safetensors.index.json", 44754, "1d3fe2b6f40a6cdf01ef2774e0c6858a64050302"],
+          ["special_tokens_map.json", 570, "0cc7f9d80a6c56b354ce668d47163e7521cdb0ec"],
+          ["tokenizer.json", 3561234, "b5bb2220c734d75282dee183a73b736eaa404747"],
+          ["tokenizer_config.json", 1660, "17eb77d7e56e05a7f73d3546389c18e5a9dbea39"]
+        ],
+        "fp32_parameter_bytes": 137555668992,
+        "task": "text-generation"
+      },
+      "verification": {
+        "standalone_limit": "FP32 weights alone exceed the 14 GiB conversion test cgroup."
+      }
+    },
+    {
+      "rank": 74,
+      "repository": "Qwen/Qwen3.5-2B",
+      "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+      "downloads": 4785525,
+      "pipeline_tag": "image-text-to-text",
+      "architecture": "Qwen3_5ForConditionalGeneration",
+      "build": {
+        "method": "qwen35-text-int4",
+        "task": "text-generation",
+        "files": [
+          ["chat_template.jinja", 7755, "0ef09f214eaa6d9bca297988afc1454b5827b2c7"],
+          ["config.json", 2908, "d30a15be1bbfd610f58ad80f1fbeb6778f58a80f"],
+          ["model.safetensors-00001-of-00001.safetensors", 4548221488, "aa33250c4fc64891ddfaba3a314fd9542ea371843c387178b425fbcc5ed680b1"],
+          ["model.safetensors.index.json", 64460, "69a41758e1138259916d08b99b56fada441fd502"],
+          ["tokenizer.json", 12807982, "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42"],
+          ["tokenizer_config.json", 16709, "fae3ce993e07c092ad024dde45e592379fde91bb"]
+        ],
+        "companion_sources": [
+          {
+            "repository": "onnx-community/Qwen3.5-2B-ONNX-OPT",
+            "revision": "ed446636739bf426e73c5a00714fd8e010d36c21",
+            "prefix": "converted",
+            "files": [
+              ["onnx/decoder_model_merged_q4.onnx", 586260, "8207fcf67d692e251eec7f24868be5b753f402fb84a259eb4578253692701405"],
+              ["onnx/decoder_model_merged_q4.onnx_data", 1207357440, "0c0f71175574f0060ed441acb1896825234ef27fcf008822c490dbfa6b0c90fe"],
+              ["onnx/embed_tokens_q4.onnx", 857, "0255dd844858758f452d9678f1e2c91db178f21b7da254d29b12e7fe3d23e305"],
+              ["onnx/embed_tokens_q4.onnx_data", 325795840, "9a6404d9b1c79ffc038d5c28deec04d419efb4594125453c991be38b4522ecb6"]
+            ]
+          }
+        ]
+      },
+      "verification": {
+        "standalone_graphs": {
+          "onnx/decoder_model_merged_q4.onnx": "138ba89f16ef6b536a3bd99604e115d18703f64dbfe38b1c8ff8608d193a25b5",
+          "onnx/embed_tokens_q4.onnx": "0255dd844858758f452d9678f1e2c91db178f21b7da254d29b12e7fe3d23e305"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": {
+          "scope": "single-turn text generation with thinking disabled, greedy CPU INT4",
+          "graph_rewrite": "13 legacy RMS normalizations to standard opset 23 RMSNormalization",
+          "first_tokens_exact": 4,
+          "closed_answers_exact": 2,
+          "fixtures": [
+            {
+              "prompt": "Answer with one word. What is the capital of France?",
+              "input_ids": [
+                248045,
+                846,
+                198,
+                15666,
+                440,
+                799,
+                3299,
+                13,
+                3437,
+                369,
+                279,
+                6511,
+                314,
+                9338,
+                30,
+                248046,
+                198,
+                248045,
+                74455,
+                198,
+                248068,
+                271,
+                248069,
+                271
+              ],
+              "expected_ids": [
+                57590,
+                248046
+              ],
+              "expected_text": "Paris",
+              "generated_ids": [
+                57590,
+                248046
+              ],
+              "generated_text": "Paris"
+            },
+            {
+              "prompt": "Answer with only the integer. What is 7 times 8?",
+              "input_ids": [
+                248045,
+                846,
+                198,
+                15666,
+                440,
+                1132,
+                279,
+                7308,
+                13,
+                3437,
+                369,
+                220,
+                22,
+                2942,
+                220,
+                23,
+                30,
+                248046,
+                198,
+                248045,
+                74455,
+                198,
+                248068,
+                271,
+                248069,
+                271
+              ],
+              "expected_ids": [
+                20,
+                21,
+                248046
+              ],
+              "expected_text": "56",
+              "generated_ids": [
+                20,
+                21,
+                248046
+              ],
+              "generated_text": "56"
+            },
+            {
+              "prompt": "Write a short sentence about the planet Mars.",
+              "input_ids": [
+                248045,
+                846,
+                198,
+                7734,
+                264,
+                2716,
+                11316,
+                883,
+                279,
+                11247,
+                20403,
+                13,
+                248046,
+                198,
+                248045,
+                74455,
+                198,
+                248068,
+                271,
+                248069,
+                271
+              ],
+              "expected_ids": [
+                44,
+                1506,
+                369,
+                264,
+                2438,
+                11
+              ],
+              "expected_text": "Mars is a red,",
+              "generated_ids": [
+                44,
+                1506,
+                369,
+                279,
+                2438,
+                11247
+              ],
+              "generated_text": "Mars is the red planet"
+            },
+            {
+              "prompt": "What comes next? red, green, blue, red, green,",
+              "input_ids": [
+                248045,
+                846,
+                198,
+                3710,
+                3905,
+                1727,
+                30,
+                2438,
+                11,
+                5983,
+                11,
+                6105,
+                11,
+                2438,
+                11,
+                5983,
+                11,
+                248046,
+                198,
+                248045,
+                74455,
+                198,
+                248068,
+                271,
+                248069,
+                271
+              ],
+              "expected_ids": [
+                760,
+                5215,
+                369,
+                264,
+                4145,
+                69905
+              ],
+              "expected_text": "The pattern is a simple alternating",
+              "generated_ids": [
+                760,
+                5215,
+                488,
+                3766,
+                369,
+                264
+              ],
+              "generated_text": "The pattern you provided is a"
+            }
+          ],
+          "versions": {
+            "torch": "2.11.0+cpu",
+            "transformers": "5.5.0",
+            "onnxruntime": "1.32.0",
+            "tokenizers": "0.22.2"
+          }
+        },
+        "scope": "Single-turn text with thinking disabled. All four first tokens and both closed answers matched the original BF16 checkpoint. Two open-ended continuations diverged."
+      }
+    },
+    {
+      "rank": 75,
+      "repository": "thenlper/gte-small",
+      "revision": "17e1f347d17fe144873b1201da91788898c639cd",
+      "downloads": 4780921,
+      "pipeline_tag": "sentence-similarity",
+      "architecture": "BertModel",
+      "build": {
+        "method": "upstream-onnx",
+        "files": [
+          ["1_Pooling/config.json", 190, "d1514c3162bbe87b343f565fadc62e6c06f04f03"],
+          ["config.json", 583, "bcc565b3b20a79e17f048e97717303f26ea833e5"],
+          ["modules.json", 385, "db4787d654117aedec30099876bfa6431eb39827"],
+          ["onnx/model.onnx", 133126567, "0b01312b59bec0a2558a626f2937be4cbe4bb16d1511560153f598cec488f1f8"],
+          ["sentence_bert_config.json", 57, "4eca68d85ecd3034cf4174d8a4033a75344ea62d"],
+          ["special_tokens_map.json", 125, "a8b3208c2884c4efb86e49300fdd3dc877220cdf"],
+          ["tokenizer.json", 711661, "c17ed520ed8438736732a54957a69306b8822215"],
+          ["tokenizer_config.json", 394, "42046bd361a033a24264dc41de1fe6cafd68072f"],
+          ["vocab.txt", 231508, "fb140275c155a9c7c5a3b3e0e77a9e839594a938"]
+        ],
+        "graphs": [
+          "onnx/model.onnx"
+        ]
+      },
+      "verification": {
+        "standalone_graphs": {
+          "onnx/model.onnx": "0b01312b59bec0a2558a626f2937be4cbe4bb16d1511560153f598cec488f1f8"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": null,
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "recipe": "gte-small.v1",
+            "dimension": 384,
+            "cases": 7,
+            "vectors": 16,
+            "reference_engine": {
+              "engine": "transformers.AutoModel",
+              "torch": "2.11.0+cpu",
+              "transformers": "5.5.0"
+            },
+            "maximum_absolute_error": 3.501772880554199e-07,
+            "minimum_cosine_similarity": 0.9999999999976963
+          }
+        ]
+      }
+    },
+    {
+      "rank": 76,
+      "repository": "Xenova/all-MiniLM-L6-v2",
+      "revision": "751bff37182d3f1213fa05d7196b954e230abad9",
+      "downloads": 4773250,
+      "pipeline_tag": "feature-extraction",
+      "architecture": "BertModel",
+      "build": {
+        "method": "upstream-onnx",
+        "files": [
+          ["config.json", 650, "72147e4ff4426ebedbfa2146c4a0999def51a313"],
+          ["onnx/model.onnx", 90387606, "759c3cd2b7fe7e93933ad23c4c9181b7396442a2ed746ec7c1d46192c469c46e"],
+          ["special_tokens_map.json", 125, "a8b3208c2884c4efb86e49300fdd3dc877220cdf"],
+          ["tokenizer.json", 711661, "c17ed520ed8438736732a54957a69306b8822215"],
+          ["tokenizer_config.json", 366, "37fca74771bc76a8e01178ce3a6055a0995f8093"],
+          ["vocab.txt", 231508, "fb140275c155a9c7c5a3b3e0e77a9e839594a938"]
+        ],
+        "graphs": [
+          "onnx/model.onnx"
+        ]
+      },
+      "verification": {
+        "standalone_graphs": {
+          "onnx/model.onnx": "759c3cd2b7fe7e93933ad23c4c9181b7396442a2ed746ec7c1d46192c469c46e"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": null,
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "recipe": "xenova-minilm.v1",
+            "dimension": 384,
+            "cases": 7,
+            "vectors": 16,
+            "reference_engine": {
+              "engine": "transformers.AutoModel",
+              "mode": "frozen_native_reference",
+              "model_class": "BertModel",
+              "repository": "sentence-transformers/all-MiniLM-L6-v2",
+              "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+              "torch": "2.11.0+cpu",
+              "transformers": "5.5.0",
+              "weights_sha256": "53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db"
+            },
+            "maximum_absolute_error": 2.384185791015625e-07,
+            "minimum_cosine_similarity": 0.9999999999993057
+          }
+        ]
+      }
+    },
+    {
+      "rank": 77,
+      "repository": "autogluon/chronos-bolt-small",
+      "revision": "2e1597a7bae01316fcea6a9da90451890b529096",
+      "downloads": 4770877,
+      "pipeline_tag": "time-series-forecasting",
+      "architecture": "ChronosBoltModelForForecasting",
+      "build": {
+        "method": "chronos-forecast",
+        "files": [
+          ["config.json", 1121, "d8f9b65552d4d211e28d332ad5666484092bbf77"],
+          ["model.safetensors", 190888824, "06a6a19bbe74bc10a9cd193bd4bf2bf638ae07f7e0d51653ae7ab8ea968a21dd"]
+        ]
+      },
+      "verification": {
+        "standalone_graphs": {
+          "bundle/forecast.onnx": "898151e1e4532b1ce07020f6cf354090c19eb0f22b6a9a5775a4e5c3ca5bba0d"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": {
+          "reference": "ChronosBoltPipeline.predict_quantiles"
+        },
+        "daemon": "tensor",
+        "cpu_receipts": [
+          {
+            "profile_id": "sha256:d9c838c4a72a14739b6e7c2b7a0d8c2ed73cf0c5d62d99c10c7c0abc8aabb3e8",
+            "bundle_id": "sha256:fba2eb6a2c64b34a3d7f77f5979ca6af41cd9cf79a7d661e5bd583560f272d2c",
+            "fixture_count": 8,
+            "public_check": {
+              "profile": "sha256:d9c838c4a72a14739b6e7c2b7a0d8c2ed73cf0c5d62d99c10c7c0abc8aabb3e8",
+              "model": "autogluon/chronos-bolt-small",
+              "shape": [
+                1,
+                16,
+                3
+              ],
+              "max_abs": 5.960464477539062e-07
+            }
+          }
+        ]
+      }
+    },
+    {
+      "rank": 78,
+      "repository": "huihui-ai/Huihui-Qwen3.8-27B-abliterated-GGUF",
+      "revision": "c4b90228246aef7ecc6cb2be9d80575a911a0f3a",
+      "downloads": 4732343,
+      "pipeline_tag": "image-text-to-text",
+      "architecture": "transformers",
+      "blocked_reason": "Choose one complete GGUF variant including all its shards. Recover tensors, architecture and tokenizer metadata using the source quantization; qualify token IDs and native logits. Multimodal checkpoints also need their matched projector.",
+      "verification": {},
+      "remaining_work": {
+        "adapter_family": "gguf",
+        "workload": "prompt → generated tokens",
+        "acceptance": "Choose one complete GGUF variant including all its shards. Recover tensors, architecture and tokenizer metadata using the source quantization; qualify token IDs and native logits. Multimodal checkpoints also need their matched projector.",
+        "listed_weight_formats": {
+          "gguf": {
+            "available_files": 55,
+            "total_bytes_across_variants": 919937047904
+          }
+        },
+        "access": "public"
+      }
+    },
+    {
+      "rank": 79,
+      "repository": "stabilityai/stable-diffusion-xl-base-1.0",
+      "revision": "462165984030d82259a11f4367a4eed129e94a7b",
+      "downloads": 4700984,
+      "pipeline_tag": "text-to-image",
+      "architecture": "diffusers",
+      "build": {
+        "method": "upstream-onnx",
+        "files": [
+          ["model_index.json", 609, "6cc5138ddb67e9309c9b4e058e33e52087f1d215"],
+          ["scheduler/scheduler_config.json", 479, "e5bc8421e047838523be7acfb6720f167f7382f6"],
+          ["text_encoder/model.onnx", 492587457, "e27bafa0b3029ad637ef3ace24ce1efe85b8d0dbd22e03a2e70bda6fc88963a1"],
+          ["text_encoder_2/model.onnx", 1041992, "162042ac6556e73f93d4172d4c67532c1cbe4dc7a6a8fa7e44dd2e3d7cbb772b"],
+          ["text_encoder_2/model.onnx_data", 2778639360, "3da7ac65349fbd092e836e3eeca2c22811317bc804fd70af157b4550f2d4bcb5"],
+          ["tokenizer/merges.txt", 524619, "76e821f1b6f0a9709293c3b6b51ed90980b3166b"],
+          ["tokenizer/special_tokens_map.json", 472, "2c2130b544c0c5a72d5d00da071ba130a9800fb2"],
+          ["tokenizer/tokenizer_config.json", 737, "2e8612a429492973fe60635b3f44a28b065cfac0"],
+          ["tokenizer/vocab.json", 1059962, "469be27c5c010538f845f518c4f5e8574c78f7c8"],
+          ["tokenizer_2/merges.txt", 524619, "76e821f1b6f0a9709293c3b6b51ed90980b3166b"],
+          ["tokenizer_2/special_tokens_map.json", 460, "ae0c5be6f35217e51c4c000fd325d8de0294e99c"],
+          ["tokenizer_2/tokenizer_config.json", 725, "a8438e020c4497a429240d6b89e0bf9a6e2ffa92"],
+          ["tokenizer_2/vocab.json", 1059962, "469be27c5c010538f845f518c4f5e8574c78f7c8"],
+          ["unet/model.onnx", 7293842, "6f001c090fb13c0d0f8b0a5916da814712a94400b99471fabe77c1c4a51ecaaf"],
+          ["unet/model.onnx_data", 10269854720, "7905b71f0044c5ea8fea8ca0451bd73cad53492ad50f964c49c3ff9250afa350"],
+          ["vae_decoder/model.onnx", 198093688, "0892c5e28b35791140467f7b9c9fa148c24238a5f0c381b1d4c22dcd2ed365cb"],
+          ["vae_encoder/model.onnx", 136775724, "7b117fbb21531efd59d68c95682392785999bf3e0c2ce95647c6e0de9af36e74"]
+        ],
+        "graphs": [
+          "text_encoder/model.onnx",
+          "text_encoder_2/model.onnx",
+          "unet/model.onnx",
+          "vae_decoder/model.onnx",
+          "vae_encoder/model.onnx"
+        ]
+      },
+      "verification": {
+        "standalone_graphs": {
+          "text_encoder/model.onnx": "e27bafa0b3029ad637ef3ace24ce1efe85b8d0dbd22e03a2e70bda6fc88963a1",
+          "text_encoder_2/model.onnx": "162042ac6556e73f93d4172d4c67532c1cbe4dc7a6a8fa7e44dd2e3d7cbb772b",
+          "unet/model.onnx": "6f001c090fb13c0d0f8b0a5916da814712a94400b99471fabe77c1c4a51ecaaf",
+          "vae_decoder/model.onnx": "0892c5e28b35791140467f7b9c9fa148c24238a5f0c381b1d4c22dcd2ed365cb",
+          "vae_encoder/model.onnx": "7b117fbb21531efd59d68c95682392785999bf3e0c2ce95647c6e0de9af36e74"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": null,
+        "scope": "Five ONNX components. Twelve Euler steps at 512×512 produced a text-conditioned image on CPU.",
+        "sample_sha256": "af47d48e5d4f7334054b8786e0624163ec242776eabe4dca7061c81b900ae904"
+      }
+    },
+    {
+      "rank": 80,
+      "repository": "pyannote/speaker-diarization-community-1",
+      "revision": "3533c8cf8e369892e6b79ff1bf80f7b0286a54ee",
+      "downloads": 4688260,
+      "pipeline_tag": "automatic-speech-recognition",
+      "architecture": "pyannote-audio",
+      "blocked_reason": "Authorized assets are required. Bind both embedding and segmentation, clustering and the published diarization configuration. Compare speaker intervals with the native pipeline.",
+      "verification": {},
+      "remaining_work": {
+        "adapter_family": "pyannote-community-1",
+        "workload": "audio → speaker intervals",
+        "acceptance": "Authorized assets are required. Bind both embedding and segmentation, clustering and the published diarization configuration. Compare speaker intervals with the native pipeline.",
+        "listed_weight_formats": {
+          "bin": {
+            "available_files": 2,
+            "total_bytes_across_variants": 32552749
+          }
+        },
+        "access": "gated"
+      }
+    },
+    {
+      "rank": 81,
+      "repository": "coqui/XTTS-v2",
+      "revision": "6c2b0d75eae4b7047358e3b6bd9325f857d43f77",
+      "downloads": 4514839,
+      "pipeline_tag": "text-to-speech",
+      "architecture": "coqui",
+      "build": {
+        "method": "xtts-synthesis",
+        "files": [
+          ["LICENSE.txt", 4014, "e41830fcc6069d335d201e63eb30f487aada1093"],
+          ["config.json", 4368, "3224e97bddc5facc012f8c7668b47c8f2dc30065"],
+          ["model.pth", 1867929118, "c7ea20001c6a0a841c77e252d8409f6a74fb423e79b3206a0771ba5989776187"],
+          ["speakers_xtts.pth", 7754818, "f0f6137c19a4eab0cbbe4c99b5babacf68b1746e50da90807708c10e645b943b"],
+          ["vocab.json", 361219, "77b4748525aad284e548729ef7af162b929b0fff"]
+        ]
+      },
+      "verification": {
+        "standalone_graphs": {
+          "decoder.onnx": "5babe8cb0733140ab062d0fa0bbdd6b70f43619f8ffcbda94d920b45238b9811",
+          "vocoder.onnx": "1cdf7c56053004888e01a251182cb58e1978dd2faa5044a3f7ce2dce431adbd9"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": {
+          "reference": "Coqui XTTS-v2 native greedy GPT and HiFi-GAN",
+          "fixtures": [
+            {
+              "text": "Hello.",
+              "text_ids": [
+                259,
+                62,
+                84,
+                28,
+                9
+              ],
+              "audio_codes": [
+                231,
+                323,
+                323,
+                66,
+                619,
+                261,
+                261,
+                261,
+                318,
+                210,
+                550,
+                984,
+                1012,
+                1025
+              ],
+              "finish": "eos",
+              "budget": 64,
+              "samples": 15360,
+              "max_latent_error": 2.6702880859375e-05,
+              "max_waveform_error": 0.00032356008887290955,
+              "waveform_cosine": 1.0
+            },
+            {
+              "text": "Good morning.",
+              "text_ids": [
+                259,
+                20,
+                2941,
+                2,
+                726,
+                5088,
+                20,
+                9
+              ],
+              "audio_codes": [
+                225,
+                266,
+                37,
+                210,
+                210,
+                464,
+                318,
+                264,
+                126,
+                165,
+                350,
+                210,
+                210,
+                410,
+                532,
+                992,
+                1025
+              ],
+              "finish": "eos",
+              "budget": 64,
+              "samples": 18944,
+              "max_latent_error": 2.09808349609375e-05,
+              "max_waveform_error": 0.0002147182822227478,
+              "waveform_cosine": 0.9999999403953552
+            },
+            {
+              "text": "Yes.",
+              "text_ids": [
+                259,
+                38,
+                61,
+                9
+              ],
+              "audio_codes": [
+                61,
+                11,
+                11,
+                37,
+                37,
+                37,
+                37,
+                37
+              ],
+              "finish": "length",
+              "budget": 8,
+              "samples": 8704,
+              "max_latent_error": 4.38690185546875e-05,
+              "max_waveform_error": 0.0002012229524552822,
+              "waveform_cosine": 1.0
+            }
+          ],
+          "sample_rate_hz": 24000
+        },
+        "scope": "Standalone English text to 24 kHz WAV using the shipped Claribel Dervla voice, with native token and waveform comparison. CPML non-commercial terms apply."
+      }
+    },
+    {
+      "rank": 82,
+      "repository": "distilbert/distilbert-base-uncased",
+      "revision": "12040accade4e8a0f71eabdb258fecc2e7e948be",
+      "downloads": 4463587,
+      "pipeline_tag": "fill-mask",
+      "architecture": "DistilBertForMaskedLM",
+      "build": {
+        "method": "optimum-onnx",
+        "files": [
+          ["config.json", 483, "150367d8744161cd17b3f6462a14f3a9648752da"],
+          ["model.safetensors", 267954768, "5e3f1108e3cb34ee048634875d8482665b65ac713291a7e32396fb18f6ff0063"],
+          ["tokenizer.json", 466062, "949a6f013d67eb8a5b4b5b46026217b888021b88"],
+          ["tokenizer_config.json", 48, "e5c73d8a50df1f56fb5b0b8002d7cf4010afdccb"],
+          ["vocab.txt", 231508, "fb140275c155a9c7c5a3b3e0e77a9e839594a938"]
+        ],
+        "fp32_parameter_bytes": 267942120,
+        "task": "fill-mask"
+      },
+      "verification": {
+        "standalone_graphs": {
+          "model.onnx": "9d2aff6792b2f7b80b6ed2b68d0cd17daa75e1f20160d663269377e386f18c10"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": null,
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "name": "distilbert-base-uncased-mask",
+            "model_id": "sha256:778984f3339eba00c86288852a3236959f8cea33679d77bba811aca1e7f8a5b6",
+            "execution_id": "sha256:3493a0659fd91d4750c5c706820addac7e9460f04a1f679f2c8e888a87511988",
+            "maximum_absolute_error": 1.6492806762524737e-06
+          }
+        ]
+      }
+    },
+    {
+      "rank": 83,
+      "repository": "Qwen/Qwen2.5-1.5B-Instruct",
+      "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "downloads": 4416390,
+      "pipeline_tag": "text-generation",
+      "architecture": "Qwen2ForCausalLM",
+      "build": {
+        "method": "optimum-onnx",
+        "files": [
+          ["config.json", 660, "f81ead14ab072d65a07817f83a3ee0e5a1890d10"],
+          ["generation_config.json", 242, "dfc11073787daf1b0f9c0f1499487ab5f4c93738"],
+          ["merges.txt", 1671839, "20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0"],
+          ["model.safetensors", 3087467144, "dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee"],
+          ["tokenizer.json", 7031645, "443909a61d429dff23010e5bddd28ff530edda00"],
+          ["tokenizer_config.json", 7305, "07bfe0640cb5a0037f9322287fbfc682806cf672"],
+          ["vocab.json", 2776833, "4783fe10ac3adce15ac8f358ef5462739852c569"]
+        ],
+        "fp32_parameter_bytes": 6174857216,
+        "task": "text-generation"
+      },
+      "verification": {
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "name": "qwen2.5-1.5b-greedy",
+            "model_id": "sha256:a3281233068e9ef7bbe6087a7b6ef935ddee801ea3eb90fb9c4035c223b16e5c",
+            "execution_id": "sha256:e58249ee56b1ada4965f8a2b09c4a648b4b30739802455505f1cf98cc7bb92dc",
+            "maximum_absolute_error": 3.0517578125e-05
+          }
+        ],
+        "standalone_limit": "The generic FP32 export exceeded a 14 GiB test cgroup. The managed causal worker passed."
+      }
+    },
+    {
+      "rank": 84,
+      "repository": "k2-fsa/OmniVoice",
+      "revision": "3fc979d1cd72492cd679c5ac2611e0d7ac047ba1",
+      "downloads": 4336278,
+      "pipeline_tag": "text-to-speech",
+      "architecture": "OmniVoice",
+      "build": {
+        "method": "omnivoice",
+        "files": [
+          ["audio_tokenizer/config.json", 2531, "3f9e5ee43d2134dfdc1e38055fbcb24a18af1635"],
+          ["audio_tokenizer/model.safetensors", 805665628, "fe7c5e8785e0a05833e1bfc3e002ec7f55af21e306b2e7154a448c1f54ccfb0d"],
+          ["audio_tokenizer/preprocessor_config.json", 206, "aa7431e986f9e13157c60e04be8f52501b718254"],
+          ["chat_template.jinja", 4168, "01be9b307daa2d425f7c168c9fb145a286e0afb4"],
+          ["config.json", 2238, "dd518e816a5c4c8eba90820bb7efa49ceafbe223"],
+          ["model.safetensors", 2450344112, "730839316de585f4c8298ec0e1712efc10fb19c6fa4e36eb741cb8d51ebcf6aa"],
+          ["tokenizer.json", 11423986, "408f669b7e2b045fdf54201d815bd364e6667dbd845115da81239c40bc6dcfd1"],
+          ["tokenizer_config.json", 533, "a7fb6f8558cce2a23d4cbb186a4a740bd2d9d481"]
+        ]
+      },
+      "verification": {
+        "standalone_graphs": {
+          "acoustic_lm/model.onnx": "4625e3a975b85d558f2e0a5239317b2b5fb441c1786ac45ca4bdadea2a57a277",
+          "codec_decoder/model.onnx": "fdea849d781ec25afdfcef2930b8187afd0a0b8c94ad4afad782c9ba7dc3c2b1"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": {
+          "public_synthesis": [
+            {
+              "text": "Hello.",
+              "code_ids_exact": 200,
+              "samples": 24000
+            },
+            {
+              "text": "Thank you.",
+              "code_ids_exact": 200,
+              "samples": 24000
+            }
+          ],
+          "reference": "OmniVoice 0.2.1 and Transformers HiggsAudioV2TokenizerModel",
+          "networks": {
+            "codec_encoder": {
+              "fixtures": 3,
+              "native_parity": false,
+              "minimum_reconstruction_cosine": 0.9907512068748474,
+              "minimum_code_agreement": 0.995
+            },
+            "codec_decoder": {
+              "fixtures": 3,
+              "native_parity": true,
+              "maximum_absolute_error": 1.0281801223754883e-05
+            },
+            "acoustic_lm": {
+              "fixtures": 3,
+              "native_parity": true,
+              "maximum_absolute_error": 0.0001068115234375,
+              "minimum_code_agreement": 1.0
+            }
+          },
+          "scope": "one-second 24 kHz plain-English speech, 64-position acoustic LM and codec decoder"
+        },
+        "scope": "Standalone one-second plain-English synthesis. Two end-to-end cases matched every native code. Reference-audio encoding is excluded."
+      }
+    },
+    {
+      "rank": 85,
+      "repository": "facebook/dinov2-base",
+      "revision": "f9e44c814b77203eaa57a6bdbbd535f21ede1415",
+      "downloads": 4310800,
+      "pipeline_tag": "image-feature-extraction",
+      "architecture": "Dinov2Model",
+      "build": {
+        "method": "optimum-onnx",
+        "files": [
+          ["config.json", 548, "5df0129f878aa42d71fa74d27a50f382d13ed71e"],
+          ["model.safetensors", 346345912, "d73036b56966966d07975d696bde331762f37297e2f095de8cea0040c3aa0841"],
+          ["preprocessor_config.json", 436, "ff5b47c2edcd1d3556d63c01a65d93b58b9efce1"]
+        ],
+        "fp32_parameter_bytes": 346321920,
+        "task": "feature-extraction"
+      },
+      "verification": {
+        "standalone_graphs": {
+          "model.onnx": "8b01ff692c7ab2b75aa48eb1bab9697e89fea19f74a213927cc9d22643f3adf4"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": null,
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "recipe": "dinov2-base.v1",
+            "execution_id": "sha256:189ddc3647eda174e5ac2a71c91847ce05ff9f13cd03b3cc87cbd330badc9d4b",
+            "name": "dinov2-base",
+            "model_id": "sha256:3c6fb2cb99507d246605be76c9a110fc4d48157941285c00b74b45bb0950b11c",
+            "artifact_id": "sha256:fee0d3352fbe38fdf3d8183e92f67a880ec9274e444ff2f1f2f0b9b4566af338",
+            "cases": 3,
+            "reference_engine": {
+              "engine": "Dinov2Model",
+              "processor": "BitImageProcessorPil",
+              "torch": "2.11.0+cpu",
+              "transformers": "5.5.0"
+            },
+            "maximum_absolute_error": 4.4330954551696777e-07,
+            "maximum_pixel_error": 0.0
+          }
+        ]
+      }
+    },
+    {
+      "rank": 86,
+      "repository": "unsloth/Inkling-2-Mini-GGUF",
+      "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+      "downloads": 4246128,
+      "pipeline_tag": "image-text-to-text",
+      "architecture": "unspecified",
+      "blocked_reason": "Choose one complete GGUF variant including all its shards. Recover tensors, architecture and tokenizer metadata using the source quantization; qualify token IDs and native logits. Multimodal checkpoints also need their matched projector.",
+      "verification": {},
+      "remaining_work": {
+        "adapter_family": "gguf",
+        "workload": "prompt → generated tokens",
+        "acceptance": "Choose one complete GGUF variant including all its shards. Recover tensors, architecture and tokenizer metadata using the source quantization; qualify token IDs and native logits. Multimodal checkpoints also need their matched projector.",
+        "listed_weight_formats": {
+          "gguf": {
+            "available_files": 16,
+            "total_bytes_across_variants": 135658458176
+          }
+        },
+        "access": "public"
+      }
+    },
+    {
+      "rank": 87,
+      "repository": "openai/whisper-large-v3-turbo",
+      "revision": "41f01f3fe87f28c78e2fbf8b568835947dd65ed9",
+      "downloads": 4236159,
+      "pipeline_tag": "automatic-speech-recognition",
+      "architecture": "WhisperForConditionalGeneration",
+      "build": {
+        "method": "optimum-onnx",
+        "files": [
+          ["added_tokens.json", 34648, "1b33526d33aaa60d79f78ae8651dae50b730185a"],
+          ["config.json", 1256, "ad2f44ff1ed66e12765b2392dc041469db91a462"],
+          ["generation_config.json", 3772, "cbe752958dc3e4671b0e0220aa1c545423a6d5f5"],
+          ["merges.txt", 493869, "6038932a2a1f09a66991b1c2adae0d14066fa29e"],
+          ["model.safetensors", 1617824864, "542566a422ae4f3fd23f1ba11add198fca01bbf82e66e6a2857b3f608b1eb9d1"],
+          ["normalizer.json", 52666, "dd6ae819ad738ac1a546e9f9282ef325c33b9ea0"],
+          ["preprocessor_config.json", 340, "931c77a740890c46365c7ae0c9d350ba3cca908f"],
+          ["special_tokens_map.json", 2186, "312bc106291bb51bf2cc1648df070bef963a0639"],
+          ["tokenizer.json", 2710337, "17456db595adc78a973f97d69d8cb50bc87c0b1c"],
+          ["tokenizer_config.json", 282843, "06ffdc8308eae6bb7bd1fdd81e94b0a881a539ab"],
+          ["vocab.json", 1036558, "0f3456460629e21d559c6daa23ab6ce3644e8271"]
+        ],
+        "fp32_parameter_bytes": 3235512320,
+        "task": "automatic-speech-recognition"
+      },
+      "verification": {
+        "standalone_graphs": {
+          "decoder_model.onnx": "c8008ac0681e4804cf626cfa1a78d2317b387ec9e780eba14abf025a61b6baad",
+          "encoder_model.onnx": "899d6b70d275a3cf964715b15f577cbbc4d4bdab82bac9d9c7696f029d31f936"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": null,
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "registered_name": "whisper-large-v3-turbo",
+            "model_id": "sha256:139fe44346a7c54af872d389586e4a8410fba7f16d9cff4d031bd8e1c27a0df4",
+            "artifact_id": "sha256:b1fcf52ba3bdcb18cac84ab2c60285b25937bcf1e9b9c1d9426edf2d563c85f6",
+            "cases": 6,
+            "maximum_absolute_error": 0.0,
+            "prior_release": "0.4.2rc2"
+          }
+        ]
+      }
+    },
+    {
+      "rank": 88,
+      "repository": "openai/whisper-small",
+      "revision": "973afd24965f72e36ca33b3055d56a652f456b4d",
+      "downloads": 4228986,
+      "pipeline_tag": "automatic-speech-recognition",
+      "architecture": "WhisperForConditionalGeneration",
+      "build": {
+        "method": "optimum-onnx",
+        "files": [
+          ["added_tokens.json", 34604, "e3d256c988462aa153dcabe2aa38b8e9b436c06f"],
+          ["config.json", 1967, "113bb3efe3a7396f2ea629eef12637bd8085238d"],
+          ["generation_config.json", 3868, "d3823179a367fa912e3b911b3d2e71ab2a028290"],
+          ["merges.txt", 493869, "6038932a2a1f09a66991b1c2adae0d14066fa29e"],
+          ["model.safetensors", 966995080, "1d7734884874f1a1513ed9aa760a4f8e97aaa02fd6d93a3a85d27b2ae9ca596b"],
+          ["normalizer.json", 52666, "dd6ae819ad738ac1a546e9f9282ef325c33b9ea0"],
+          ["preprocessor_config.json", 184990, "c2048dfa9fd94a052e62e908d2c4dfb18534b4d2"],
+          ["special_tokens_map.json", 2194, "bf69932dca4b3719b59fdd8f6cc1978109509f6c"],
+          ["tokenizer.json", 2480466, "1e95340ff836fad1b5932e800fb7b8c5e6d78a74"],
+          ["tokenizer_config.json", 282683, "d13b786c04765fb1a06492b53587752cd67665ea"],
+          ["vocab.json", 835550, "d7016e21da8776c8a9d577d0f559600f09a240eb"]
+        ],
+        "fp32_parameter_bytes": 966939648,
+        "task": "automatic-speech-recognition"
+      },
+      "verification": {
+        "standalone_graphs": {
+          "decoder_model.onnx": "8ad83f180bc4e9eeccd2baf859dc3cee2993c9442c08e237db2836e3cfe13c34",
+          "encoder_model.onnx": "f045c827af04ac99c40e47967438539984c2bdc3e5268204079996cb0877db8a"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": null,
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "recipe": "whisper.v1",
+            "execution_id": "sha256:85e11b444deb52c7d66c95b774e010dc2acff032055dee408a6cc7fe94c9d55c",
+            "name": "whisper-small",
+            "model_id": "sha256:5c978f057705bdfd149bcd2a717d39332d3b7d8196fe97cf87a85df32d5cee15",
+            "artifact_id": "sha256:cbe00c74e6ac27ce2beef7cefaee68cc5dc848f3f50c47e8068874bbd2326112",
+            "cases": 6,
+            "reference_engine": {
+              "source": "openai/whisper-small@973afd24965f72e36ca33b3055d56a652f456b4d",
+              "torch": "2.11.0+cpu",
+              "transformers": "5.5.0"
+            },
+            "maximum_absolute_error": 0.0,
+            "maximum_timestamp_error_seconds": 0.0
+          }
+        ]
+      }
+    },
+    {
+      "rank": 89,
+      "repository": "pyannote/segmentation-3.0",
+      "revision": "e66f3d3b9eb0873085418a7b813d3b369bf160bb",
+      "downloads": 4225373,
+      "pipeline_tag": "voice-activity-detection",
+      "architecture": "pyannote-audio",
+      "blocked_reason": "Obtain authorized access to the gated segmentation checkpoint and compare per-frame powerset class scores against its public task contract.",
+      "verification": {},
+      "remaining_work": {
+        "adapter_family": "pyannote-segmentation",
+        "workload": "audio → time-indexed speaker scores",
+        "acceptance": "Obtain authorized access to the gated segmentation checkpoint and compare per-frame powerset class scores against its public task contract.",
+        "listed_weight_formats": {
+          "bin": {
+            "available_files": 1,
+            "total_bytes_across_variants": 5905440
+          }
+        },
+        "access": "gated"
+      }
+    },
+    {
+      "rank": 90,
+      "repository": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+      "revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+      "downloads": 4181209,
+      "pipeline_tag": null,
+      "architecture": "Qwen3TTSForConditionalGeneration",
+      "build": {
+        "method": "qwen3-tts",
+        "task": "text-to-speech",
+        "files": [
+          ["config.json", 4494, "81b57e8e790c07e8fa7f82d8bdfd7574d485c396"],
+          ["tokenizer_config.json", 7344, "6ff9fd60cc623bb54bbd603cbd418c97a11528d7"],
+          ["vocab.json", 2776833, "4783fe10ac3adce15ac8f358ef5462739852c569"],
+          ["merges.txt", 1671839, "20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0"]
+        ],
+        "graphs": [],
+        "companion_sources": [
+          {
+            "repository": "onnx-community/Qwen3-TTS-12Hz-1.7B-Base",
+            "revision": "16ec6f3335d919e0e007d825a6f47fdd2cd77594",
+            "prefix": "converted",
+            "files": [
+              ["cpu_fp32/text_embed.onnx", 1278232036, "6247bbcaf539ef8f9757de686713c8ffcdaac9ace9cd5866ed8f9f567f73c1e7"],
+              ["cpu_fp32/codec_embed.onnx", 25166118, "eb62cca194db95df3955ebcc68199483e9687548ccc961fecfeb2d9d58a55006"],
+              ["cpu_fp32/residual_embed.onnx", 276831737, "4027f634bd5a8b230df5d05032b4b44abbda9d7e81ae606a021e20afaa9847b7"],
+              ["cpu_fp32/talker.onnx", 3945610, "6fef39ffa1a21d8639cd74e476044619f60e1579f705981dcef990dddd6c5a5b"],
+              ["cpu_fp32/code_predictor.onnx", 709140126, "c1f6e0e22c0cebaf832bf768b10bc15a2e9075a136e95f7038ff2c0512fbfb75"],
+              ["cpu_fp32/tok_encoder.onnx", 225554101, "4a335eaf525ceef17b457f82704d3bc835d4cb15f42fc6f5908f2e860d3da400"],
+              ["cpu_fp32/tok_decoder.onnx", 458268831, "8ec10051735029f6e08b04834128c9108428885c39384f443e49a6790ccb129f"],
+              ["cpu_fp32/speaker_encoder.onnx", 48691731, "9339938f6f1b1b6a840455da30381c71f0ef202f34381be88f171be4459a938a"],
+              ["cpu_fp32/talker.onnx.data", 5662834688, "6799f83f7e3e3995524c9c40d99f3753a5b0ceaee6250c92f275047620379647"]
+            ]
+          }
+        ]
+      },
+      "verification": {
+        "standalone_graphs": {
+          "onnx/code_predictor.onnx": "c1f6e0e22c0cebaf832bf768b10bc15a2e9075a136e95f7038ff2c0512fbfb75",
+          "onnx/codec_embed.onnx": "eb62cca194db95df3955ebcc68199483e9687548ccc961fecfeb2d9d58a55006",
+          "onnx/residual_embed.onnx": "4027f634bd5a8b230df5d05032b4b44abbda9d7e81ae606a021e20afaa9847b7",
+          "onnx/speaker_encoder.onnx": "9339938f6f1b1b6a840455da30381c71f0ef202f34381be88f171be4459a938a",
+          "onnx/talker.onnx": "6fef39ffa1a21d8639cd74e476044619f60e1579f705981dcef990dddd6c5a5b",
+          "onnx/text_embed.onnx": "6247bbcaf539ef8f9757de686713c8ffcdaac9ace9cd5866ed8f9f567f73c1e7",
+          "onnx/tok_decoder.onnx": "8ec10051735029f6e08b04834128c9108428885c39384f443e49a6790ccb129f",
+          "onnx/tok_encoder.onnx": "4a335eaf525ceef17b457f82704d3bc835d4cb15f42fc6f5908f2e860d3da400"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": {
+          "task": "short English speech synthesis",
+          "provider": "CPUExecutionProvider",
+          "reference": {
+            "repository": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+            "revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
+            "original_weights": {
+              "model.safetensors": "38fc7fc51c5e776e840414b6fd443962e9411b9654888fd7913e4da643cb857c",
+              "speech_tokenizer/model.safetensors": "836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258"
+            },
+            "qwen_tts": "0.1.1",
+            "transformers": "4.57.6",
+            "torch": "2.11.0+cpu",
+            "engine": "Qwen3TTSForConditionalGeneration.generate and Qwen3TTSTokenizerV2Model.encode/decode, FP32 CPU, greedy"
+          },
+          "codec_cases": 4,
+          "encoder_exact_code_ids": 832,
+          "codec_max_sampled_waveform_error": 1.5422701835632324e-06,
+          "synthesis_cases": 3,
+          "synthesis_exact_code_ids": 288,
+          "output_sample_rate": 24000,
+          "max_frames": 25,
+          "max_seconds": 2.0
+        },
+        "native_comparison": {
+          "native_talker_state_entries": 480,
+          "native_audio_codec_state_entries": 496,
+          "missing_mismatched_unexpected_weights": 0,
+          "encoder_cases": 4,
+          "encoder_code_ids_equal": 832,
+          "full_decoder_max_absolute_error": 4.5299530029296875e-06,
+          "neutral_code_ids_equal": 560,
+          "speaker_max_absolute_error": 0.00029838085,
+          "speaker_relative_l2_error": 0.0001251153,
+          "synthetic_voice_code_ids_equal": 624,
+          "native_reference_peak_rss_kib": 11830084,
+          "onnx_qa_peak_rss_kib": 6636952
+        },
+        "speech_samples": [
+          {
+            "input": "Hello.",
+            "seconds": 1.12,
+            "sha256": "9c22b8fb8679bc1db3664565f86f9cf2af7d85190a69367257a522b4c9ba9ea7",
+            "independent_whisper_base_transcript": "Hello."
+          },
+          {
+            "input": "Good morning.",
+            "seconds": 2.0,
+            "sha256": "d51730c68d7a21121a18ede80777dd45902f219ef7382505f4e5bfc182bab60f",
+            "independent_whisper_base_transcript": "you"
+          }
+        ],
+        "scope": "Short English speech with a reference voice, up to two seconds at 24 kHz. Whisper transcribed Hello correctly. Good morning reached the duration limit and was too quiet."
+      }
+    },
+    {
+      "rank": 91,
+      "repository": "FacebookAI/roberta-large",
+      "revision": "722cf37b1afa9454edce342e7895e588b6ff1d59",
+      "downloads": 4170920,
+      "pipeline_tag": "fill-mask",
+      "architecture": "RobertaForMaskedLM",
+      "build": {
+        "method": "upstream-onnx",
+        "files": [
+          ["config.json", 482, "b92478606f827116a06a51500cdf1fccb3b96af1"],
+          ["merges.txt", 456318, "226b0752cac7789c48f0cb3ec53eda48b7be36cc"],
+          ["model.onnx", 1628090491, "cd19cb4d52d5c845eafa38e067cc321d73238346d29aed213b5517ad5df37da4"],
+          ["tokenizer.json", 1355863, "ad0bcbeb288f0d1373d88e0762e66357f55b8311"],
+          ["tokenizer_config.json", 25, "34ddbd64a4cd3f2d9d8a9120d3662d0bf91baead"],
+          ["vocab.json", 898823, "5606f48548d99a9829d10a96cd364b816b02cd21"]
+        ],
+        "graphs": [
+          "model.onnx"
+        ]
+      },
+      "verification": {
+        "standalone_graphs": {
+          "model.onnx": "cd19cb4d52d5c845eafa38e067cc321d73238346d29aed213b5517ad5df37da4"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": null,
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "name": "roberta-large-mask",
+            "model_id": "sha256:36e36b8d1679dda7d1f513a85bf31728819a79c02b0d3723550d826d62bcc631",
+            "execution_id": "sha256:2a617a2620b1de0d47f03bff5620285b0a859bb019a2f3d28c3a9e639c62d2da",
+            "maximum_absolute_error": 5.668954394688619e-06
+          }
+        ]
+      }
+    },
+    {
+      "rank": 92,
+      "repository": "google/gemma-4-26B-A4B-it",
+      "revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+      "downloads": 4135807,
+      "pipeline_tag": "image-text-to-text",
+      "architecture": "Gemma4ForConditionalGeneration",
+      "blocked_reason": "Export the vision processor, routed expert decoder and KV cache. Compare native router and generated-token outputs.",
+      "verification": {},
+      "remaining_work": {
+        "adapter_family": "gemma4-moe",
+        "workload": "image and text → generated tokens",
+        "acceptance": "Export the vision processor, routed expert decoder and KV cache. Compare native router and generated-token outputs.",
+        "listed_weight_formats": {
+          "safetensors": {
+            "available_files": 2,
+            "total_bytes_across_variants": 51612009916
+          }
+        },
+        "access": "public"
+      }
+    },
+    {
+      "rank": 93,
+      "repository": "SC117/Qwen3.8-Flash-Next-GSQ-RCO-abliterated-GGUF",
+      "revision": "90a3350cd800ec1fe0d1660a38414ad9e985782f",
+      "downloads": 4102759,
+      "pipeline_tag": "image-text-to-text",
+      "architecture": "gguf",
+      "blocked_reason": "Choose one complete GGUF variant including all its shards. Recover tensors, architecture and tokenizer metadata using the source quantization; qualify token IDs and native logits. Multimodal checkpoints also need their matched projector.",
+      "verification": {},
+      "remaining_work": {
+        "adapter_family": "gguf",
+        "workload": "prompt → generated tokens",
+        "acceptance": "Choose one complete GGUF variant including all its shards. Recover tensors, architecture and tokenizer metadata using the source quantization; qualify token IDs and native logits. Multimodal checkpoints also need their matched projector.",
+        "listed_weight_formats": {
+          "gguf": {
+            "available_files": 12,
+            "total_bytes_across_variants": 303426183776
+          },
+          "bin": {
+            "available_files": 3,
+            "total_bytes_across_variants": 824313068
+          }
+        },
+        "access": "public"
+      }
+    },
+    {
+      "rank": 94,
+      "repository": "Qwen/Qwen2.5-VL-7B-Instruct",
+      "revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+      "downloads": 4057791,
+      "pipeline_tag": "image-text-to-text",
+      "architecture": "Qwen2_5_VLForConditionalGeneration",
+      "blocked_reason": "Bind the Qwen2.5-VL image grid, mRoPE position logic and language decoder for the 7B revision, then compare image-conditioned sequences.",
+      "verification": {},
+      "remaining_work": {
+        "adapter_family": "qwen2.5-vl",
+        "workload": "image and text → generated tokens",
+        "acceptance": "Bind the Qwen2.5-VL image grid, mRoPE position logic and language decoder for the 7B revision, then compare image-conditioned sequences.",
+        "listed_weight_formats": {
+          "safetensors": {
+            "available_files": 5,
+            "total_bytes_across_variants": 16584414560
+          }
+        },
+        "access": "public"
+      }
+    },
+    {
+      "rank": 95,
+      "repository": "NeoQuasar/Kronos-Tokenizer-base",
+      "revision": "0e0117387f39004a9016484a186a908917e22426",
+      "downloads": 4048928,
+      "pipeline_tag": "time-series-forecasting",
+      "architecture": "pytorch",
+      "build": {
+        "method": "kronos-tokenizer",
+        "files": [
+          ["config.json", 301, "050b676e14720956dc6ff93a755e65dee5536807"],
+          ["model.safetensors", 15842368, "59d85f6af76a2c3b8240ea06cb21db4213b4eeca053f246b23e29cf832fc6bee"]
+        ],
+        "reference_code": {
+          "repository": "shiyu-coder/Kronos",
+          "revision": "67b630e67f6a18c9e9be918d9b4337c960db1e9a",
+          "files": [
+            ["model/__init__.py", 412, "f8f856ca3fedadcaac97e196be23d1aeda1c3c9ffe8903d66d43ea3bcac6240c"],
+            ["model/kronos.py", 30133, "0a5f90282e2039c2de0771473419715c845def154896dbd0f5747837e6241032"],
+            ["model/module.py", 23426, "a07edbadc0e96804c8158c021bbc6063bb7cc43b34d7fc470d5c8ff2005a409f"]
+          ]
+        }
+      },
+      "verification": {
+        "standalone_graphs": {
+          "bundle/tokenizer.onnx": "ff9706299bcecca57769a1daff9da414a40291389875cebde86b043ae4e773a9"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": {
+          "fixtures": 8,
+          "maximum_absolute_error": 1.6689300537109375e-06,
+          "tokens_equal": true,
+          "input": "32 normalized OHLC, volume and amount rows as float32 [1,32,6]"
+        },
+        "daemon": "tensor",
+        "cpu_receipts": [
+          {
+            "profile_id": "sha256:a1acf067ca7b0122245b2f3c4648024652c5cd17c86307bed08b08118f204e36",
+            "bundle_id": "sha256:d8d892825ba543b66e542ea739c7ce9d290ab64a3c75a30e2c578f0c2c7cdf7f",
+            "fixture_count": 8,
+            "public_check": {
+              "rank": 95,
+              "profile": "sha256:a1acf067ca7b0122245b2f3c4648024652c5cd17c86307bed08b08118f204e36",
+              "maximum_absolute_error": {
+                "reconstruction": 1.3113021850585938e-06,
+                "tokens": 0
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "rank": 96,
+      "repository": "Qwen/Qwen3-VL-8B-Instruct",
+      "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+      "downloads": 4042215,
+      "pipeline_tag": "image-text-to-text",
+      "architecture": "Qwen3VLForConditionalGeneration",
+      "blocked_reason": "Verify the 8B processor, vision tower, text graph and deep-stack features. The separately qualified Qwen3-VL 2B shortcut has a different checkpoint.",
+      "verification": {},
+      "remaining_work": {
+        "adapter_family": "qwen3-vl",
+        "workload": "image and text → generated tokens",
+        "acceptance": "Verify the 8B processor, vision tower, text graph and deep-stack features. The separately qualified Qwen3-VL 2B shortcut has a different checkpoint.",
+        "listed_weight_formats": {
+          "safetensors": {
+            "available_files": 4,
+            "total_bytes_across_variants": 17534339512
+          }
+        },
+        "access": "public"
+      }
+    },
+    {
+      "rank": 97,
+      "repository": "jonatasgrosman/wav2vec2-large-xlsr-53-portuguese",
+      "revision": "634ac655299bcdc46c83bc01da9bab52d2987e4f",
+      "downloads": 4033834,
+      "pipeline_tag": "automatic-speech-recognition",
+      "architecture": "Wav2Vec2ForCTC",
+      "build": {
+        "method": "optimum-onnx",
+        "files": [
+          ["config.json", 1777, "32225e98088af25a28baa77c152af143b5121aa2"],
+          ["preprocessor_config.json", 262, "bb3285bc209d674e3f88646bdfd327bfe43b60da"],
+          ["pytorch_model.bin", 1262122456, "c244caf8395a0c333bdc877e7b62ce5efea12ad8cfec0851c0fe6efb844b834e"],
+          ["special_tokens_map.json", 85, "25bc39604f72700b3b8e10bd69bb2f227157edd1"],
+          ["vocab.json", 430, "c72d9cd177b56c81e3e448d949e5217793f1fa91"]
+        ],
+        "task": "automatic-speech-recognition"
+      },
+      "verification": {
+        "standalone_graphs": {
+          "model.onnx": "c101cedd8f9c5ade278e5ed8c698975b1f1048545e0eb29744786b0f7159d536"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": null,
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "recipe_id": "wav2vec2-ctc-pt.v1",
+            "native_reference": {
+              "engine": "transformers.Wav2Vec2ForCTC and Wav2Vec2CTCTokenizer",
+              "torch": "2.11.0+cpu",
+              "transformers": "5.5.0"
+            },
+            "cases": 4,
+            "all_frame_ids_exact": true,
+            "decoded_transcripts_exact": true,
+            "maximum_sampled_logit_error": 0.0002503395080566406
+          }
+        ]
+      }
+    },
+    {
+      "rank": 98,
+      "repository": "Serveurperso/YuE2-GGUF",
+      "revision": "e630f2b8f6aedf8254c3186438633c1b5eeaf80a",
+      "downloads": 3944058,
+      "pipeline_tag": null,
+      "architecture": "unspecified",
+      "blocked_reason": "Select a complete YuE2 tokenizer, generator stages and codec from the collection. Preserve packing and compare codec IDs and reconstructed audio.",
+      "verification": {},
+      "remaining_work": {
+        "adapter_family": "yue2-gguf",
+        "workload": "music conditioning → generated audio",
+        "acceptance": "Select a complete YuE2 tokenizer, generator stages and codec from the collection. Preserve packing and compare codec IDs and reconstructed audio.",
+        "listed_weight_formats": {
+          "gguf": {
+            "available_files": 11,
+            "total_bytes_across_variants": 21057304224
+          }
+        },
+        "access": "public"
+      }
+    },
+    {
+      "rank": 99,
+      "repository": "FacebookAI/xlm-roberta-large",
+      "revision": "c23d21b0620b635a76227c604d44e43a9f0ee389",
+      "downloads": 3895870,
+      "pipeline_tag": "fill-mask",
+      "architecture": "XLMRobertaForMaskedLM",
+      "build": {
+        "method": "upstream-onnx",
+        "files": [
+          ["config.json", 616, "8e5fb14e1352fd8fc678a7b293b63cfb5cf091f6"],
+          ["onnx/model.onnx", 545850, "bb5a52503a3ef35247f5b5ae6c473aaae60505dd3ffaef56d7b69e2f84683c05"],
+          ["onnx/model.onnx_data", 2235363328, "1798dab29db9d3fe4193ffa091512730369bd1c1c2041de430e09394d4f57df1"],
+          ["sentencepiece.bpe.model", 5069051, "db9af13bf09fd3028ca32be90d3fb66d5e470399"],
+          ["tokenizer.json", 9096718, "463f3414782c1c9405828c9b31bfa36dda1f45c5"],
+          ["tokenizer_config.json", 25, "34ddbd64a4cd3f2d9d8a9120d3662d0bf91baead"]
+        ],
+        "graphs": [
+          "onnx/model.onnx"
+        ]
+      },
+      "verification": {
+        "standalone_graphs": {
+          "onnx/model.onnx": "bb5a52503a3ef35247f5b5ae6c473aaae60505dd3ffaef56d7b69e2f84683c05"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": null,
+        "daemon": "catalog",
+        "cpu_receipts": [
+          {
+            "name": "xlm-roberta-large-mask",
+            "model_id": "sha256:f5ea85598bb13abbc5da08a4dcb05ac9deeec7d81ac032cb32c9c9b3acae305d",
+            "execution_id": "sha256:db0401d3b9f3b4d54d94c6dfaa1ab9435058d7ea725b4a68b94a779dcb65681d",
+            "maximum_absolute_error": 5.274271616229065e-06
+          }
+        ]
+      }
+    },
+    {
+      "rank": 100,
+      "repository": "handy-computer/Qwen3-ASR-1.7B-gguf",
+      "revision": "0e0a596e3959c3f3f2ab7d443a5b6f0f4a4bba6f",
+      "downloads": 3892963,
+      "pipeline_tag": "automatic-speech-recognition",
+      "architecture": "transcribe.cpp",
+      "blocked_reason": "Recover the audio encoder, projector, text decoder and tokenizer from one complete GGUF. Compare native audio-conditioned tokens against the distributed transcribe.cpp conversion.",
+      "verification": {},
+      "remaining_work": {
+        "adapter_family": "qwen3-asr-gguf",
+        "workload": "audio → transcription",
+        "acceptance": "Recover the audio encoder, projector, text decoder and tokenizer from one complete GGUF. Compare native audio-conditioned tokens against the distributed transcribe.cpp conversion.",
+        "listed_weight_formats": {
+          "gguf": {
+            "available_files": 6,
+            "total_bytes_across_variants": 14889184640
+          }
+        },
+        "access": "public"
+      }
+    }
+  ]
+}

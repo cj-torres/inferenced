@@ -16,8 +16,12 @@ from urllib.request import Request, urlopen
 from inference_client import Fault
 
 
-VERSION = "0.4.2rc3"
-PACKS = {"siglip2", "qwen3vl", "whisper", "text_embedding"}
+VERSION = "0.4.2rc4"
+PACKS = {"siglip2", "qwen3vl", "whisper", "text_embedding", "gte_embedding", "faster_whisper", "masked_lm", "causal_lm", "clap", "ctc_asr", "florence2"}
+# GTE's native backbone requires a newer Transformers release. Its dedicated
+# runtime installs a different reference extra from the same first-party wheel.
+SHARED_WHEELS = {"gte_embedding": "text_embedding", "faster_whisper": "whisper"}
+REFERENCE_EXTRAS = {"gte_embedding": "gte-reference", "faster_whisper": "ct2-reference"}
 REPOSITORY = "cj-torres/inferenced"
 MAX_WHEEL_BYTES = 32 * 1024**2
 
@@ -97,16 +101,23 @@ def run(command, failure):
 
 def role_modules(pack, role):
     modules = ["numpy", "onnx"]
-    if pack != "text_embedding":
+    if pack == "faster_whisper" and role == "reference":
+        modules.extend(["ctranslate2", "faster_whisper.feature_extractor"])
+    pack = SHARED_WHEELS.get(pack, pack)
+    if pack in {"siglip2", "qwen3vl", "whisper", "florence2"}:
         modules.append("PIL.Image")
     if role == "serve":
-        modules.extend(["onnxruntime", "tokenizers", "jsonschema"])
+        modules.extend(["onnxruntime", "jsonschema"])
+        if pack != "ctc_asr":
+            modules.append("tokenizers")
     if role == "reference" or pack in {"qwen3vl", "whisper"}:
         modules.extend(["torch", "transformers"])
-    if pack == "qwen3vl" or (role == "reference" and pack != "text_embedding"):
+    if pack == "qwen3vl" or (role == "reference" and pack in {"siglip2", "whisper", "florence2"}):
         modules.append("torchvision")
-    if role == "reference" and pack != "text_embedding":
+    if role == "reference" and pack in {"siglip2", "qwen3vl", "whisper"}:
         modules.append("onnxscript")
+    if pack == "masked_lm":
+        modules.append("sentencepiece")
     if pack == "whisper":
         modules.extend(["scipy", "soundfile"])
     return modules
@@ -132,7 +143,7 @@ if role == 'serve':
 
 def provision(pack, directory, wheel, wheelhouse):
     offline = os.environ.get("PIP_NO_INDEX", "").strip().lower() in {"1", "true", "yes", "on"}
-    if pack in {"qwen3vl", "whisper"} and any(not os.access("/usr/bin/" + program, os.X_OK) for program in ("ffmpeg", "ffprobe")):
+    if SHARED_WHEELS.get(pack, pack) in {"qwen3vl", "whisper", "clap", "ctc_asr"} and any(not os.access("/usr/bin/" + program, os.X_OK) for program in ("ffmpeg", "ffprobe")):
         raise Fault("RECIPE_UNAVAILABLE", "This media recipe requires ffmpeg and ffprobe in /usr/bin")
     for role in ("serve", "reference"):
         runtime = directory / role
@@ -142,7 +153,8 @@ def provision(pack, directory, wheel, wheelhouse):
         # pip is a downloader dependency. --python can install into a worker
         # venv even when that worker's base Python omits ensurepip.
         pip = [sys.executable, "-I", "-m", "pip", "--isolated", "--python", str(python)]
-        requirements = [f"{wheel}[{role}]"]
+        extra = REFERENCE_EXTRAS.get(pack, role) if role == "reference" else role
+        requirements = [f"{wheel}[{extra}]"]
         modules = role_modules(pack, role)
         cpu_torch = "torch" in modules
         if cpu_torch:
@@ -158,7 +170,7 @@ def provision(pack, directory, wheel, wheelhouse):
              *locations, *requirements],
             f"Could not install {pack} {role} wheels. Check wheel availability for this Python and platform, disk space and index access")
         run([*pip, "check"], f"The {pack} {role} wheel dependencies are inconsistent")
-        run([python, "-I", "-c", ROLE_PROBE, pack, role, VERSION, *modules],
+        run([python, "-I", "-c", ROLE_PROBE, SHARED_WHEELS.get(pack, pack), extra, VERSION, *modules],
             f"The {pack} {role} interpreter could not load the matching recipe and CPU dependencies")
 
 
@@ -199,11 +211,12 @@ def ensure_recipe(pack, root, wheelhouse=None):
                         os.fsync(stream.fileno())
                     seed.rename(directory)
             with tempfile.TemporaryDirectory(dir=root) as raw:
+                wheel_name = SHARED_WHEELS.get(pack, pack)
                 if wheelhouse is None:
-                    wheel = github_wheel(pack, Path(raw))
+                    wheel = github_wheel(wheel_name, Path(raw))
                 else:
                     wheelhouse = Path(wheelhouse).expanduser().resolve()
-                    wheel = wheelhouse / f"inferenced_recipe_{pack}-{VERSION}-py3-none-any.whl"
+                    wheel = wheelhouse / f"inferenced_recipe_{wheel_name}-{VERSION}-py3-none-any.whl"
                     if not wheel.is_file():
                         raise Fault("RECIPE_UNAVAILABLE", f"The wheelhouse is missing {wheel.name}")
                 # A failed pip operation can leave incomplete dist-info. Rebuild

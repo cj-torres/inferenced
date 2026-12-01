@@ -16,7 +16,18 @@ def main(argv=None):
     torch.set_num_threads(4)
     source=Path(args.source);output=Path(args.output);graphs=output/'onnx';graphs.mkdir(parents=True,exist_ok=True)
     receipt=verify_receipt(source)
-    model=WhisperForConditionalGeneration.from_pretrained(source,local_files_only=True,trust_remote_code=False,dtype=torch.float32,attn_implementation='eager').eval()
+    from system_inference.appliance.whisper_models import CT2, kind_for
+    config=json.loads((source/'config.json').read_text())
+    if kind_for(config) == CT2:
+        from .ct2_weights import recover
+        model = recover(source)
+        config = model.config.to_dict()
+    else:
+        model=WhisperForConditionalGeneration.from_pretrained(source,local_files_only=True,trust_remote_code=False,dtype=torch.float32,attn_implementation='eager').eval()
+    layers=config['decoder_layers']
+    heads=config['decoder_attention_heads']
+    width=config['d_model']
+    frames=config['max_source_positions']
     class Encoder(torch.nn.Module):
         def __init__(self):super().__init__();self.encoder=model.model.encoder
         def forward(self,input_features):return self.encoder(input_features).last_hidden_state
@@ -24,7 +35,7 @@ def main(argv=None):
         def __init__(self,cached):super().__init__();self.decoder=model.model.decoder;self.projection=model.proj_out;self.cached=cached
         def forward(self,input_ids,encoder_hidden_states,*past):
             previous=past[0].shape[2] if self.cached else 0
-            cache=EncoderDecoderCache(tuple(tuple(past[i*4+j] for j in range(4)) for i in range(4))) if self.cached else None
+            cache=EncoderDecoderCache(tuple(tuple(past[i*4+j] for j in range(4)) for i in range(layers))) if self.cached else None
             query=input_ids.shape[1];total=previous+query
             qpos=torch.arange(query,device=input_ids.device)+previous
             kpos=torch.arange(total,device=input_ids.device)
@@ -32,21 +43,21 @@ def main(argv=None):
             result=self.decoder(input_ids=input_ids,encoder_hidden_states=encoder_hidden_states,attention_mask=mask,
                 position_ids=qpos[None],past_key_values=cache,use_cache=True)
             values=[]
-            for i in range(4):
+            for i in range(layers):
                 sa=result.past_key_values.self_attention_cache.layers[i];ca=result.past_key_values.cross_attention_cache.layers[i]
                 values.extend((sa.keys,sa.values,ca.keys,ca.values))
             return (self.projection(result.last_hidden_state),*values)
-    features=torch.zeros((1,128,3000),dtype=torch.float32)
+    features=torch.zeros((1,config['num_mel_bins'],2 * frames),dtype=torch.float32)
     # The encoder has a fixed 30-second feature shape. Dynamo stores external
     # tensors directly, avoiding protobuf's two-gigabyte graph serialization cap.
     torch.onnx.export(Encoder().eval(),(features,),str(graphs/'encoder_model.onnx'),dynamo=True,opset_version=18,
                       input_names=['input_features'],output_names=['last_hidden_state'],external_data=True)
-    hidden=torch.zeros((1,1500,1280),dtype=torch.float32)
-    names=[f'past_key_values.{i}.{kind}.{kv}' for i in range(4) for kind in ('decoder','encoder') for kv in ('key','value')]
+    hidden=torch.zeros((1,frames,width),dtype=torch.float32)
+    names=[f'past_key_values.{i}.{kind}.{kv}' for i in range(layers) for kind in ('decoder','encoder') for kv in ('key','value')]
     outputs=['logits',*[name.replace('past_key_values.','present.') for name in names]]
     for cached in (False,True):
         inputs=(torch.zeros((1,1 if cached else 4),dtype=torch.int64),hidden)
-        if cached:inputs+=tuple(torch.zeros((1,20,3 if '.decoder.' in name else 1500,64),dtype=torch.float32) for name in names)
+        if cached:inputs+=tuple(torch.zeros((1,heads,3 if '.decoder.' in name else frames,width//heads),dtype=torch.float32) for name in names)
         ins=['input_ids','encoder_hidden_states']+(names if cached else [])
         dynamic={'input_ids':{1:'decoder_sequence_length'},'logits':{1:'decoder_sequence_length'}}
         if cached:
