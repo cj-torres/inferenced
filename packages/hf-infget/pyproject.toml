@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "hf-infget"
+version = "0.4.2rc1"
+requires-python = ">=3.12"
+dependencies = ["inference-client==0.4.2rc1", "huggingface-hub==1.30.0"]
+[project.scripts]
+hf-infget = "hf_infget.cli:main"
+[tool.setuptools.packages.find]
+include = ["hf_infget*"]
+[tool.setuptools.package-data]
+hf_infget = ["catalog.json"]

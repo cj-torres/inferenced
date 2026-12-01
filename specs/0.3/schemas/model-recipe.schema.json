@@ -1,0 +1,224 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Model recipe authoring input, v0.3",
+  "description": "Syntax only. Semantic fields and component compatibility require the selected installed recipe; this is not a resolved lock or approval certificate.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "source": {
+      "$ref": "#/$defs/hfSource"
+    },
+    "extends": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^(?:[a-z0-9][a-z0-9._-]{0,63}|sha256:[0-9a-f]{64})$"
+    },
+    "task": {
+      "enum": [
+        "embedding",
+        "scoring",
+        "transcription",
+        "generation",
+        "tensor"
+      ]
+    },
+    "recipe": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 96,
+      "pattern": "^[a-z][a-z0-9_.-]{0,95}$"
+    },
+    "defaults": {
+      "type": "object",
+      "properties": {
+        "device": {
+          "enum": [
+            "auto",
+            "cpu",
+            "gpu",
+            "npu"
+          ]
+        },
+        "cpu_graph_fallback": {
+          "enum": [
+            "allow",
+            "deny"
+          ]
+        },
+        "service_class": {
+          "enum": [
+            "interactive",
+            "background"
+          ]
+        },
+        "expected_runs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1024
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "overrides": {
+      "type": "object",
+      "maxProperties": 64,
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+      },
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            },
+            "minItems": 0,
+            "maxItems": 64
+          }
+        ]
+      }
+    },
+    "components": {
+      "type": "object",
+      "properties": {
+        "input_processor": {
+          "type": "object",
+          "properties": {
+            "implementation": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 96,
+              "pattern": "^[a-z][a-z0-9_.-]{0,95}$"
+            },
+            "source": {
+              "$ref": "#/$defs/hfSource"
+            }
+          },
+          "required": [
+            "implementation"
+          ],
+          "additionalProperties": false
+        },
+        "output_processor": {
+          "type": "object",
+          "properties": {
+            "implementation": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 96,
+              "pattern": "^[a-z][a-z0-9_.-]{0,95}$"
+            },
+            "source": {
+              "$ref": "#/$defs/hfSource"
+            }
+          },
+          "required": [
+            "implementation"
+          ],
+          "additionalProperties": false
+        },
+        "networks": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 8,
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_]{0,31}$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "$ref": "#/$defs/hfSource"
+              },
+              "graph": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256,
+                "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]*\\.onnx$"
+              }
+            },
+            "required": [
+              "source",
+              "graph"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "name"
+  ],
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "required": [
+        "source"
+      ],
+      "not": {
+        "required": [
+          "extends"
+        ]
+      }
+    },
+    {
+      "required": [
+        "extends"
+      ],
+      "not": {
+        "required": [
+          "source"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "hfSource": {
+      "type": "object",
+      "properties": {
+        "repository": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 193,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}/[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$"
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "repository"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

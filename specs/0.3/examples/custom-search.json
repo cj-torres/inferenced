@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "name": "technical-search",
+  "extends": "search",
+  "overrides": {
+    "preprocessing.query_instruction": "Retrieve technical documentation relevant to the query."
+  },
+  "defaults": {
+    "device": "auto"
+  }
+}

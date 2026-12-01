@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "model": "vision-chat",
+  "task": "generation",
+  "input": {
+    "messages": [
+      {
+        "role": "user",
+        "parts": [
+          {
+            "type": "text",
+            "text": "Describe the scene."
+          },
+          {
+            "type": "video",
+            "path": "./clip.mp4",
+            "use": "visual",
+            "range": {
+              "start_seconds": 0,
+              "end_seconds": 10
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "options": {
+    "max_new_tokens": 128,
+    "temperature": 0,
+    "seed": 0
+  },
+  "timeout_ms": 300000
+}

@@ -1,0 +1,200 @@
+"""Hugging Face byte acquisition and generic daemon-call orchestration."""
+import argparse,hashlib,json,os,secrets,sys,time
+import tempfile
+from importlib.resources import files
+from pathlib import Path
+from inference_client import API,Fault
+from inference_client.packages import Packages
+from inference_client.codec import canonical
+
+
+def catalog():
+    return json.loads(files('hf_infget').joinpath('catalog.json').read_text(encoding='utf-8'))
+
+
+def save(path,value):
+    path.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
+    fd, temporary = tempfile.mkstemp(prefix=path.stem + '.', dir=path.parent)
+    try:
+        with os.fdopen(fd,'wb') as f:f.write(canonical(value));f.flush();os.fsync(f.fileno())
+        os.replace(temporary,path)
+    finally:
+        Path(temporary).unlink(missing_ok=True)
+
+
+def resolve(repository,revision):
+    from huggingface_hub import HfApi
+    import re
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._-]*',repository):raise Fault('PROTOCOL_ERROR','Expected HF publisher/repository')
+    info=HfApi().model_info(repository,revision=revision,files_metadata=True)
+    if not re.fullmatch('[0-9a-f]{40}',info.sha):raise Fault('SOURCE_CHANGED','HF did not return an immutable commit')
+    if revision and re.fullmatch('[0-9a-f]{40}', revision) and info.sha != revision:
+        raise Fault('SOURCE_CHANGED', 'Hugging Face returned a different commit than the requested pin')
+    files=[]
+    for f in info.siblings:
+        if type(f.size)is not int or f.size<0:raise Fault('SOURCE_CHANGED','HF inventory lacks a concrete file size')
+        row={'file_id':'f_'+hashlib.sha256(f.rfilename.encode()).hexdigest()[:40],'source_key':'main','path':f.rfilename,'encoded_bytes':f.size}
+        if f.lfs and f.lfs.sha256:row['upstream_sha256']=f.lfs.sha256
+        files.append(row)
+    return {'sources':[{'source_key':'main','origin':{'provider':'huggingface','reference':repository,'revision':info.sha,**({'requested_revision':revision} if revision else {})}}],'files':files}
+
+
+def parser():
+    p=argparse.ArgumentParser(prog='hf-infget',description='Download HF assets selected by inferenced, then prepare/register through its API')
+    p.add_argument('--socket');p.add_argument('--state-dir');p.add_argument('--cache-dir');p.add_argument('--json',action='store_true')
+    sub=p.add_subparsers(dest='command',required=True)
+    sub.add_parser('catalog', help='List packaged model IDs and ONNX recipes, offline')
+    install = sub.add_parser('install', help='Prepare and register a pinned catalog model')
+    install.add_argument('repository', metavar='MODEL_ID')
+    install.add_argument('--timeout', type=float, default=7200)
+    for name in ('import','plan'):
+        q=sub.add_parser(name);q.add_argument('repository');q.add_argument('--revision');q.add_argument('--name');q.add_argument('--task');q.add_argument('--target',action='append',choices=['cpu','gpu','npu']);q.add_argument('--require-all-targets',action='store_true');q.add_argument('--non-interactive',action='store_true');q.add_argument('--prepare-only',action='store_true');q.add_argument('--detach',action='store_true');q.add_argument('--timeout',type=float,default=7200)
+    for name in ('resume','status','cancel'):
+        q=sub.add_parser(name);q.add_argument('import_id');q.add_argument('--timeout',type=float,default=7200)
+        if name=='resume':q.add_argument('--task');q.add_argument('--non-interactive',action='store_true')
+    return p
+
+
+def run(args,journal,path):
+    def finish_registration(api):
+        if journal.get('recipe_id') and not journal.get('source_released'):
+            api.call('sources.release', {'source_set_id':journal['source_set_id'], 'idempotency_key':journal['key']+'.source-release'})
+            journal['source_released'] = True
+            save(path,journal)
+        return journal['registration'] | {'import_id':journal['import_id']}
+
+    def progress(value):
+        if value.get('stage')=='TRANSFER':
+            now=time.monotonic()
+            if now-progress.last<1 and value['completed_bytes']!=value['total_bytes']:return
+            progress.last=now
+        print(json.dumps({'import_id':journal['import_id'],**value}),file=sys.stderr,flush=True)
+    progress.last=0
+    with API(args.socket or journal.get('socket'),control=True) as api:
+        packages=Packages(api)
+        if args.command=='cancel':
+            if journal.get('registration'):return {'state':'REGISTERED','registration':journal['registration'],'cancelled':False}
+            if journal.get('job_id'):
+                result=api.call('preparation.cancel',{'job_id':journal['job_id'],'idempotency_key':journal['key']+'.cancel'})
+            else:result={'state':'CANCELLED','download_active':False}
+            journal['cancelled']=True;save(path,journal);return result
+        if args.command=='status':
+            return {'import_id':journal['import_id'],'registration':journal.get('registration'),'prepared':journal.get('prepared'),**({'job':api.call('preparation.get',{'job_id':journal['job_id']})} if journal.get('job_id') else {})}
+        if journal.get('registration'):return finish_registration(api)
+        if journal.get('cancelled'):raise Fault('CANCELLED','This import was cancelled')
+        if journal.get('recipe_id') and not journal.get('prepared') and not journal.get('build_job'):
+            preparation = api.call('status').get('preparation', {})
+            if not preparation.get('reference_worker_configured'):
+                raise Fault('NEEDS_EXPORT', 'Configure an offline reference_runtime before installing a source-export model. See docs/catalog.md.')
+            if not set(journal['targets']).issubset(preparation.get('default_targets', [])):
+                raise Fault('BACKEND_UNAVAILABLE', 'The requested catalog target is unavailable on this service')
+            recipes = api.call('recipes.list')['recipes']
+            if not any(r['recipe'] == journal['recipe_id'] and journal['task'] in r['tasks'] for r in recipes):
+                raise Fault('NEEDS_ADAPTER', 'The requested ONNX recipe and task are unavailable on this service')
+        if args.command == 'resume' and journal.get('job_id') and not journal.get('prepared'):
+            job = api.call('preparation.get', {'job_id': journal['job_id']})
+            if job['state'] == 'FAILED':
+                # The daemon retries this owned job in a fresh staging directory.
+                # Deriving the key from the attempt also tolerates a lost reply.
+                retry_key = f"{journal['key']}.{journal['job_id']}.{job.get('attempt', 0)}"
+                api.call('preparation.resume', {'job_id':journal['job_id'], 'idempotency_key':retry_key})
+        if not journal.get('inventory'):
+            progress({'stage':'RESOLVE_HF'});journal['inventory']=resolve(journal['repository'],journal.get('revision'));save(path,journal)
+        inventory=journal['inventory'];key=journal['key']
+        if not journal.get('source_set_id'):
+            journal['source_set_id']=packages.source(inventory['sources'],inventory['files'],key);save(path,journal)
+        if not journal.get('prepared') and not journal.get('build_job'):
+            targets=journal.get('targets') or packages.default_targets()
+            for round_ in range(journal.get('round',0),16):
+                request={'schema_version':1,'source_set_id':journal['source_set_id'],'targets':targets,'require_all_targets':journal.get('require_all_targets',False),'timeout_ms':journal.get('timeout_ms',int(args.timeout*1000))}
+                if journal.get('task'):request['task']=journal['task']
+                if journal.get('recipe_id'):request['recipe_id']=journal['recipe_id']
+                progress({'stage':'PLAN','round':round_})
+                d=api.call('packages.plan',{'request':request,'idempotency_key':key+'.plan.'+str(round_)})
+                journal.update(job_id=d['job_id'],round=round_);save(path,journal)
+                plan=packages.wait(d['job_id'],timeout=args.timeout,progress=progress)
+                if plan['status']=='NEEDS_INPUT':
+                    journal['needs_input']=plan;save(path,journal)
+                    if not journal.get('non_interactive') and sys.stdin.isatty() and set(plan['required_fields'])=={'task'}:
+                        options=plan['required_fields']['task']['enum'];print('Choose task ('+', '.join(options)+'): ',file=sys.stderr,end='',flush=True);choice=input().strip()
+                        if choice not in options:raise Fault('NEEDS_INPUT','Select one of the required task values')
+                        journal['task']=choice;journal['round']=round_+1;save(path,journal);continue
+                    raise Fault('NEEDS_INPUT','Daemon needs fields '+','.join(plan['required_fields'])+'; resume with --task or inspect the import journal')
+                if plan['status']=='READY':
+                    if journal.get('recipe_id') and (plan.get('recipe'), plan.get('task')) != (journal['recipe_id'], journal['task']):
+                        raise Fault('PLAN_CHANGED', 'The selected plan does not match the catalog recipe and task')
+                    journal['plan_id']=plan['plan_id'];save(path,journal);break
+                if journal.get('plan_only') and any('reference-network' in f['roles'] for f in plan.get('required_assets',[])):
+                    return {'import_id':journal['import_id'],'plan':plan,'weights_downloaded':False}
+                from huggingface_hub import hf_hub_download
+                origin=inventory['sources'][0]['origin']
+                requested=plan.get('required_assets',[])
+                if not requested:raise Fault('PLAN_STALLED','Daemon returned no remaining asset requirement')
+                byid={f['file_id']:f for f in inventory['files']}
+                for wanted in requested:
+                    entry=byid.get(wanted['file_id'])
+                    if entry is None or any(entry[k]!=wanted[k] for k in ('path','encoded_bytes','source_key')):raise Fault('PROTOCOL_ERROR','Daemon requested an asset outside the pinned inventory')
+                    state=packages.file_state(journal['source_set_id'],entry['file_id'])
+                    if state.get('state')=='VERIFIED':continue
+                    progress({'stage':'DOWNLOAD','path':entry['path']})
+                    local=hf_hub_download(origin['reference'],entry['path'],revision=origin['revision'],cache_dir=args.cache_dir or journal.get('cache_dir'))
+                    packages.upload(journal['source_set_id'],entry,local,key+'.'+entry['file_id'],progress)
+                journal['round']=round_+1;save(path,journal)
+            else:raise Fault('PLAN_STALLED','Planning exceeded 16 rounds')
+            if journal.get('plan_only'):return {'import_id':journal['import_id'],'plan_id':journal['plan_id']}
+            d=api.call('packages.prepare',{'plan_id':journal['plan_id'],'idempotency_key':key+'.prepare'})
+            journal.update(build_job=d['job_id'],job_id=d['job_id']);save(path,journal)
+        if journal.get('detach') and args.command!='resume':return {'import_id':journal['import_id'],'job_id':journal['build_job'],'state':'PREPARING','resume_to_register':True}
+        if not journal.get('prepared'):
+            journal['prepared']=packages.wait(journal['build_job'],timeout=args.timeout,progress=progress);save(path,journal)
+        if journal.get('prepare_only'):return journal['prepared']|{'import_id':journal['import_id']}
+        result=api.call('registration.commit',{'prepared_id':journal['prepared']['prepared_id'],'name':journal['name'],'name_defaults':{},'expected_name_binding':None,'idempotency_key':key+'.register'},timeout_ms=30000)
+        journal['registration']=result;save(path,journal);return finish_registration(api)
+
+
+def main(argv=None):
+    args=parser().parse_args(argv);root=Path(args.state_dir or os.environ.get('XDG_STATE_HOME',str(Path.home()/'.local/state')))/'hf-infget'
+    try:
+        if args.command == 'catalog':
+            print(json.dumps({'models': catalog()}, indent=2))
+            return 0
+        if args.command in ('import','plan','install'):
+            if not 0<args.timeout<=86400:raise Fault('PROTOCOL_ERROR','Timeout must be positive and at most 24 hours')
+            if args.command == 'install':
+                entry = next((e for e in catalog() if e['repository'] == args.repository), None)
+                if entry is None:
+                    raise Fault('NEEDS_ADAPTER', 'Unknown catalog model ID. Run hf-infget catalog to list supported IDs.')
+            token='import_'+secrets.token_hex(16);path=root/(token+'.json')
+            journal = {'import_id':token, 'key':secrets.token_hex(16), 'socket':args.socket,
+                       'repository':args.repository, 'cache_dir':args.cache_dir, 'timeout_ms':int(args.timeout*1000)}
+            if args.command == 'install':
+                journal.update({k:entry[k] for k in ('revision', 'name', 'task', 'recipe_id')},
+                               targets=[entry['target']], require_all_targets=True, non_interactive=True)
+            else:
+                journal.update(revision=args.revision, name=args.name or args.repository.split('/')[-1].lower(),
+                               task=args.task, targets=args.target, require_all_targets=args.require_all_targets,
+                               non_interactive=args.non_interactive, prepare_only=args.prepare_only,
+                               detach=args.detach, plan_only=args.command=='plan')
+            save(path,journal)
+        else:
+            import re
+            if not re.fullmatch(r'import_[0-9a-f]{32}',args.import_id):raise Fault('PROTOCOL_ERROR','Invalid import ID')
+            path=root/(args.import_id+'.json');journal=json.loads(path.read_text())
+            if args.command=='resume' and args.task:
+                if not journal.get('needs_input') or journal.get('build_job'):raise Fault('PROTOCOL_ERROR','Task can only answer a pending planning question')
+                journal['task']=args.task;journal['round']=journal.get('round',0)+1;journal.pop('needs_input',None);save(path,journal)
+            if args.command=='resume' and args.non_interactive:journal['non_interactive']=True
+        try:result=run(args,journal,path)
+        except KeyboardInterrupt:
+            if journal.get('job_id'):
+                try:
+                    with API(args.socket or journal.get('socket'),control=True) as api:api.call('preparation.cancel',{'job_id':journal['job_id'],'idempotency_key':journal['key']+'.cancel'})
+                except Exception:pass
+            raise Fault('CANCELLED','Interrupted; inspect import '+journal['import_id']) from None
+        print(json.dumps(result,ensure_ascii=False));return 0
+    except Fault as error:
+        print(json.dumps({'ok':False,'error':error.public(),**({'import_id':journal['import_id']} if 'journal' in locals() else {})}),file=sys.stderr);return {'NEEDS_INPUT':3,'NEEDS_ADAPTER':4,'NEEDS_EXPORT':4,'UNAUTHORIZED':5,'RESOURCE_EXHAUSTED':6,'CANCELLED':8}.get(error.code,7)
+    except Exception as error:
+        # HF exceptions can contain signed URLs: report type, not raw exception.
+        print(json.dumps({'ok':False,'error':{'code':'IMPORT_FAILED','message':'Import failed: '+type(error).__name__,'retryable':True},**({'import_id':journal['import_id']} if 'journal' in locals() else {})}),file=sys.stderr);return 7
+if __name__=='__main__':raise SystemExit(main())

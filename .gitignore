@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+c/*.o
+c/*.so
+c/*.so.*
+c/example
+:memory:.ses
+/models/sha256-*/
+/wheelhouse/
+.venv/
+
+# Local model assets and service state
+*.onnx
+*.onnx_data
+*.onnx.data*
+*.safetensors
+*.gguf
+*.sock
+.env

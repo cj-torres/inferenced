@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "model": "speech",
+  "task": "transcription",
+  "input": {
+    "items": [
+      {
+        "parts": [
+          {
+            "type": "audio",
+            "path": "./recording.mp3"
+          }
+        ]
+      }
+    ]
+  },
+  "options": {
+    "timestamps": true
+  },
+  "timeout_ms": 300000
+}

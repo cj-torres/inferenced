@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "model": "visual-search",
+  "task": "embedding",
+  "input": {
+    "items": [
+      {
+        "parts": [
+          {
+            "type": "text",
+            "text": "A diagram of a computer."
+          },
+          {
+            "type": "image",
+            "blob_id": "b_example_not_a_live_handle_01"
+          }
+        ]
+      }
+    ]
+  },
+  "options": {
+    "purpose": "document"
+  },
+  "schedule": {
+    "device": "auto"
+  },
+  "timeout_ms": 60000
+}

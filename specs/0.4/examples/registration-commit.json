@@ -1,0 +1,9 @@
+{
+  "name": "image-score",
+  "name_defaults": {
+    "device": "auto"
+  },
+  "expected_name_binding": null,
+  "idempotency_key": "demo-register-00000001",
+  "prepared_id": "pkg_BBBBBBBBBBBBBBBBBBBBBBBB"
+}

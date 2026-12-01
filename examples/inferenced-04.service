@@ -1,0 +1,22 @@
+[Unit]
+Description=Inferenced local model execution service
+After=default.target
+
+[Service]
+Type=notify
+NotifyAccess=main
+TimeoutStartSec=60
+ExecStart=%h/.local/share/inferenced/venv/bin/inferenced --config %E/inferenced/config.json
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=20
+Delegate=yes
+MemoryMax=20G
+MemorySwapMax=0
+CPUQuota=400%
+TasksMax=256
+NoNewPrivileges=yes
+UnsetEnvironment=HF_TOKEN HUGGING_FACE_HUB_TOKEN HF_TOKEN_PATH HF_HOME HF_ENDPOINT
+
+[Install]
+WantedBy=default.target

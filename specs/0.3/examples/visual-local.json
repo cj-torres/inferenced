@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "model": "visual-search",
+  "task": "embedding",
+  "input": {
+    "items": [
+      {
+        "parts": [
+          {
+            "type": "text",
+            "text": "A diagram of a computer."
+          },
+          {
+            "type": "image",
+            "path": "./diagram.png"
+          }
+        ]
+      }
+    ]
+  },
+  "options": {
+    "purpose": "document"
+  },
+  "schedule": {
+    "device": "auto"
+  },
+  "timeout_ms": 60000
+}

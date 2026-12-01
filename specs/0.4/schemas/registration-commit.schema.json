@@ -1,0 +1,120 @@
+{
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "name_defaults": {
+      "type": "object",
+      "properties": {
+        "device": {
+          "enum": [
+            "auto",
+            "cpu",
+            "gpu",
+            "npu"
+          ]
+        },
+        "cpu_graph_fallback": {
+          "enum": [
+            "allow",
+            "deny"
+          ]
+        },
+        "service_class": {
+          "enum": [
+            "interactive",
+            "background"
+          ]
+        },
+        "expected_runs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1024
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "expected_name_binding": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "model_id": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "package_id": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "defaults": {
+              "type": "object",
+              "properties": {
+                "device": {
+                  "enum": [
+                    "auto",
+                    "cpu",
+                    "gpu",
+                    "npu"
+                  ]
+                },
+                "cpu_graph_fallback": {
+                  "enum": [
+                    "allow",
+                    "deny"
+                  ]
+                },
+                "service_class": {
+                  "enum": [
+                    "interactive",
+                    "background"
+                  ]
+                },
+                "expected_runs": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1024
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "model_id",
+            "package_id",
+            "defaults"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 96,
+      "pattern": "^[A-Za-z0-9._:-]+$"
+    },
+    "prepared_id": {
+      "type": "string",
+      "pattern": "^pkg_[A-Za-z0-9_-]{22,96}$"
+    }
+  },
+  "required": [
+    "prepared_id",
+    "name",
+    "name_defaults",
+    "expected_name_binding",
+    "idempotency_key"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:inferenced:registration-commit:1",
+  "title": "Atomic registration arguments; package ID does not itself grant authority"
+}

@@ -1,0 +1,393 @@
+{
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "task": {
+      "enum": [
+        "embedding",
+        "scoring",
+        "transcription",
+        "generation",
+        "tensor"
+      ]
+    },
+    "recipe": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]{0,95}$"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "id",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "contract": {
+      "type": "object",
+      "maxProperties": 64,
+      "description": "Only fields/types accepted by the selected installed recipe are allowed semantically."
+    },
+    "processors": {
+      "type": "object",
+      "properties": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_.-]{0,95}$"
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "assets": {
+              "type": "array",
+              "items": {
+                "allOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1024,
+                    "pattern": "^(?!/)(?!.*\\\\)(?!.*(?:^|/)[.]{1,2}(?:/|$))(?!.*//)(?!.*\\u0000)(?!.*\\/$).+$"
+                  },
+                  {
+                    "not": {
+                      "pattern": "^model[.]json(?:/|$)"
+                    }
+                  },
+                  {
+                    "not": {
+                      "pattern": "[\u0000-\u001f\u007f]"
+                    }
+                  }
+                ]
+              },
+              "minItems": 0,
+              "maxItems": 128,
+              "uniqueItems": true
+            },
+            "settings": {
+              "type": "object",
+              "maxProperties": 64,
+              "description": "Only fields/types accepted by the selected installed recipe are allowed semantically."
+            }
+          },
+          "required": [
+            "id",
+            "version",
+            "assets",
+            "settings"
+          ],
+          "additionalProperties": false
+        },
+        "output": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_.-]{0,95}$"
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "assets": {
+              "type": "array",
+              "items": {
+                "allOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1024,
+                    "pattern": "^(?!/)(?!.*\\\\)(?!.*(?:^|/)[.]{1,2}(?:/|$))(?!.*//)(?!.*\\u0000)(?!.*\\/$).+$"
+                  },
+                  {
+                    "not": {
+                      "pattern": "^model[.]json(?:/|$)"
+                    }
+                  },
+                  {
+                    "not": {
+                      "pattern": "[\u0000-\u001f\u007f]"
+                    }
+                  }
+                ]
+              },
+              "minItems": 0,
+              "maxItems": 128,
+              "uniqueItems": true
+            },
+            "settings": {
+              "type": "object",
+              "maxProperties": 64,
+              "description": "Only fields/types accepted by the selected installed recipe are allowed semantically."
+            }
+          },
+          "required": [
+            "id",
+            "version",
+            "assets",
+            "settings"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "input",
+        "output"
+      ],
+      "additionalProperties": false
+    },
+    "procedure": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]{0,95}$"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "id",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "networks": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_.-]{0,95}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "graph": {
+            "allOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024,
+                "pattern": "^(?!/)(?!.*\\\\)(?!.*(?:^|/)[.]{1,2}(?:/|$))(?!.*//)(?!.*\\u0000)(?!.*\\/$).+$"
+              },
+              {
+                "not": {
+                  "pattern": "^model[.]json(?:/|$)"
+                }
+              },
+              {
+                "not": {
+                  "pattern": "[\u0000-\u001f\u007f]"
+                }
+              }
+            ]
+          }
+        },
+        "required": [
+          "graph"
+        ],
+        "additionalProperties": false
+      },
+      "maxProperties": 64,
+      "minProperties": 1
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "allOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024,
+                "pattern": "^(?!/)(?!.*\\\\)(?!.*(?:^|/)[.]{1,2}(?:/|$))(?!.*//)(?!.*\\u0000)(?!.*\\/$).+$"
+              },
+              {
+                "not": {
+                  "pattern": "^model[.]json(?:/|$)"
+                }
+              },
+              {
+                "not": {
+                  "pattern": "[\u0000-\u001f\u007f]"
+                }
+              }
+            ]
+          },
+          "encoded_bytes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 68719476736
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "path",
+          "encoded_bytes",
+          "sha256"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 8192,
+      "uniqueItems": true
+    },
+    "provenance": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[a-z][a-z0-9._-]*$"
+          },
+          "reference": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "requested_revision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "provider",
+          "reference",
+          "revision"
+        ],
+        "additionalProperties": false,
+        "description": "Source-agnostic provenance claims. No provider enumeration or fetch instruction. The daemon verifies asset bytes; the acquiring client pins its upstream revision."
+      },
+      "minItems": 0,
+      "maxItems": 16,
+      "uniqueItems": true
+    },
+    "derivation": {
+      "type": "object",
+      "properties": {
+        "exporter": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_.-]{0,95}$"
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          },
+          "required": [
+            "id",
+            "version"
+          ],
+          "additionalProperties": false
+        },
+        "source_sha256": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "minItems": 1,
+          "maxItems": 8192,
+          "uniqueItems": true
+        },
+        "settings": {
+          "type": "object",
+          "maxProperties": 64,
+          "description": "Only fields/types accepted by the selected installed recipe are allowed semantically."
+        }
+      },
+      "required": [
+        "exporter",
+        "source_sha256",
+        "settings"
+      ],
+      "additionalProperties": false
+    },
+    "model_id": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "artifact_id": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "vector_space_id": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "package_id": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "schema_version",
+    "task",
+    "recipe",
+    "contract",
+    "processors",
+    "procedure",
+    "networks",
+    "files",
+    "provenance"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "task": {
+            "not": {
+              "const": "embedding"
+            }
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "vector_space_id"
+          ]
+        }
+      }
+    }
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:inferenced:model-manifest:1",
+  "title": "Portable model.json authoring and resolved manifest syntax; sealed-state semantics require additional validation"
+}

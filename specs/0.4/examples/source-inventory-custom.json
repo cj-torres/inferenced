@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "source_key": "main",
+      "origin": {
+        "provider": "example-registry",
+        "reference": "team/visual-encoder",
+        "revision": "release-object-017"
+      }
+    }
+  ],
+  "files": [
+    {
+      "file_id": "config",
+      "source_key": "main",
+      "path": "config.json",
+      "encoded_bytes": 1024
+    },
+    {
+      "file_id": "processor",
+      "source_key": "main",
+      "path": "preprocessor_config.json",
+      "encoded_bytes": 512
+    },
+    {
+      "file_id": "weights",
+      "source_key": "main",
+      "path": "model.safetensors",
+      "encoded_bytes": 1500000000
+    }
+  ]
+}

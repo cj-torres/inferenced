@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "task": "embedding",
+  "recipe": {
+    "id": "example.text_embedding",
+    "version": "1"
+  },
+  "contract": {
+    "dimension": 384,
+    "normalization": "l2",
+    "pooling": "attention_mask_mean",
+    "maximum_input_tokens": 128
+  },
+  "processors": {
+    "input": {
+      "id": "example.text_input",
+      "version": "1",
+      "assets": [
+        "processor/tokenizer.json",
+        "processor/config.json"
+      ],
+      "settings": {
+        "padding": "batch_longest_right"
+      }
+    },
+    "output": {
+      "id": "example.mean_l2_output",
+      "version": "1",
+      "assets": [],
+      "settings": {}
+    }
+  },
+  "procedure": {
+    "id": "example.single_encoder",
+    "version": "1"
+  },
+  "networks": {
+    "encoder": {
+      "graph": "networks/encoder.onnx"
+    }
+  },
+  "files": [
+    {
+      "path": "networks/encoder.onnx",
+      "encoded_bytes": 4096,
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    {
+      "path": "networks/encoder.onnx.data",
+      "encoded_bytes": 1000000,
+      "sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+    },
+    {
+      "path": "processor/config.json",
+      "encoded_bytes": 512,
+      "sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+    },
+    {
+      "path": "processor/tokenizer.json",
+      "encoded_bytes": 32768,
+      "sha256": "4444444444444444444444444444444444444444444444444444444444444444"
+    }
+  ],
+  "provenance": [
+    {
+      "provider": "local",
+      "reference": "illustrative-encoder",
+      "revision": "example-only-001"
+    }
+  ],
+  "model_id": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "artifact_id": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "vector_space_id": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "package_id": "sha256:1b04c69efeed21b72379830efb51bb6be36d577feea98a5d02992c3be062605f"
+}

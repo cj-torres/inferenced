@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "generation": 1,
+  "packages": {
+    "sha256:1b04c69efeed21b72379830efb51bb6be36d577feea98a5d02992c3be062605f": {
+      "model_id": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "artifact_id": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "manifest_sha256": "614a644b415d2724301789f50e27dca52911b930e67c21dcf0a3b45001caf068"
+    }
+  },
+  "models": {
+    "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
+      "package_ids": [
+        "sha256:1b04c69efeed21b72379830efb51bb6be36d577feea98a5d02992c3be062605f"
+      ],
+      "state": "ACTIVE",
+      "vector_space_id": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+  },
+  "names": {
+    "search": {
+      "model_id": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "package_id": "sha256:1b04c69efeed21b72379830efb51bb6be36d577feea98a5d02992c3be062605f",
+      "defaults": {
+        "device": "auto"
+      }
+    }
+  },
+  "executions": {
+    "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd": {
+      "model_id": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "artifact_id": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "package_ids": [
+        "sha256:1b04c69efeed21b72379830efb51bb6be36d577feea98a5d02992c3be062605f"
+      ],
+      "certificate_id": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "state": "ACTIVE"
+    }
+  },
+  "grants": [
+    {
+      "uid": 1000,
+      "model_ids": [
+        "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ]
+    }
+  ]
+}

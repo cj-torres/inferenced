@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "source_key": "main",
+      "origin": {
+        "revision": "75de2d55ec2d0b4efc50b3e9ad70dba96a7b2fa2",
+        "requested_revision": "main",
+        "provider": "huggingface",
+        "reference": "google/siglip2-base-patch16-224"
+      }
+    }
+  ],
+  "files": [
+    {
+      "file_id": "config",
+      "source_key": "main",
+      "path": "config.json",
+      "encoded_bytes": 1024
+    },
+    {
+      "file_id": "processor",
+      "source_key": "main",
+      "path": "preprocessor_config.json",
+      "encoded_bytes": 512
+    },
+    {
+      "file_id": "weights",
+      "source_key": "main",
+      "path": "model.safetensors",
+      "encoded_bytes": 1500000000
+    }
+  ]
+}

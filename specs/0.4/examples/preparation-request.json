@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "source_set_id": "src_AAAAAAAAAAAAAAAAAAAAAAAA",
+  "task": "scoring",
+  "targets": [
+    "cpu",
+    "gpu"
+  ],
+  "require_all_targets": false,
+  "timeout_ms": 7200000
+}

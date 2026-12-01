@@ -1,0 +1,33 @@
+{
+  "status": "PASS",
+  "validation_kind": "specification syntax/examples only; no new runtime/model compatibility tests",
+  "schemas": [
+    "local-request.schema.json",
+    "model-recipe.schema.json",
+    "natural-request.schema.json"
+  ],
+  "valid_examples": [
+    "add-search.json",
+    "custom-search.json",
+    "visual-local.json",
+    "visual-wire.json",
+    "transcribe-local.json",
+    "generate-local.json"
+  ],
+  "rejected_examples": [
+    "non-HF repository source",
+    "ambiguous source plus extension",
+    "missing recipe base",
+    "unknown authoring field",
+    "unsupported device class",
+    "local paths rejected on wire",
+    "unknown media modality",
+    "processor override rejected per request",
+    "unknown task",
+    "oversize generation count",
+    "unknown generation option",
+    "video use must be explicit"
+  ],
+  "relative_markdown_links": "PASS",
+  "semantic_validation": "Required separately as specified in ipc.md; JSON Schema alone does not prove model compatibility, authority or decoded resource bounds."
+}

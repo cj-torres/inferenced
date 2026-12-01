@@ -1,0 +1,109 @@
+{
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "properties": {
+          "source_key": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+          },
+          "origin": {
+            "type": "object",
+            "properties": {
+              "provider": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "pattern": "^[a-z][a-z0-9._-]*$"
+              },
+              "reference": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              },
+              "revision": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "requested_revision": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              }
+            },
+            "required": [
+              "provider",
+              "reference",
+              "revision"
+            ],
+            "additionalProperties": false,
+            "description": "Source-agnostic provenance claims. No provider enumeration or fetch instruction. The daemon verifies asset bytes; the acquiring client pins its upstream revision."
+          }
+        },
+        "required": [
+          "source_key",
+          "origin"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8192,
+      "items": {
+        "type": "object",
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+          },
+          "source_key": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "pattern": "^(?!/)(?!.*\\\\)(?!.*(?:^|/)[.]{1,2}(?:/|$))(?!.*//)(?!.*\\u0000)(?!.*\\/$).+$"
+          },
+          "encoded_bytes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 68719476736
+          },
+          "upstream_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "file_id",
+          "source_key",
+          "path",
+          "encoded_bytes"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "sources",
+    "files"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:inferenced:source-inventory:1",
+  "title": "Portable sealed-source inventory input; untrusted until semantic and byte validation"
+}

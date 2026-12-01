@@ -1,0 +1,64 @@
+name: Test installed distributions
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38
+        with:
+          python-version: '3.12'
+      - name: Build the supervisor, client and optional downloader
+        run: python -m pip wheel --no-deps --wheel-dir "$RUNNER_TEMP/wheels" . packages/inference-client packages/hf-infget
+      - name: Install the supervisor and run tests outside the checkout
+        working-directory: ${{ runner.temp }}
+        run: |
+          python -m venv "$RUNNER_TEMP/core"
+          "$RUNNER_TEMP/core/bin/pip" install "$RUNNER_TEMP"/wheels/inference_client-*.whl "$RUNNER_TEMP"/wheels/inferenced-*.whl 'pytest==8.4.2'
+          "$RUNNER_TEMP/core/bin/pip" check
+          "$RUNNER_TEMP/core/bin/python" -I -m pytest -q "$GITHUB_WORKSPACE/tests"
+      - name: Test CPU vision and an affine ONNX graph
+        working-directory: ${{ runner.temp }}
+        run: |
+          wheel=("$RUNNER_TEMP"/wheels/inferenced-*.whl)
+          "$RUNNER_TEMP/core/bin/pip" install "${wheel[0]}[cpu,vision]" 'onnx>=1.19,<2'
+          "$RUNNER_TEMP/core/bin/pip" check
+          "$RUNNER_TEMP/core/bin/python" -I -m pytest -q "$GITHUB_WORKSPACE/tests/test_siglip_pillow.py" "$GITHUB_WORKSPACE/tests/test_package_media.py"
+          "$RUNNER_TEMP/core/bin/python" -I "$GITHUB_WORKSPACE/tools/build_broker_fixture.py" "$RUNNER_TEMP/affine"
+      - name: Start the installed daemon and query its Unix socket
+        working-directory: ${{ runner.temp }}
+        run: |
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/config"
+          export XDG_DATA_HOME="$RUNNER_TEMP/data"
+          export XDG_STATE_HOME="$RUNNER_TEMP/state"
+          export XDG_RUNTIME_DIR="$(mktemp -d)"
+          export PATH="$RUNNER_TEMP/core/bin:$PATH"
+          export INFERENCE_SOCKET="$XDG_RUNTIME_DIR/inferenced-0.4/inference.sock"
+          python "$GITHUB_WORKSPACE/tools/init_user_config.py"
+          inferenced --config "$XDG_CONFIG_HOME/inferenced/config.json" > "$RUNNER_TEMP/inferenced.log" 2>&1 &
+          daemon_pid=$!
+          trap 'kill "$daemon_pid" 2>/dev/null || true; wait "$daemon_pid" || true' EXIT
+          for attempt in {1..50}; do
+            if [[ -S "$INFERENCE_SOCKET" ]]; then break; fi
+            if ! kill -0 "$daemon_pid" 2>/dev/null; then cat "$RUNNER_TEMP/inferenced.log"; exit 1; fi
+            sleep 0.2
+          done
+          inference status
+          inference models
+          inference recipes
+      - name: Install the downloader separately
+        working-directory: ${{ runner.temp }}
+        run: |
+          python -m venv "$RUNNER_TEMP/downloader"
+          "$RUNNER_TEMP/downloader/bin/pip" install "$RUNNER_TEMP"/wheels/inference_client-*.whl "$RUNNER_TEMP"/wheels/hf_infget-*.whl 'pytest==8.4.2'
+          "$RUNNER_TEMP/downloader/bin/pip" check
+          "$RUNNER_TEMP/downloader/bin/hf-infget" --help
+          "$RUNNER_TEMP/downloader/bin/python" -I -m pytest -q "$GITHUB_WORKSPACE/tests/test_hf_catalog.py"
