@@ -66,7 +66,7 @@
     "strict JSON {\"a\":1,\"a\":2}",
     "strict JSON {\"a\":NaN}"
   ],
-  "relative_markdown_links_checked": 32,
+  "relative_markdown_links_checked": 33,
   "storage_example_digest_and_references": "PASS (example metadata only; no real payloads or runtime certificates)",
   "semantic_validation": "Required separately: UID authority, cross-file/source references, path normalization uniqueness, canonical hashes, resource limits, state transitions, recipe compatibility and execution fidelity."
 }
