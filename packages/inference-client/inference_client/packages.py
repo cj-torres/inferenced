@@ -4,6 +4,14 @@ from pathlib import Path
 from .protocol import Fault
 from .codec import canonical
 
+def default_recipe_root(release):
+    """Location shared by the per-user daemon and its matching acquisition client."""
+    data_home = Path(os.environ.get('XDG_DATA_HOME', ''))
+    if not data_home.is_absolute():
+        data_home = Path.home() / '.local/share'
+    return data_home / 'inferenced' / 'recipes' / ('v' + release)
+
+
 class Packages:
     def __init__(self,api):
         self.api=api

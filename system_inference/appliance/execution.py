@@ -7,48 +7,57 @@ from ..registry import digest, hash_file
 from ..protocol import Fault
 
 
-def implementation(recipe='all', *, evidence_directory=None):
+def implementation(recipe, *, evidence_directory=None):
     files = {}
     here = Path(__file__).parent
-    for name in (('pipelines.py','media.py','execution.py','native_worker.py') + (('qwen.py',) if recipe=='qwen3vl.v1' else ())):
+    for name in ('pipelines.py', 'media.py', 'execution.py', 'native_worker.py', 'recipe_modules.py'):
         files['appliance/'+name] = hash_file(here/name)
     for name in ('backends.py','hardware.py'):
         files['broker/'+name] = hash_file(here.parent/name)
     versions = {}
-    lean = recipe == 'siglip2-pillow.v1'
-    if lean:
-        modules = ('numpy', 'onnxruntime', 'tokenizers', 'PIL')
-        # The CPU and GPU wheels own the same Python module and must not coexist.
-        owners = importlib.metadata.packages_distributions().get('onnxruntime', [])
-        providers = [name for name in ('onnxruntime', 'onnxruntime-gpu') if name in owners]
-        if len(providers) != 1:
-            raise Fault('BACKEND_UNAVAILABLE', 'Install exactly one ONNX Runtime distribution for this recipe')
-        distributions = ('numpy', providers[0], 'tokenizers', 'Pillow')
-    else:
-        modules = ('numpy','onnxruntime','tokenizers','transformers','torch','torchvision','PIL','scipy','soundfile','_soundfile','_cffi_backend')
-        distributions = ('numpy','onnxruntime-gpu','tokenizers','transformers','torch','torchvision','Pillow','scipy','soundfile')
+    from .recipe_modules import pack_name
+    pack = pack_name(recipe)
+    wheel = 'inferenced-recipe-' + pack
+    package = wheel.replace('-', '_')
+    # CPU and GPU wheels export the same module; attest the distribution that actually owns it.
+    owners = importlib.metadata.packages_distributions().get('onnxruntime', [])
+    providers = [name for name in ('onnxruntime', 'onnxruntime-gpu') if name in owners]
+    if len(providers) != 1:
+        raise Fault('BACKEND_UNAVAILABLE', 'Install exactly one ONNX Runtime distribution for this recipe')
+    modules = [package, 'numpy', 'onnxruntime', 'PIL', 'tokenizers']
+    distributions = [wheel, 'numpy', providers[0], 'Pillow', 'tokenizers']
+    if recipe != 'siglip2-pillow.v1':
+        modules += ['torch', 'transformers']
+        distributions += ['torch', 'transformers']
+    if recipe in ('siglip2.v1', 'qwen3vl.v1'):
+        modules.append('torchvision')
+        distributions.append('torchvision')
+    if recipe == 'whisper.v1':
+        modules += ['scipy', 'soundfile', '_soundfile', '_cffi_backend']
+        distributions += ['scipy', 'soundfile']
     for name in modules:
         spec = importlib.util.find_spec(name)
         if spec is None:raise Fault('BACKEND_UNAVAILABLE','Required processor runtime is absent')
         roots = list(spec.submodule_search_locations or [])
         if roots:
             for path in sorted(Path(roots[0]).rglob('*')):
-                if path.is_file() and (path.suffix in ('.py','.so') or '.so.' in path.name):
-                    files[name+'/'+str(path.relative_to(roots[0]))] = hash_file(path)
+                relative = path.relative_to(roots[0])
+                qualification_fixture = name == package and relative.parts[0] == 'fixtures' and path.suffix in ('.wav', '.json')
+                if path.is_file() and (path.suffix in ('.py', '.so') or '.so.' in path.name or qualification_fixture):
+                    files[name + '/' + str(relative)] = hash_file(path)
         else:
             files[name] = hash_file(spec.origin)
     for name in distributions:
         dist = importlib.metadata.distribution(name)
         versions[name] = dist.version
-        if lean:
-            # Wheels can keep decoder and linear-algebra libraries beside the package.
-            for entry in dist.files or ():
-                if entry.parts and entry.parts[0].endswith('.libs') and '.so' in entry.name:
-                    files['wheel/' + str(entry)] = hash_file(dist.locate_file(entry))
-    decoders = () if lean else ('ffmpeg', 'ffprobe')
+        # Wheels can keep decoder and linear-algebra libraries beside the package.
+        for entry in dist.files or ():
+            if entry.parts and entry.parts[0].endswith('.libs') and '.so' in entry.name:
+                files['wheel/' + str(entry)] = hash_file(dist.locate_file(entry))
+    decoders = ('ffmpeg', 'ffprobe') if recipe in ('qwen3vl.v1', 'whisper.v1') else ()
     for name in decoders:
         files['decoder/'+name] = hash_file('/usr/bin/'+name)
-    include_cuda = not lean or 'onnxruntime-gpu' in distributions
+    include_cuda = 'onnxruntime-gpu' in distributions
     spec=importlib.util.find_spec('nvidia') if include_cuda else None
     for root in (spec.submodule_search_locations or []) if spec else []:
         for path in sorted(Path(root).rglob('*.so*')):

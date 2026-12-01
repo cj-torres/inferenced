@@ -3,9 +3,9 @@ requires = ["setuptools>=80"]
 build-backend = "setuptools.build_meta"
 [project]
 name = "hf-infget"
-version = "0.4.2rc1"
+version = "0.4.2rc2"
 requires-python = ">=3.12"
-dependencies = ["inference-client==0.4.2rc1", "huggingface-hub==1.30.0"]
+dependencies = ["inference-client==0.4.2rc2", "huggingface-hub==1.30.0", "pip>=22.3"]
 [project.scripts]
 hf-infget = "hf_infget.cli:main"
 [tool.setuptools.packages.find]

@@ -16,20 +16,23 @@ jobs:
       - uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38
         with:
           python-version: '3.12'
-      - name: Build the supervisor, client and optional downloader
-        run: python -m pip wheel --no-deps --wheel-dir "$RUNNER_TEMP/wheels" . packages/inference-client packages/hf-infget
+      - name: Build the daemon, clients and optional recipe wheels
+        run: |
+          python -m pip wheel --no-deps --wheel-dir "$RUNNER_TEMP/wheels" . packages/*/
+          python tools/check_recipe_wheels.py "$RUNNER_TEMP/wheels"
       - name: Install the supervisor and run tests outside the checkout
         working-directory: ${{ runner.temp }}
         run: |
           python -m venv "$RUNNER_TEMP/core"
           "$RUNNER_TEMP/core/bin/pip" install "$RUNNER_TEMP"/wheels/inference_client-*.whl "$RUNNER_TEMP"/wheels/inferenced-*.whl 'pytest==8.4.2'
           "$RUNNER_TEMP/core/bin/pip" check
+          "$RUNNER_TEMP/core/bin/python" -I -c 'from importlib.util import find_spec; assert all(find_spec("inferenced_recipe_" + family) is None for family in ("siglip2", "qwen3vl", "whisper"))'
           "$RUNNER_TEMP/core/bin/python" -I -m pytest -q "$GITHUB_WORKSPACE/tests"
       - name: Test CPU vision and an affine ONNX graph
         working-directory: ${{ runner.temp }}
         run: |
-          wheel=("$RUNNER_TEMP"/wheels/inferenced-*.whl)
-          "$RUNNER_TEMP/core/bin/pip" install "${wheel[0]}[cpu,vision]" 'onnx>=1.19,<2'
+          pack=("$RUNNER_TEMP"/wheels/inferenced_recipe_siglip2-*.whl)
+          "$RUNNER_TEMP/core/bin/pip" install "${pack[0]}[serve]"
           "$RUNNER_TEMP/core/bin/pip" check
           "$RUNNER_TEMP/core/bin/python" -I -m pytest -q "$GITHUB_WORKSPACE/tests/test_siglip_pillow.py" "$GITHUB_WORKSPACE/tests/test_package_media.py"
           "$RUNNER_TEMP/core/bin/python" -I "$GITHUB_WORKSPACE/tools/build_broker_fixture.py" "$RUNNER_TEMP/affine"
@@ -42,7 +45,7 @@ jobs:
           export XDG_RUNTIME_DIR="$(mktemp -d)"
           export PATH="$RUNNER_TEMP/core/bin:$PATH"
           export INFERENCE_SOCKET="$XDG_RUNTIME_DIR/inferenced-0.4/inference.sock"
-          python "$GITHUB_WORKSPACE/tools/init_user_config.py"
+          inferenced-init
           inferenced --config "$XDG_CONFIG_HOME/inferenced/config.json" > "$RUNNER_TEMP/inferenced.log" 2>&1 &
           daemon_pid=$!
           trap 'kill "$daemon_pid" 2>/dev/null || true; wait "$daemon_pid" || true' EXIT
@@ -61,4 +64,47 @@ jobs:
           "$RUNNER_TEMP/downloader/bin/pip" install "$RUNNER_TEMP"/wheels/inference_client-*.whl "$RUNNER_TEMP"/wheels/hf_infget-*.whl 'pytest==8.4.2'
           "$RUNNER_TEMP/downloader/bin/pip" check
           "$RUNNER_TEMP/downloader/bin/hf-infget" --help
-          "$RUNNER_TEMP/downloader/bin/python" -I -m pytest -q "$GITHUB_WORKSPACE/tests/test_hf_catalog.py"
+          "$RUNNER_TEMP/downloader/bin/python" -I -m pytest -q "$GITHUB_WORKSPACE/tests/test_hf_catalog.py" "$GITHUB_WORKSPACE/tests/test_recipe_install.py"
+
+      - name: Keep the tested wheels for the tagged release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: python-wheels
+          path: ${{ runner.temp }}/wheels/*.whl
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: linux
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: python-wheels
+          path: wheels
+      - name: Publish version-matched wheels to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          python - <<'PYTHON'
+          import email, os, zipfile
+          from pathlib import Path
+          expected = {"inferenced", "inference-client", "hf-infget", "inferenced-recipe-siglip2",
+                      "inferenced-recipe-qwen3vl", "inferenced-recipe-whisper"}
+          found = set()
+          for path in Path("wheels").glob("*.whl"):
+              with zipfile.ZipFile(path) as wheel:
+                  name, = (n for n in wheel.namelist() if n.endswith(".dist-info/METADATA"))
+                  meta = email.message_from_bytes(wheel.read(name))
+              assert os.environ["TAG"] == "v" + meta["Version"], f"Tag and {path.name} version differ"
+              found.add(meta["Name"])
+          assert found == expected, (found, expected)
+          PYTHON
+          flags=()
+          if [[ "$TAG" == *rc* ]]; then flags+=(--prerelease); fi
+          gh release create "$TAG" wheels/*.whl --repo "$REPO" --verify-tag --generate-notes "${flags[@]}"

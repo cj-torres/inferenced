@@ -2,13 +2,13 @@
 from pathlib import Path
 import time
 import numpy as np
-from ..registry import hash_file
-from ..protocol import Fault
-from .media import Context
-from .pipelines import normalized
+from system_inference.registry import hash_file
+from system_inference.protocol import Fault
+from system_inference.appliance.media import Context
+from system_inference.appliance.pipelines import normalized
 
 
-def compare(pipeline,reference,fixtures):
+def compare(pipeline,kind,reference,fixtures):
     errors=[];times=[];near_ties=0
     for case in reference['cases']:
         if hash_file(case['arrays'])!=case['arrays_sha256']:raise Fault('VALIDATION_FAILED','Reference arrays changed')

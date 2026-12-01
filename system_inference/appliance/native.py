@@ -15,22 +15,24 @@ from ..worker_launch import PACKAGE_ROOT, code_mount, module_command
 from ..hardware import discover
 from ..backends import backend_for
 from .catalogue import atomic_json
+from .recipe_runtime import RecipeRuntimes
 from .validation import parts
 
 MiB=1024**2
 
 
 class NativeWorker(Worker):
-    def __init__(self,pool,model,variant):
+    def __init__(self,pool,model,variant,runtime):
         super().__init__(pool.api.broker,model['model_id'])
         self.pool,self.model,self.variant=pool,model,variant
+        self.runtime=runtime
         self.entry={'execution':variant['execution'],'load_memory_bytes':variant['memory_bytes']}
         from .fair_queue import FairQueue
         self.serial=FairQueue(lambda:self.server.background_paused)
 
     async def start(self):
         cfg=self.server.config
-        runtime=self.pool.runtime
+        runtime=self.runtime
         record=Path(self.pool.api.options['state_dir'])/'worker-records'/(secrets.token_hex(16)+'.json')
         atomic_json(record,{'model':self.model,'execution':self.variant['execution']})
         command=[cfg.get('sandbox_helper','/usr/bin/bwrap'),'--unshare-user','--unshare-pid','--unshare-net','--unshare-ipc','--unshare-uts','--die-with-parent','--new-session','--clearenv','--proc','/proc','--dev','/dev','--tmpfs','/tmp','--dir','/run']
@@ -108,31 +110,35 @@ class NativePool:
     def __init__(self,api):
         self.api=api
         self.sessions={}
-        self.runtime=api.options.get('natural_runtime',{'python':sys.executable,'roots':[sys.prefix]})
+        self.runtimes=RecipeRuntimes(api.options)
+        self.runtime={'python':sys.executable,'roots':[sys.prefix]}  # Metadata planning uses only the supervisor package.
         self.builds={}
         self.build_lock=asyncio.Lock()
         self.stage_devices={}
         self.api.broker.preparation_device_reservations=self.stage_devices
         self.api.broker.native_sessions=self.sessions
 
-    async def runtime_build(self,recipe):
+    async def runtime_build(self,recipe, selection=None):
+        generation, runtime, _ = selection if selection is not None else self.runtimes.select(recipe)
         async with self.build_lock:
-            if recipe not in self.builds:
+            old = self.builds.get(recipe)
+            if old is None or old[0] != generation:
                 from .stages import run
                 folder=Path(self.api.options['state_dir']).resolve()/'runtime-probes'/secrets.token_hex(16)
                 folder.mkdir(parents=True,exist_ok=True,mode=0o700)
                 job=SimpleNamespace(state='CHECKING_RUNTIME',metadata={})
                 try:
-                    await asyncio.wait_for(run(self,job,'system_inference.appliance.v4.runtime_probe',['--recipe',recipe,'--output',folder/'result.json'],runtime=self.runtime,memory_bytes=512*1024**2,write_dirs=[folder]),600)
+                    await asyncio.wait_for(run(self,job,'system_inference.appliance.v4.runtime_probe',['--recipe',recipe,'--output',folder/'result.json'],runtime=runtime,memory_bytes=512*1024**2,write_dirs=[folder]),600)
                     from .v4.common import read
-                    self.builds[recipe]=read(folder/'result.json')
+                    self.builds[recipe]=(generation,read(folder/'result.json'))
                 finally:
                     import shutil
                     shutil.rmtree(folder,ignore_errors=True)
-            return self.builds[recipe]
+            return self.builds[recipe][1]
 
     async def worker(self,model,schedule,*,workload=None):
-        build=await self.runtime_build(model['recipe'])
+        selection=self.runtimes.select(model['recipe'])
+        build=await self.runtime_build(model['recipe'],selection)
         async with self.api.broker.lock:
             devices={d.id:d for d in discover() if d.accessible}
             requested=schedule.get('device','auto')
@@ -170,7 +176,7 @@ class NativePool:
                 await min(idle,key=lambda w:w.last_used).kill(graceful=True)
             active=sum(w.state in ('READY','LOADING') for w in [*self.sessions.values(),*broker.sessions.values()])
             if active>=broker.config['limits']['max_sessions']:raise Fault('RESOURCE_EXHAUSTED','Session limit reached')
-            worker=NativeWorker(self,model,variant)
+            worker=NativeWorker(self,model,variant,selection[1])
             self.sessions[variant['execution']['execution_id']]=worker
             # Load while holding the shared admission lock; no other worker can
             # race the memory or device reservation.
@@ -178,7 +184,7 @@ class NativePool:
 
     async def infer(self,uid,model,value,job):
         from .preflight import inspect
-        workload=await inspect(self,uid,value,job)
+        workload=await inspect(self,uid,value,job,self.runtimes.select(model['recipe'])[1])
         job.metadata['workload']=workload
         job.phase('PLACING')
         if value.get('pin_id'):

@@ -1,6 +1,6 @@
 # Image models on ONNX Runtime
 
-The CPU vision environment adds Pillow for image decoding and resizing, and Tokenizers for text. ONNX Runtime executes the learned networks. Install from the checkout with `python -m pip install ./packages/inference-client '.[cpu,vision]'`.
+The CPU vision environment adds Pillow for image decoding and resizing, and Tokenizers for text. ONNX Runtime executes the learned networks. Use `hf-infget install siglip2` for managed scoring. For the standalone Nyx example, install the CPU and vision extras from the checkout with `python -m pip install ./packages/inference-client '.[cpu,vision]'`.
 
 | Model and task | What works in this release |
 | --- | --- |

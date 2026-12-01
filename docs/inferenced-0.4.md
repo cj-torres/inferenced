@@ -2,6 +2,21 @@
 
 Use a Linux system with Python 3.12 or later, Python virtual environments, Bubblewrap at `/usr/bin/bwrap`, and a systemd user manager with delegated cgroup-v2 memory and process controllers. CPU inference requires a compatible ONNX Runtime wheel. The CPU runtime and the model files are selected separately.
 
+## Install from GitHub Release wheels
+
+For the 0.4.2rc2 release, obtain `inference_client-0.4.2rc2-py3-none-any.whl` and `inferenced-0.4.2rc2-py3-none-any.whl` in the same directory. Add `hf_infget-0.4.2rc2-py3-none-any.whl` if you want the model shortcuts. With GitHub CLI, the following command downloads those three files once the tag has been published.
+
+```sh
+gh release download v0.4.2rc2 --repo cj-torres/inferenced --dir wheels \
+  --pattern 'inference_client-*.whl' --pattern 'inferenced-*.whl' --pattern 'hf_infget-*.whl'
+venv="$HOME/.local/share/inferenced/venv"
+python3 -m venv "$venv"
+"$venv/bin/python" -m pip install wheels/inference_client-*.whl wheels/inferenced-*.whl wheels/hf_infget-*.whl
+"$venv/bin/inferenced-init"
+```
+
+Continue with **Start and check the service** below. Both the initializer and the systemd unit are included in the daemon wheel. Installing a recipe through the [catalog](catalog.md) also installs its worker dependencies.
+
 ## Install from the checkout
 
 From the repository root, install the service and its matching client in a separate environment. The example unit uses the virtual environment path below.
@@ -42,7 +57,7 @@ demo="${XDG_DATA_HOME:-$HOME/.local/share}/inferenced/affine-demo"
 ```bash
 unitdir="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
 mkdir -p "$unitdir"
-cp -n examples/inferenced-04.service "$unitdir/"
+cp -n "$venv/share/inferenced/inferenced-04.service" "$unitdir/"
 systemctl --user daemon-reload
 systemctl --user enable --now inferenced-04.service
 socket="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/inferenced-0.4/inference.sock"

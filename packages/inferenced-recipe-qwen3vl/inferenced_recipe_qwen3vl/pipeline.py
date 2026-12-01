@@ -3,9 +3,9 @@ import json
 from types import SimpleNamespace
 import numpy as np
 from PIL import Image,ImageOps
-from ..protocol import Fault
-from . import media
-from .pipelines import Pipeline,normalized
+from system_inference.protocol import Fault
+from system_inference.appliance import media
+from system_inference.appliance.pipelines import Pipeline,normalized
 
 
 class QwenVL(Pipeline):

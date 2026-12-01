@@ -7,7 +7,7 @@ from .stages import run
 from ..protocol import Fault
 
 
-async def inspect(pool,uid,value,job):
+async def inspect(pool,uid,value,job,runtime):
     xs=parts(value);workload={'text_bytes':sum(len(p['text'].encode('utf-8')) for p in xs if p['type']=='text'),'media':[],
         'items':len(value['input'].get('items',[])) or 1,'candidates':len(value['input'].get('candidates',[])),
         'max_new_tokens':value.get('options',{}).get('max_new_tokens',128)}
@@ -21,7 +21,7 @@ async def inspect(pool,uid,value,job):
     atomic_json(root/'request.json',request)
     try:
         job.phase('INSPECTING_INPUT')
-        await run(pool,job,'system_inference.appliance.probe_command',['--request',root/'request.json','--output',root/'result.json'],runtime=pool.runtime,memory_bytes=256*1024**2,read_dirs=files,write_dirs=[root])
+        await run(pool,job,'system_inference.appliance.probe_command',['--request',root/'request.json','--output',root/'result.json'],runtime=runtime,memory_bytes=256*1024**2,read_dirs=files,write_dirs=[root])
         result=json.loads((root/'result.json').read_text())
         if 'error' in result:raise Fault(**result['error'])
         workload.update(result);return workload

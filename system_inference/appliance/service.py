@@ -451,7 +451,7 @@ def notify_systemd(message):
 
 async def serve(path):
     options=json.loads(Path(path).read_text())
-    exact(options,('version','broker_config','state_dir','operators','natural_runtime','reference_runtime','prepared_packages'),('version','broker_config','state_dir','operators'))
+    exact(options,('version','broker_config','state_dir','operators','natural_runtime','reference_runtime','recipe_root','prepared_packages'),('version','broker_config','state_dir','operators'))
     if options['version']!=2 or not isinstance(options['operators'],list) or any(not integer(v,0,2**32-1) for v in options['operators']):raise Fault('PROTOCOL_ERROR','Invalid appliance configuration')
     config=load_config(options['broker_config'])
     if config['production']:raise Fault('UNAUTHORIZED','Protected system publisher deployment requires separate installation acceptance')

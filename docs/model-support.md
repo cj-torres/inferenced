@@ -12,15 +12,9 @@ The supervisor and Python client can list models, manage packages and accept req
 
 ## Score an image on CPU
 
-Install the matching client and the CPU and vision extras from the checkout in the worker's Python environment.
+With the optional catalog client installed, run `hf-infget install siglip2`. It provisions the class-specific workers, qualifies the pinned source and registers `siglip2-score`. See the [catalog setup](catalog.md) for source-checkout and GitHub Release installations. Each recipe wheel declares independent `serve` and `reference` extras. A manually configured worker requires the appropriate first-party wheel and its role dependencies. Legacy Torchvision SigLIP packages require an explicitly configured environment with the corresponding processor dependencies.
 
-```sh
-python -m pip install ./packages/inference-client '.[cpu,vision]'
-```
-
-For source preparation, also install the `onnx` graph checker in the preparation worker and configure `reference_runtime` with the offline source model, PyTorch, Transformers and the exporter dependencies. The reference processor for the Pillow recipe requires Transformers with the explicit SigLIP PIL backend. Preparation compares the exported graph with the source checkpoint before registering an execution for the selected device. Models and certificates stay in the local package store.
-
-With the service configured and a local snapshot of the source checkpoint, prepare and register a scoring model. Replace `SOURCE_DIRECTORY` with the snapshot directory and `PREPARED_ID` with the returned handle.
+With the recipe environments installed and a local snapshot of the source checkpoint, prepare and register a scoring model. Replace `SOURCE_DIRECTORY` with the snapshot directory and `PREPARED_ID` with the returned handle.
 
 ```sh
 inference prepare SOURCE_DIRECTORY --recipe siglip2-pillow.v1 --task scoring --target cpu

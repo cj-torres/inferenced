@@ -1,11 +1,13 @@
 """Hugging Face byte acquisition and generic daemon-call orchestration."""
 import argparse,hashlib,json,os,secrets,sys,time
 import tempfile
+from importlib.metadata import version
 from importlib.resources import files
 from pathlib import Path
 from inference_client import API,Fault
-from inference_client.packages import Packages
+from inference_client.packages import Packages, default_recipe_root
 from inference_client.codec import canonical
+from .runtime_install import ensure_recipe
 
 
 def catalog():
@@ -45,14 +47,46 @@ def parser():
     sub=p.add_subparsers(dest='command',required=True)
     sub.add_parser('catalog', help='List packaged model IDs and ONNX recipes, offline')
     install = sub.add_parser('install', help='Prepare and register a pinned catalog model')
-    install.add_argument('repository', metavar='MODEL_ID')
+    install.add_argument('repository', metavar='MODEL', help='Catalog alias or full Hugging Face repository ID')
     install.add_argument('--timeout', type=float, default=7200)
     for name in ('import','plan'):
         q=sub.add_parser(name);q.add_argument('repository');q.add_argument('--revision');q.add_argument('--name');q.add_argument('--task');q.add_argument('--target',action='append',choices=['cpu','gpu','npu']);q.add_argument('--require-all-targets',action='store_true');q.add_argument('--non-interactive',action='store_true');q.add_argument('--prepare-only',action='store_true');q.add_argument('--detach',action='store_true');q.add_argument('--timeout',type=float,default=7200)
     for name in ('resume','status','cancel'):
         q=sub.add_parser(name);q.add_argument('import_id');q.add_argument('--timeout',type=float,default=7200)
         if name=='resume':q.add_argument('--task');q.add_argument('--non-interactive',action='store_true')
+    for name in ('install', 'resume'):
+        command = sub.choices[name]
+        command.add_argument('--wheelhouse', type=Path, help='Local directory containing trusted release wheels')
+        command.add_argument('--recipe-root', type=Path, help="Operator-configured recipe directory for this daemon")
     return p
+
+
+def provision_catalog_recipe(args, journal, progress):
+    pack = journal['pack']
+    socket = args.socket or journal.get('socket')
+    with API(socket, control=True) as api:
+        preparation = api.call('status').get('preparation', {})
+        managed = preparation.get('recipe_packs', {})
+        if managed.get('version') != version('hf-infget'):
+            raise Fault('UNSUPPORTED_CAPABILITY', 'Catalog installation needs the matching inferenced release with managed recipe support.')
+        root = Path(journal['recipe_root'])
+        if str(root) != managed.get('root'):
+            raise Fault('NEEDS_INPUT', 'Recipe directories differ. Set --recipe-root to the local directory configured by the service operator.')
+        if not set(journal['targets']).issubset(preparation.get('default_targets', [])):
+            raise Fault('BACKEND_UNAVAILABLE', 'The requested catalog target is unavailable on this service')
+        if pack in managed['installed']:
+            return
+        rows = api.call('recipes.list')['recipes']
+        if not any(row['recipe'] == journal['recipe_id'] and journal['task'] in row['tasks'] for row in rows):
+            raise Fault('NEEDS_ADAPTER', 'The selected recipe and task are unavailable in this release')
+    # Installing a runtime may take minutes. Keep the daemon connection free during pip and network I/O.
+    progress({'stage': 'INSTALL_RECIPE', 'pack': pack})
+    wheelhouse = journal.get('wheelhouse')
+    ensure_recipe(pack, root, Path(wheelhouse) if wheelhouse else None)
+    with API(socket, control=True) as api:
+        managed = api.call('status').get('preparation', {}).get('recipe_packs', {})
+        if pack not in managed.get('installed', []):
+            raise Fault('NEEDS_ADAPTER', 'The daemon could not open the installed recipe. Check the configured recipe directory and its ownership.')
 
 
 def run(args,journal,path):
@@ -70,6 +104,9 @@ def run(args,journal,path):
             progress.last=now
         print(json.dumps({'import_id':journal['import_id'],**value}),file=sys.stderr,flush=True)
     progress.last=0
+    if (args.command in ('install', 'resume') and journal.get('pack')
+            and not any(journal.get(k) for k in ('cancelled', 'registration', 'prepared'))):
+        provision_catalog_recipe(args, journal, progress)
     with API(args.socket or journal.get('socket'),control=True) as api:
         packages=Packages(api)
         if args.command=='cancel':
@@ -82,7 +119,7 @@ def run(args,journal,path):
             return {'import_id':journal['import_id'],'registration':journal.get('registration'),'prepared':journal.get('prepared'),**({'job':api.call('preparation.get',{'job_id':journal['job_id']})} if journal.get('job_id') else {})}
         if journal.get('registration'):return finish_registration(api)
         if journal.get('cancelled'):raise Fault('CANCELLED','This import was cancelled')
-        if journal.get('recipe_id') and not journal.get('prepared') and not journal.get('build_job'):
+        if journal.get('recipe_id') and not journal.get('pack') and not journal.get('prepared') and not journal.get('build_job'):
             preparation = api.call('status').get('preparation', {})
             if not preparation.get('reference_worker_configured'):
                 raise Fault('NEEDS_EXPORT', 'Configure an offline reference_runtime before installing a source-export model. See docs/catalog.md.')
@@ -161,14 +198,17 @@ def main(argv=None):
         if args.command in ('import','plan','install'):
             if not 0<args.timeout<=86400:raise Fault('PROTOCOL_ERROR','Timeout must be positive and at most 24 hours')
             if args.command == 'install':
-                entry = next((e for e in catalog() if e['repository'] == args.repository), None)
+                entry = next((e for e in catalog() if (args.repository == e['repository'] or args.repository in e['aliases'])), None)
                 if entry is None:
                     raise Fault('NEEDS_ADAPTER', 'Unknown catalog model ID. Run hf-infget catalog to list supported IDs.')
             token='import_'+secrets.token_hex(16);path=root/(token+'.json')
             journal = {'import_id':token, 'key':secrets.token_hex(16), 'socket':args.socket,
                        'repository':args.repository, 'cache_dir':args.cache_dir, 'timeout_ms':int(args.timeout*1000)}
             if args.command == 'install':
-                journal.update({k:entry[k] for k in ('revision', 'name', 'task', 'recipe_id')},
+                wheelhouse = args.wheelhouse or os.environ.get('INFERENCED_WHEELHOUSE')
+                journal.update({k:entry[k] for k in ('repository', 'revision', 'name', 'task', 'recipe_id', 'pack')},
+                               recipe_root=str((args.recipe_root or default_recipe_root(version('hf-infget'))).expanduser().absolute()),
+                               wheelhouse=str(Path(wheelhouse).expanduser().absolute()) if wheelhouse else None,
                                targets=[entry['target']], require_all_targets=True, non_interactive=True)
             else:
                 journal.update(revision=args.revision, name=args.name or args.repository.split('/')[-1].lower(),
@@ -180,6 +220,14 @@ def main(argv=None):
             import re
             if not re.fullmatch(r'import_[0-9a-f]{32}',args.import_id):raise Fault('PROTOCOL_ERROR','Invalid import ID')
             path=root/(args.import_id+'.json');journal=json.loads(path.read_text())
+            if args.command == 'resume' and (args.wheelhouse or args.recipe_root):
+                if not journal.get('pack'):
+                    raise Fault('PROTOCOL_ERROR', 'Recipe setup options require a managed catalog import')
+                if args.wheelhouse:
+                    journal['wheelhouse'] = str(args.wheelhouse.expanduser().absolute())
+                if args.recipe_root:
+                    journal['recipe_root'] = str(args.recipe_root.expanduser().absolute())
+                save(path,journal)
             if args.command=='resume' and args.task:
                 if not journal.get('needs_input') or journal.get('build_job'):raise Fault('PROTOCOL_ERROR','Task can only answer a pending planning question')
                 journal['task']=args.task;journal['round']=journal.get('round',0)+1;journal.pop('needs_input',None);save(path,journal)

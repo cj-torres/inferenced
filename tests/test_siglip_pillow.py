@@ -9,7 +9,7 @@ Image = pytest.importorskip('PIL.Image')
 tokenizers = pytest.importorskip('tokenizers')
 
 from system_inference.appliance.media import Context
-from system_inference.appliance.pipelines import SigLIP2Pillow
+SigLIP2Pillow = pytest.importorskip('inferenced_recipe_siglip2.pipeline').SigLIP2Pillow
 from system_inference.appliance.recipes import RECIPES
 from system_inference.protocol import Fault
 

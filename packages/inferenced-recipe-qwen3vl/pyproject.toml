@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "inferenced-recipe-qwen3vl"
+version = "0.4.2rc2"
+description = "Offline qwen3vl inference and preparation stages for inferenced"
+requires-python = ">=3.12"
+dependencies = ["jsonschema==4.26.0"]
+
+[project.optional-dependencies]
+serve = [
+    "onnxruntime==1.29.0",
+    "onnx==1.19.0",
+    "numpy>=1.26,<3",
+    "pillow==12.1.0",
+    "transformers==5.5.0",
+    "tokenizers==0.22.2",
+    "torch==2.11.0",
+    "torchvision==0.26.0",
+]
+reference = [
+    "numpy>=1.26,<3",
+    "torch==2.11.0",
+    "torchvision==0.26.0",
+    "transformers==5.5.0",
+    "pillow==12.1.0",
+    "tokenizers==0.22.2",
+    "onnx==1.19.0",
+    "onnxscript==0.7.2",
+]
+
+[tool.setuptools]
+packages = ["inferenced_recipe_qwen3vl"]
+
+[tool.setuptools.exclude-package-data]
+"*" = ["README_FIRST.md"]

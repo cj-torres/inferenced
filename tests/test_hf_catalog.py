@@ -12,7 +12,10 @@ def test_catalog_is_offline_and_uses_immutable_pins(tmp_path, monkeypatch, capsy
     opts = ["--state-dir", str(tmp_path)]
     assert cli.main([*opts, "catalog"]) == 0
     models = json.loads(capsys.readouterr().out)["models"]
-    assert len({row["repository"] for row in models}) == len(models)
+    names = [name for row in models for name in [row["repository"], *row["aliases"]]]
+    assert len(set(names)) == len(names)
+    qwen = next(row for row in models if "qwen" in row["aliases"])
+    assert (qwen["repository"], qwen["pack"], qwen["task"]) == ("Qwen/Qwen3-VL-2B-Instruct", "qwen3vl", "generation")
     assert all(re.fullmatch("[0-9a-f]{40}", row["revision"]) for row in models)
     assert cli.main([*opts, "install", "unlisted/model"]) == 4
     assert list(tmp_path.iterdir()) == []
@@ -26,7 +29,8 @@ def test_hub_must_return_the_requested_commit(monkeypatch):
 
 
 def test_catalog_install_resumes_without_replanning_or_rebinding(tmp_path, monkeypatch, capsys):
-    row = cli.catalog()[0]
+    row = next(entry for entry in cli.catalog() if "qwen" in entry["aliases"])
+    recipes = tmp_path / "recipes"
     calls = []
     returned_registration = {"registered": True, "name": row["name"]}
 
@@ -45,7 +49,9 @@ def test_catalog_install_resumes_without_replanning_or_rebinding(tmp_path, monke
         def call(self, method, params=None, **kwargs):
             calls.append((method, params))
             if method == "status":
-                return {"preparation": {"reference_worker_configured": self.configured, "default_targets": ["cpu"]}}
+                return {"preparation": {"reference_worker_configured": False, "default_targets": ["cpu"],
+                                        "recipe_packs": {"root": str(recipes), "version": cli.version("hf-infget"),
+                                                         "installed": [row["pack"]] if self.configured else []}}}
             if method == "recipes.list":
                 return {"recipes": [{"recipe": row["recipe_id"], "tasks": [row["task"]]}]}
             if method == "sources.create":
@@ -87,14 +93,24 @@ def test_catalog_install_resumes_without_replanning_or_rebinding(tmp_path, monke
         return {"sources": [], "files": []}
 
     monkeypatch.setattr(cli, "resolve", resolve)
+    installs = []
+    wheel_dir = tmp_path / "release-wheels"
+
+    def install_pack(pack, root, wheelhouse):
+        assert (pack, root, wheelhouse) == ("qwen3vl", recipes, wheel_dir)
+        installs.append(pack)
+        if len(installs) == 1:
+            raise cli.Fault("NEEDS_ADAPTER", "Missing local recipe wheel")
+        service.configured = True
+
+    monkeypatch.setattr(cli, "ensure_recipe", install_pack)
     opts = ["--state-dir", str(tmp_path)]
-    assert cli.main([*opts, "install", row["repository"]]) == 4
+    assert cli.main([*opts, "install", "qwen", "--recipe-root", str(recipes), "--wheelhouse", str(wheel_dir)]) == 4
     err = json.loads(capsys.readouterr().err.strip().splitlines()[-1])
-    assert err["error"]["code"] == "NEEDS_EXPORT"
-    assert [method for method, _ in calls] == ["status"]
+    assert err["error"]["code"] == "NEEDS_ADAPTER"
+    assert [method for method, _ in calls] == ["status", "recipes.list"]
 
     resume = [*opts, "resume", err["import_id"]]
-    service.configured = True
     assert cli.main(resume) == 7
     assert "PREPARATION_FAILED" in capsys.readouterr().err
     assert all(method != "registration.commit" for method, _ in calls)
@@ -110,3 +126,26 @@ def test_catalog_install_resumes_without_replanning_or_rebinding(tmp_path, monke
     assert len(commits) == 2 and commits[0] == commits[1]
     assert commits[0]["prepared_id"] == "checked" and commits[0]["expected_name_binding"] is None
     assert calls[-1][0] == "sources.release"
+    assert installs == ["qwen3vl", "qwen3vl"]
+
+
+@pytest.mark.parametrize("reported_root, release, expected_error", [
+    ("/some/other/recipe-directory", "matching", "NEEDS_INPUT"),
+    ("/unused", "previous-release", "UNSUPPORTED_CAPABILITY"),
+])
+def test_daemon_cannot_select_install_directory_or_version(tmp_path, monkeypatch, capsys,
+                                                            reported_root, release, expected_error):
+    class Service:
+        def __enter__(self):
+            return self
+        def __exit__(self, *exc):
+            pass
+        def call(self, method):
+            assert method == "status"
+            return {"preparation": {"recipe_packs": {"root": reported_root, "installed": [],
+                                     "version": cli.version("hf-infget") if release == "matching" else release}}}
+    monkeypatch.setattr(cli, "API", lambda *args, **kwargs: Service())
+    monkeypatch.setattr(cli, "ensure_recipe", lambda *args: pytest.fail("wrote a recipe"))
+    monkeypatch.setattr(cli, "resolve", lambda *args: pytest.fail("started a model download"))
+    assert cli.main(["--state-dir", str(tmp_path), "install", "siglip2", "--recipe-root", str(tmp_path / "local")])
+    assert expected_error in capsys.readouterr().err

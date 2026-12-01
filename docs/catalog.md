@@ -1,56 +1,51 @@
-# Install a model from the ONNX catalog
+# Install a model and its recipe
 
-The optional `hf-infget` package contains a small, versioned list of model IDs. Each entry pins the upstream source commit, recipe, task, local name and execution target. GitHub can host the code and catalog while Hugging Face hosts the checkpoint. Installing the daemon or listing the catalog downloads no model weights.
+`hf-infget catalog` lists model IDs, aliases, immutable Hugging Face revisions, recipe packs and targets. This command reads the catalog shipped with the client and works offline. The 0.4.2rc2 shortcuts target CPU.
 
-| Model ID | Model class | Recipe | Local name | Target |
-| --- | --- | --- | --- | --- |
-| `google/siglip2-base-patch16-224` | Image–text scoring | `siglip2-pillow.v1` | `siglip2-score` | CPU |
+| Shortcut | Full ID and revision | Registered name | Recipe |
+| --- | --- | --- | --- |
+| `qwen` or `qwen3-vl-2b` | [Qwen/Qwen3-VL-2B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct/tree/89644892e4d85e24eaac8bacfd4f463576704203) | `qwen3-vl-2b-instruct` | `qwen3vl.v1`, bounded greedy generation |
+| `siglip2` | [google/siglip2-base-patch16-224](https://huggingface.co/google/siglip2-base-patch16-224/tree/75de2d55ec2d0b4efc50b3e9ad70dba96a7b2fa2) | `siglip2-score` | `siglip2-pillow.v1`, image–text scoring |
+| `whisper` or `whisper-turbo` | [openai/whisper-large-v3-turbo](https://huggingface.co/openai/whisper-large-v3-turbo/tree/41f01f3fe87f28c78e2fbf8b568835947dd65ed9) | `whisper-large-v3-turbo` | `whisper.v1`, speech transcription |
 
-The entry uses Google's 1.5 GB source checkpoint at commit `75de2d55ec2d0b4efc50b3e9ad70dba96a7b2fa2`. A separate reference worker runs the original model, exports ONNX and exits. The serving worker verifies the graph, tokenizer, image tensors, embeddings and scoring output against the reference before registration. Subsequent scoring uses ONNX Runtime, Pillow and Tokenizers. [Pinned source](https://huggingface.co/google/siglip2-base-patch16-224/tree/75de2d55ec2d0b4efc50b3e9ad70dba96a7b2fa2)
+## Use the shortcuts
 
-## Install the optional tools
+Start the [per-user service](inferenced-0.4.md) and install the matching optional `hf-infget` wheel alongside its client SDK. These commands use the wheels from a published release.
 
-Run these commands from the checkout after setting up the [user service](inferenced-0.4.md).
+```sh
+hf-infget catalog
+hf-infget install qwen
+inference generate qwen3-vl-2b-instruct --text 'What is two plus two?' --device cpu --max-new-tokens 8
 
-```bash
-base="$HOME/.local/share/inferenced"
-python3 -m venv "$base/downloader"
-"$base/downloader/bin/python" -m pip install ./packages/inference-client ./packages/hf-infget
-"$base/downloader/bin/hf-infget" catalog
+hf-infget install siglip2
+inference score siglip2-score --image photo.png --candidate 'a cat' --candidate 'a dog' --device cpu
 ```
 
-The catalog command prints JSON and works without a running service or network. To prepare the listed model, install its serving dependencies in the service environment and its optional export dependencies in a separate CPU environment.
+When working from a checkout or a private release, supply local release wheels. A checkout can build the wheels below. Building the small Python wheels requires no model weights.
 
-```bash
-"$base/venv/bin/python" -m pip install ./packages/inference-client '.[cpu,vision]' 'onnx>=1.17,<2'
-python3 -m venv "$base/reference"
-"$base/reference/bin/python" -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.11.0' 'torchvision==0.26.0'
-"$base/reference/bin/python" -m pip install 'transformers==5.5.0' 'pillow==12.1.0' 'onnx==1.19.0' 'onnxscript==0.7.2'
+```sh
+python -m pip wheel --no-deps -w wheelhouse packages/inferenced-recipe-*/
+hf-infget install qwen --wheelhouse "$PWD/wheelhouse"
 ```
 
-Add a top-level `reference_runtime` object to the service's existing `config.json` in `${XDG_CONFIG_HOME:-$HOME/.config}/inferenced`. The value below illustrates an installation under `/home/alex`. Replace both paths with the absolute paths for your environment.
+You can also set `INFERENCED_WHEELHOUSE`. The installer looks for the exact first-party wheel there and offers the directory to pip for third-party dependencies. With `PIP_NO_INDEX=1`, the directory must contain the entire dependency closure, including the compatible CPU PyTorch wheels. The model importer still needs Hugging Face inventory access for a catalog install. Its model cache can supply already downloaded, matching weights. Use an authorized local bundle for a fully offline model source.
 
-```json
-{
-  "python": "/home/alex/.local/share/inferenced/reference/bin/python",
-  "roots": ["/home/alex/.local/share/inferenced/reference"]
-}
-```
+## What happens on the first installation
 
-This JSON object is the value of `reference_runtime`. Restart the service with `systemctl --user restart inferenced-04.service`. The exporter can reserve up to 14 GiB of RAM. Allow disk space for the downloaded checkpoint, staged copy, exported graph and sealed package.
+1. The client resolves the alias to a reviewed catalog entry and confirms that the daemon supports this release and target.
+2. It fetches the selected first-party recipe wheel from the matching GitHub Release and checks the release asset's SHA-256, or uses the local wheel you selected. It installs that wheel and its dependencies in two private environments under `${XDG_DATA_HOME:-$HOME/.local/share}/inferenced/recipes/v0.4.2rc2/<pack>/`. The `serve` environment runs inference. The `reference` environment exports the checkpoint and supplies independent comparison outputs.
+3. The daemon detects the completed installation without restarting. The client resolves the pinned Hugging Face inventory and transfers only the files the daemon requests. The daemon exports to ONNX, qualifies the result on CPU and publishes the local model name.
 
-## Download, qualify and register
+Further models of the same class reuse the environments. Each software release gets its own default directory, so an upgrade can build its workers while retaining the previous version. The base service stays small. SigLIP2 serving uses NumPy, ONNX Runtime, Pillow and Tokenizers. The current Qwen3-VL processor also uses CPU PyTorch, Torchvision and Transformers for its inputs. ONNX Runtime executes Qwen's learned networks. Install FFmpeg and ffprobe on the host for the Qwen video path and its qualification fixtures.
 
-```bash
-socket="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/inferenced-0.4/inference.sock"
-"$base/downloader/bin/hf-infget" --socket "$socket" install google/siglip2-base-patch16-224
-"$base/venv/bin/inference" --socket "$socket" models
-```
+The pinned Qwen source assets total about 4.27 GB. The SigLIP2 source checkpoint is about 1.50 GB. Allow additional disk space for workers, imported source, exported graphs and the sealed model. The Qwen recipe budgets 18 GiB of worker RAM. It accepts up to 1,024 input tokens, up to 128 generated tokens and four sampled video frames. The `qwen` shortcut identifies this particular model. Tool calling and other Qwen architectures need their own qualification.
 
-The downloader checks the service's recipe, target and reference-worker configuration before resolving the immutable Hub inventory. It transfers the assets the daemon requests. The daemon runs preparation offline and publishes the name only after successful CPU qualification. An existing name bound to another package causes a conflict.
+## Recovery and custom installations
 
-Progress and errors include an `import_id`. Reuse that ID with `hf-infget --socket "$socket" status IMPORT_ID` or `hf-infget --socket "$socket" resume IMPORT_ID` after an interrupted transfer or lost connection. If a worker stage fails, correct the cause and resume before the original job deadline. The journal preserves the pin, requested recipe, verified source set and registration key. A fresh `install` starts a new operator request. A successful install releases the source-session slot. The package store retains inputs for recovery and revalidation.
+Use the reported import ID with `hf-infget status IMPORT_ID` or `hf-infget resume IMPORT_ID`. To correct the source of recipe wheels after a failed install, pass `--wheelhouse DIRECTORY` to `resume`. Installation is locked per class. The daemon accepts the pack only after both environments pass their checks. If an existing model name is already bound to a different package, registration reports a conflict.
 
-## Adding a catalog entry
+If the operator sets a custom `recipe_root` in the local service configuration, pass that same absolute directory to `install --recipe-root DIRECTORY`. The standard per-user setup uses the same account and default directory for the downloader and service. Explicitly configured worker environments remain available for operators who manage them directly. After upgrading from a release with built-in recipe implementations, install the matching recipe wheel in those explicit worker environments and revalidate existing packages where requested.
 
-Add a row to `packages/hf-infget/hf_infget/catalog.json` after exercising an exact source commit and task through a compatible daemon recipe. Use `inference recipes` to inspect the recipes installed on a running daemon. Catalog metadata cannot provide preprocessing, an exporter or an execution certificate. A different architecture or unsupported input contract needs a recipe and numerical verification before it can receive an entry.
+## Add a model shortcut
+
+If a checkpoint already fits a class, verify its immutable upstream revision through that class and add a row to `packages/hf-infget/hf_infget/catalog.json`. An alias in that row can share its pack with other entries. An architecture with different preprocessing, graph topology or decoding needs its own implementation and qualification. GitHub hosts the software and catalog. Hugging Face serves the model files. [GitHub Releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases)

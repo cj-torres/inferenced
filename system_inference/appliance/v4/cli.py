@@ -61,7 +61,7 @@ def main(argv=None):
     for obsolete in ('serve','add','update','resume'):
         sub.choices.pop(obsolete,None)
     q=sub.add_parser('register');q.add_argument('prepared_id',nargs='?');q.add_argument('--bundle');q.add_argument('--name',required=True);q.add_argument('--timeout',type=float,default=7200)
-    q=sub.add_parser('prepare');q.add_argument('directory');q.add_argument('--recipe');q.add_argument('--task');q.add_argument('--target',action='append',choices=['cpu','gpu','npu']);q.add_argument('--timeout',type=float,default=7200)
+    q=sub.add_parser('prepare');q.add_argument('directory');q.add_argument('--recipe', help='Installed recipe ID or path to a JSON preparation request');q.add_argument('--task');q.add_argument('--target',action='append',choices=['cpu','gpu','npu']);q.add_argument('--timeout',type=float,default=7200)
     q=sub.add_parser('revalidate');q.add_argument('model');q.add_argument('--device',choices=['cpu','gpu','npu']);q.add_argument('--timeout',type=float,default=7200)
     q=sub.add_parser('preparation');q.add_argument('job_id',nargs='?');q.add_argument('--wait',action='store_true');q.add_argument('--timeout',type=float,default=7200)
     sub.add_parser('recipes')
@@ -78,7 +78,13 @@ def main(argv=None):
                 prepared=transfer_local(packages,args.bundle,key,bundle=True,request={},timeout=args.timeout)['prepared_id'] if args.bundle else args.prepared_id
                 result=api.call('registration.commit',{'prepared_id':prepared,'name':args.name,'name_defaults':{},'expected_name_binding':None,'idempotency_key':key+'.register'},timeout_ms=30000)
             elif args.command=='prepare':
-                request=json.loads(Path(args.recipe).read_text()) if args.recipe else {}
+                from ..recipes import RECIPES
+                request={}
+                if args.recipe:
+                    if args.recipe in {row['recipe'] for row in RECIPES.values()}:
+                        request={'recipe_id': args.recipe}
+                    else:
+                        request=json.loads(Path(args.recipe).read_text())
                 if args.task:request['task']=args.task
                 if args.target:request['targets']=args.target
                 result=transfer_local(packages,args.directory,key,request=request,timeout=args.timeout)

@@ -7,6 +7,40 @@
     "task": "scoring",
     "target": "cpu",
     "name": "siglip2-score",
-    "preparation": "export-onnx-from-source"
+    "preparation": "export-onnx-from-source",
+    "pack": "siglip2",
+    "aliases": [
+      "siglip2"
+    ]
+  },
+  {
+    "repository": "Qwen/Qwen3-VL-2B-Instruct",
+    "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+    "model_class": "Vision-language generation",
+    "recipe_id": "qwen3vl.v1",
+    "task": "generation",
+    "target": "cpu",
+    "name": "qwen3-vl-2b-instruct",
+    "preparation": "export-onnx-from-source",
+    "pack": "qwen3vl",
+    "aliases": [
+      "qwen",
+      "qwen3-vl-2b"
+    ]
+  },
+  {
+    "repository": "openai/whisper-large-v3-turbo",
+    "revision": "41f01f3fe87f28c78e2fbf8b568835947dd65ed9",
+    "model_class": "Speech transcription",
+    "recipe_id": "whisper.v1",
+    "task": "transcription",
+    "target": "cpu",
+    "name": "whisper-large-v3-turbo",
+    "preparation": "export-onnx-from-source",
+    "pack": "whisper",
+    "aliases": [
+      "whisper",
+      "whisper-turbo"
+    ]
   }
 ]

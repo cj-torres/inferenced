@@ -27,3 +27,25 @@ def test_jsonl_records_are_independent_and_identified(tmp_path,monkeypatch,capsy
  assert status==2 and len(seen)==2
  assert [row['record'] for row in rows]==[1,2,3] and [row['ok'] for row in rows]==[True,False,True]
  assert all(value==good for value in seen)
+
+
+def test_prepare_accepts_recipe_id_and_existing_request_file(tmp_path, monkeypatch):
+    from contextlib import nullcontext
+    from system_inference.appliance.v4 import cli as package_cli
+
+    monkeypatch.setattr(package_cli, 'API', lambda *args, **kwargs: nullcontext(object()))
+    monkeypatch.setattr(package_cli, 'Packages', lambda connection: connection)
+    requests = []
+
+    def transfer(packages, directory, key, *, request, timeout):
+        requests.append(request)
+        return {'prepared_id': 'fixture'}
+
+    monkeypatch.setattr(package_cli, 'transfer_local', transfer)
+    args = ['prepare', str(tmp_path), '--task', 'scoring', '--recipe']
+    assert package_cli.main([*args, 'siglip2-pillow.v1']) == 0
+    file = tmp_path / 'request.json'
+    file.write_text(json.dumps({'recipe_id': 'siglip2.v1'}))
+    assert package_cli.main([*args, str(file)]) == 0
+    assert requests == [{'recipe_id': 'siglip2-pillow.v1', 'task': 'scoring'},
+                        {'recipe_id': 'siglip2.v1', 'task': 'scoring'}]

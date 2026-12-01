@@ -7,6 +7,7 @@ from .jobs import PreparationJobs
 from ..jobs import TERMINAL, Jobs, Deduplication
 from ..stages import run
 from ..recipes import RECIPES
+from ..recipe_runtime import PACK_FOR_RECIPE, PACK_VERSION
 
 class Control:
     def __init__(self,api):
@@ -19,13 +20,17 @@ class Control:
         from ...hardware import discover
         devices=discover()
         targets=[kind for kind in ('cpu','gpu','npu') if any(d.kind==kind and d.accessible and (kind=='cpu' or self.api.broker.config.get('device_budgets',{}).get(d.id)) for d in devices)]
-        return {'default_targets':targets,'offline':True,'reference_worker_configured':bool(self.api.options.get('reference_runtime')),
+        installed = self.api.native.runtimes.installed()
+        return {'recipe_packs': {'version':PACK_VERSION, 'installed':installed}, 'default_targets':targets,'offline':True,'reference_worker_configured':bool(self.api.options.get('reference_runtime') or installed),
                 'limits':{'active_sources_per_uid':4,'active_jobs_per_uid':self.jobs.per_uid,'asset_chunk_bytes':131072,'source_bytes_per_uid':self.sources.quota},
                 'active_owned_jobs':sum(j.uid==uid and j.state not in TERMINAL for j in self.jobs.records.values())}
 
     async def dispatch(self,uid,method,p):
         s=self.sources
-        if method=='status':return await self.api.dispatch(uid,method,p)
+        if method=='status':
+            status=await self.api.dispatch(uid,method,p)
+            status['preparation']['recipe_packs']['root']=str(self.api.native.runtimes.root)
+            return status
         if method=='sources.create':
             exact(p,('sources','idempotency_key'),('sources','idempotency_key'));return await asyncio.to_thread(s.create,uid,p['sources'],p['idempotency_key'])
         if method=='sources.inventory.append':
@@ -121,7 +126,11 @@ class Control:
                 exact(p,());return {'jobs':[j.public() for j in self.jobs.records.values() if j.uid==uid]}
             return await self.api.job_method(uid,method.replace('preparation.','job.'),{k:v for k,v in p.items() if k!='idempotency_key'},self.jobs)
         if method=='recipes.list':
-            exact(p,());return {'recipes':[{'kind':k,**{n:v[n] for n in ('recipe','tasks','settings')}} for k,v in RECIPES.items()]}
+            exact(p,())
+            installed=self.api.native.runtimes.installed()
+            return {'recipes':[{'kind':k, 'pack':PACK_FOR_RECIPE.get(v['recipe']),
+                                'reference_worker_configured':bool(self.api.options.get('reference_runtime') or PACK_FOR_RECIPE.get(v['recipe']) in installed),
+                                **{n:v[n] for n in ('recipe','tasks','settings')}} for k,v in RECIPES.items()]}
         raise Fault('UNSUPPORTED_CAPABILITY','This offline control operation is not implemented; no package manager was invoked')
 
     def read_plan(self,uid,token):
@@ -147,7 +156,7 @@ class Control:
 
     async def build(self,uid,plan,job):
         pool=self.api.native;kind=plan['kind'];spec=RECIPES[kind];task=plan['task'];qwen=kind.startswith('qwen-')
-        reference_runtime=self.api.options.get('reference_runtime')
+        generation, serving_runtime, reference_runtime = pool.runtimes.select(spec['recipe'])
         if not reference_runtime:raise Fault('NEEDS_EXPORT','Install/configure an offline export/reference worker runtime')
         root=self.root/'staging'/(job.id+'-attempt-'+str(job.metadata.get('attempt',0)));root.mkdir(parents=True,exist_ok=True,mode=0o700)
         source=self.sources.get(uid,plan['source_set_id']);acquired=root/'acquired';snapshot=acquired/spec['source'].replace('/','--');snapshot.mkdir(parents=True,exist_ok=True)
@@ -164,10 +173,13 @@ class Control:
             origin=plan['sources'][0]['origin']
             atomic_json(snapshot/'acquisition.json',{'version':1,'repository':origin['reference'],'revision':origin['revision'],'files':[{'path':f['path'],'size':f['encoded_bytes'],'sha256':f['sha256']} for f in plan['files']]})
         await asyncio.to_thread(copy_source)
-        exported=root/'exported';fixtures=Path(__file__).resolve().parents[1]/'data/fixtures';reference=root/'reference.json';output=root/'prepared.json'
+        exported=root/'exported';reference=root/'reference.json';output=root/'prepared.json'
+        fixtures = None if kind == 'whisper' else Path(__file__).resolve().parents[1] / 'data/fixtures'
+        fixture_args = ['--fixtures', fixtures] if fixtures is not None else []
+        fixture_dirs = [fixtures] if fixtures is not None else []
         job.phase('REFERENCE')
         await run(pool,job,'system_inference.appliance.reference_qwen' if qwen else 'system_inference.appliance.reference',
-                  (['--task',task] if qwen else [kind])+['--source',snapshot,'--fixtures',fixtures,'--output',reference],runtime=reference_runtime,memory_bytes=(18 if qwen else 10)*1024**3,read_dirs=[fixtures],write_dirs=[root])
+                  (['--task',task] if qwen else [kind])+['--source',snapshot,*fixture_args,'--output',reference],runtime=reference_runtime,memory_bytes=(18 if qwen else 10)*1024**3,read_dirs=fixture_dirs,write_dirs=[root])
         job.phase('EXPORTING')
         siglip = kind in ('siglip2', 'siglip2-pillow')
         module='export_qwen' if qwen else ('export_known' if siglip else 'export_whisper')
@@ -181,16 +193,16 @@ class Control:
             if target=='gpu' and not self.api.broker.config.get('device_budgets',{}).get(d.id):outcomes[target]={'state':'UNAVAILABLE','reason':'No configured device budget'};continue
             job.metadata['validation_device']=target;job.phase('CERTIFYING')
             try:
-                await run(pool,job,'system_inference.appliance.prepare',[kind,'--task',task,'--acquired',acquired,'--artifacts',root/'artifacts','--reference',reference,'--fixtures',fixtures,'--exported',exported,'--device',target,'--output',output],runtime=pool.runtime,memory_bytes=(18 if qwen else 12)*1024**3,read_dirs=[fixtures],write_dirs=[root],device=d if target=='gpu' else None,device_memory_bytes=spec['device_memory_bytes'] if target=='gpu' else 0)
+                await run(pool,job,'system_inference.appliance.prepare',[kind,'--task',task,'--acquired',acquired,'--artifacts',root/'artifacts','--reference',reference,*fixture_args,'--exported',exported,'--device',target,'--output',output],runtime=serving_runtime,memory_bytes=(18 if qwen else 12)*1024**3,read_dirs=fixture_dirs,write_dirs=[root],device=d if target=='gpu' else None,device_memory_bytes=spec['device_memory_bytes'] if target=='gpu' else 0)
                 outcomes[target]={'state':'CERTIFIED'}
             except Fault as error:outcomes[target]={'state':'FAILED','error':error.public()}
         if not output.exists() or plan['require_all_targets'] and any(o['state']!='CERTIFIED' for o in outcomes.values()):raise Fault('NOT_CERTIFIED','Required execution targets did not certify: '+','.join(k for k,v in outcomes.items() if v['state']!='CERTIFIED'))
         model=read(output);model['provenance']=[s['origin'] for s in plan['sources']]
-        self.api.native.builds[model['recipe']]=model['variants'][-1]['execution']['implementation']
+        pool.builds[model['recipe']]=(generation,model['variants'][-1]['execution']['implementation'])
         job.phase('SEALING')
         result=await asyncio.to_thread(self.api.catalogue.store.seal,uid,model)
         record=self.api.catalogue.store.prepared(uid,result['prepared_id'])
-        record['preparation_inputs']={'kind':kind,'task':task,'acquired':str(acquired),'exported':str(exported),'reference':str(reference),'fixtures':str(fixtures),'provenance':model['provenance']}
+        record['preparation_inputs']={'kind':kind,'task':task,'acquired':str(acquired),'exported':str(exported),'reference':str(reference),'fixtures':str(fixtures) if fixtures is not None else None,'provenance':model['provenance']}
         atomic_json(self.root/'prepared'/(record['prepared_id']+'.json'),record)
         return result|{'targets':outcomes}
 
@@ -215,7 +227,7 @@ class Control:
         # bounded ledger and can reject this reservation before spawning.
         largest=max((entries[n['graph']]['encoded_bytes'] for n in manifest['networks'].values()),default=0)
         validation_memory=max(2*1024**3,((4*largest+512*1024**2+1024**2-1)//1024**2)*1024**2)
-        await run(self.api.native,job,'system_inference.appliance.v4.import_worker',['--package',folder,'--output',root/'result.json'],runtime=self.api.native.runtime,memory_bytes=validation_memory,write_dirs=[root])
+        await run(self.api.native,job,'system_inference.appliance.v4.import_worker',['--package',folder,'--output',root/'result.json'],runtime=self.api.native.runtimes.select(manifest['recipe']['id'])[1],memory_bytes=validation_memory,write_dirs=[root])
         result=read(root/'result.json')
         if 'error' in result:raise Fault(**result['error'])
         model=result['model'];variants={}
@@ -237,12 +249,21 @@ class Control:
         inputs=record['preparation_inputs'];kind=inputs['kind'];root=self.root/'staging'/(job.id+'-attempt-'+str(job.metadata.get('attempt',0)));root.mkdir(parents=True,exist_ok=True,mode=0o700)
         from ...hardware import discover
         devices={d.kind:d for d in discover() if d.accessible};outcomes={};output=root/'prepared.json'
+        serving_runtime=self.api.native.runtimes.select(RECIPES[kind]['recipe'])[1]
+        fixtures = inputs.get('fixtures')
+        if kind == 'whisper' and fixtures and not (Path(fixtures) / 'whisper-cases.json').is_file():
+            # Pre-split records may point at an earlier core installation.
+            fixtures = None
+        fixture_args = ['--fixtures', fixtures] if fixtures else []
+        read_dirs = [Path(inputs['acquired']).parent]
+        if fixtures:
+            read_dirs.append(fixtures)
         for target in p['targets']:
             d=devices.get(target)
             if not d or target not in ('cpu','gpu'):outcomes[target]={'state':'UNAVAILABLE'};continue
             job.phase('CERTIFYING')
             try:
-                await run(self.api.native,job,'system_inference.appliance.prepare',[kind,'--task',inputs['task'],'--acquired',inputs['acquired'],'--artifacts',root/'artifacts','--reference',inputs['reference'],'--fixtures',inputs['fixtures'],'--exported',inputs['exported'],'--device',target,'--output',output],runtime=self.api.native.runtime,memory_bytes=(18 if kind.startswith('qwen-') else 12)*1024**3,read_dirs=[Path(inputs['acquired']).parent,inputs['fixtures']],write_dirs=[root],device=d if target=='gpu' else None,device_memory_bytes=RECIPES[kind]['device_memory_bytes'] if target=='gpu' else 0)
+                await run(self.api.native,job,'system_inference.appliance.prepare',[kind,'--task',inputs['task'],'--acquired',inputs['acquired'],'--artifacts',root/'artifacts','--reference',inputs['reference'],*fixture_args,'--exported',inputs['exported'],'--device',target,'--output',output],runtime=serving_runtime,memory_bytes=(18 if kind.startswith('qwen-') else 12)*1024**3,read_dirs=read_dirs,write_dirs=[root],device=d if target=='gpu' else None,device_memory_bytes=RECIPES[kind]['device_memory_bytes'] if target=='gpu' else 0)
                 outcomes[target]={'state':'CERTIFIED'}
             except Fault as error:outcomes[target]={'state':'FAILED','error':error.public()}
         if not output.exists() or p['require_all_targets'] and any(v['state']!='CERTIFIED' for v in outcomes.values()):raise Fault('NOT_CERTIFIED','Requested targets did not revalidate')
