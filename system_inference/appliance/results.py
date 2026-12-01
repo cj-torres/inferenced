@@ -5,6 +5,18 @@ from ..protocol import Fault
 IDENTITY=re.compile(r'^sha256:[0-9a-f]{64}$')
 
 
+def validate_worker_result(value, model, execution_id, request):
+    validate(value, model_id=model['model_id'], execution_id=execution_id, task=request['task'])
+    if request['task'] == 'embedding':
+        contract = model['contract']
+        dimension = contract.get('settings', {}).get('dimension', contract.get('dimension'))
+        if (value['receipt']['vector_space_id'] != model['vector_space_id']
+                or len(value['vectors']) != len(request['input']['items'])
+                or (dimension is not None and dimension != value['dimension'])):
+            raise Fault('PROFILE_MISMATCH', 'Embedding result differs from the requested batch or registered vector space')
+    return value
+
+
 def validate(value,*,model_id=None,execution_id=None,task=None):
     def require(condition):
         if not condition:raise Fault('PROTOCOL_ERROR','Invalid natural-input result')

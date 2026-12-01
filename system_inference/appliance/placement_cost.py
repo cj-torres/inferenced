@@ -1,6 +1,7 @@
 """Conservative, explicit workload scaling of complete reference pipelines."""
 import math
 from .recipes import SIGLIP_RECIPES
+from .text_encoders import IDS as TEXT_ENCODERS
 
 
 def inference_cost(model,variant,workload=None):
@@ -8,6 +9,7 @@ def inference_cost(model,variant,workload=None):
     if not workload:return base
     recipe=model.get('recipe')
     if recipe in SIGLIP_RECIPES:return base*max(1,workload['candidates'] if model['task']=='scoring' else workload['items'])
+    if recipe in TEXT_ENCODERS:return base*max(1,workload['items'])
     if recipe=='whisper.v1':
         seconds=sum(p['seconds'] for p in workload['media'] if p['type']=='audio')
         # Every window runs the fixed encoder. Decoder growth is estimated from

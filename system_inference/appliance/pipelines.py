@@ -9,6 +9,7 @@ import time
 import numpy as np
 from ..backends import backend_for
 from ..protocol import Fault
+from .text_encoders import IDS as TEXT_ENCODERS
 
 
 class Pipeline:
@@ -69,6 +70,7 @@ def normalized(values):
 
 
 PIPELINE_CLASSES = {
+    **dict.fromkeys(TEXT_ENCODERS, 'TextEmbedding'),
     'siglip2.v1': 'SigLIP2',
     'siglip2-pillow.v1': 'SigLIP2Pillow',
     'qwen3vl.v1': 'QwenVL',

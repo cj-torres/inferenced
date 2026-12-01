@@ -17,16 +17,19 @@ def implementation(recipe, *, evidence_directory=None):
     versions = {}
     from .recipe_modules import pack_name
     pack = pack_name(recipe)
-    wheel = 'inferenced-recipe-' + pack
+    wheel = 'inferenced-recipe-' + pack.replace('_', '-')
     package = wheel.replace('-', '_')
     # CPU and GPU wheels export the same module; attest the distribution that actually owns it.
     owners = importlib.metadata.packages_distributions().get('onnxruntime', [])
     providers = [name for name in ('onnxruntime', 'onnxruntime-gpu') if name in owners]
     if len(providers) != 1:
         raise Fault('BACKEND_UNAVAILABLE', 'Install exactly one ONNX Runtime distribution for this recipe')
-    modules = [package, 'numpy', 'onnxruntime', 'PIL', 'tokenizers']
-    distributions = [wheel, 'numpy', providers[0], 'Pillow', 'tokenizers']
-    if recipe != 'siglip2-pillow.v1':
+    modules = [package, 'numpy', 'onnxruntime', 'tokenizers']
+    distributions = [wheel, 'numpy', providers[0], 'tokenizers']
+    if pack != 'text_embedding':
+        modules.append('PIL')
+        distributions.append('Pillow')
+    if recipe != 'siglip2-pillow.v1' and pack != 'text_embedding':
         modules += ['torch', 'transformers']
         distributions += ['torch', 'transformers']
     if recipe in ('siglip2.v1', 'qwen3vl.v1'):

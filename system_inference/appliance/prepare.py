@@ -14,8 +14,8 @@ from ..protocol import Fault
 from .source_receipt import verify_receipt,CONFIG_FILES
 from .catalogue import atomic_json
 from .execution import implementation,check_model
-from .pipelines import create
 from .recipes import RECIPES
+from . import text_encoders
 
 
 def assemble(kind,task,acquired,artifacts,export_override=None):
@@ -31,12 +31,31 @@ def _assemble(kind,task,acquired,artifacts,export_override=None):
     recipe=RECIPES[kind]
     if task not in recipe['tasks']:raise Fault('UNSUPPORTED_OPTION','Task is not supported by the selected recipe')
     source=Path(acquired)/recipe['source'].replace('/','--')
+    if not export_override and not recipe['export']:
+        raise Fault('NEEDS_EXPORT', 'Supply the local ONNX export for this recipe')
     exported=Path(export_override) if export_override else Path(acquired)/recipe['export'].replace('/','--')
     source_receipt=verify_receipt(source);export_receipt=verify_receipt(exported)
-    processor=[f for f in source_receipt['files'] if f['path'] in CONFIG_FILES and f['path'] not in ('README.md','LICENSE')]
+    processor_files=CONFIG_FILES
+    weights=[f for f in source_receipt['files'] if f['path'].endswith('.safetensors')]
+    if kind in text_encoders.KINDS:
+        processor_files=text_encoders.PROCESSOR_FILES
+        assets={f['path']: f for f in source_receipt['files']}
+        if not set(processor_files).issubset(assets) or [f['path'] for f in weights] != ['model.safetensors']:
+            raise Fault('NEEDS_ADAPTER', 'Incomplete sentence-transformer source receipt')
+        if (any(export_receipt[key] != source_receipt[key] for key in ('repository', 'revision'))
+                or (export_receipt.get('exporter') or {}).get('recipe') != kind + '.fp32.v1'
+                or [f['path'] for f in export_receipt['files']] != ['onnx/model.onnx']):
+            raise Fault('PROFILE_MISMATCH', 'ONNX export receipt differs from the selected encoder source or recipe')
+        if kind != text_encoders.encoder_kind(json.loads((source/'config.json').read_text())):
+            raise Fault('NEEDS_ADAPTER','The requested embedding recipe differs from the source encoder')
+        text_encoders.check_layout(kind, *(json.loads((source/path).read_text()) for path in text_encoders.LAYOUT_FILES))
+        text_encoders.check_weights(kind, assets['model.safetensors']['sha256'])
+    processor=[f for f in source_receipt['files'] if f['path'] in processor_files and f['path'] not in ('README.md','LICENSE')]
+    if kind in text_encoders.KINDS:
+        processor.sort(key=lambda f: f['path'])
     contract={'version':2,'task':task,
               'recipe':recipe['recipe'],'settings':recipe['settings'],'processor_assets':processor,
-              'source_networks':[f for f in source_receipt['files'] if f['path'].endswith('.safetensors')]}
+              'source_networks':weights}
     model_id=digest('natural-model-v1',contract)
     target=Path(artifacts)/model_id.split(':')[1];target.mkdir(parents=True,exist_ok=True)
     manifest=[]
@@ -80,12 +99,16 @@ def compare(pipeline, kind, reference, fixtures):
 
 
 def main(argv=None):
+    from .pipelines import create
+
     p=argparse.ArgumentParser();p.add_argument('kind',choices=list(RECIPES));p.add_argument('--task',required=True)
     p.add_argument('--acquired',required=True);p.add_argument('--artifacts',required=True);p.add_argument('--reference',required=True);p.add_argument('--fixtures',help='Override the fixtures packaged for this model class')
     p.add_argument('--device',choices=['cpu','gpu'],required=True);p.add_argument('--output',required=True)
     p.add_argument('--exported')
     args=p.parse_args(argv)
-    if args.fixtures is None and args.kind != 'whisper':
+    if args.device not in RECIPES[args.kind].get('targets', ('cpu','gpu')):
+        p.error('This recipe does not support the requested execution device')
+    if args.fixtures is None and args.kind != 'whisper' and args.kind not in text_encoders.KINDS:
         p.error('--fixtures is required for this model class')
     model=assemble(args.kind,args.task,args.acquired,args.artifacts,args.exported)
     from .onnx_assets import validate as validate_network_assets

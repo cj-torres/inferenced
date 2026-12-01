@@ -5,6 +5,7 @@ from pathlib import Path
 from jsonschema import Draft202012Validator
 from ..protocol import Fault
 from .recipes import SIGLIP_RECIPES
+from .text_encoders import IDS as TEXT_ENCODERS
 
 
 @functools.lru_cache(maxsize=4)
@@ -58,6 +59,9 @@ def model_request(value,model):
     xs=parts(value);recipe=model.get('recipe')
     if 'legacy_profile_id' in model:
         if any(p['type']!='text' for p in xs):raise Fault('UNSUPPORTED_MODALITY','Legacy text profile requires text')
+    elif recipe in TEXT_ENCODERS:
+        if any(len(item['parts']) != 1 or item['parts'][0]['type'] != 'text' for item in value['input']['items']):
+            raise Fault('UNSUPPORTED_MODALITY','The text encoder accepts one text part per item')
     elif recipe in SIGLIP_RECIPES:
         items=value['input'].get('items') or [value['input']['query'],*value['input']['candidates']]
         if any(len(item['parts'])!=1 or item['parts'][0]['type'] not in ('text','image') for item in items):

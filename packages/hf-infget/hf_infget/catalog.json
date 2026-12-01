@@ -42,5 +42,35 @@
       "whisper",
       "whisper-turbo"
     ]
+  },
+  {
+    "repository": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "model_class": "Text embedding",
+    "recipe_id": "minilm-mean.v1",
+    "task": "embedding",
+    "target": "cpu",
+    "name": "all-minilm-l6-v2",
+    "preparation": "export-onnx-from-source",
+    "pack": "text_embedding",
+    "aliases": [
+      "minilm",
+      "all-minilm-l6-v2"
+    ]
+  },
+  {
+    "repository": "BAAI/bge-small-en-v1.5",
+    "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+    "model_class": "Text embedding",
+    "recipe_id": "bge-cls.v1",
+    "task": "embedding",
+    "target": "cpu",
+    "name": "bge-small-en-v1.5",
+    "preparation": "export-onnx-from-source",
+    "pack": "text_embedding",
+    "aliases": [
+      "bge-small",
+      "bge-small-en-v1.5"
+    ]
   }
 ]

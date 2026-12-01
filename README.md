@@ -2,7 +2,7 @@
 
 `inferenced` is a Linux service for registering ONNX models and running jobs over a Unix socket. It keeps models resident between requests, controls which callers may use them, and reports where each job ran.
 
-**Install the daemon once. Choose model support as you go.** In 0.4.2rc2 the base wheel contains the supervisor, registry, protocol and recipe descriptions. The optional `hf-infget` client installs the implementation and dependencies for the model class you request, then prepares and registers the model. Weights stay at their upstream model host until you select a model.
+**Install the daemon once. Choose model support as you go.** In 0.4.2rc3 the base wheel contains the supervisor, registry, protocol and recipe descriptions. The optional `hf-infget` client installs the implementation and dependencies for the model class you request, then prepares and registers the model. Weights stay at their upstream model host until you select a model.
 
 ## Install the service
 
@@ -40,6 +40,10 @@ Install the optional catalog client. From a checkout, build the release's recipe
 | `qwen` | Qwen3-VL-2B-Instruct | Qwen3-VL CPU inference and export environments for text, image and short-video prompts |
 | `siglip2` | Google SigLIP2 base, patch 16, 224 pixels | SigLIP2 image–text scoring environments, with lightweight ONNX Runtime, Pillow and Tokenizers serving |
 | `whisper` | Whisper large-v3-turbo | Whisper CPU transcription and export environments |
+| `minilm` | all-MiniLM-L6-v2 | Text embeddings using attention-mask mean pooling |
+| `bge-small` | BGE-small-en-v1.5 | Text embeddings using the first token, with an instruction for retrieval queries |
+
+The daemon recognizes six distinct recipe IDs, including the legacy SigLIP2 processor. The five catalog checkpoints use four optional recipe wheels. MiniLM and BGE share the text embedding wheel. Install either first, then add the other checkpoint to reuse the same CPU workers. To see how the catalog compares with the most-downloaded public Hub repositories, run `hf-infget top --limit 10`. [Top 10 coverage and next candidates](docs/hub-top-models.md)
 
 A shortcut selects a specific checkpoint, recipe, task and device. Every installation still runs local qualification. Another model using an installed class reuses its environments. Raw tensor clients can install the base `cpu` extra for NumPy and ONNX Runtime.
 
@@ -55,4 +59,4 @@ python -m pip install ./packages/inference-client '.[test]'
 python -m pytest -q
 ```
 
-The GitHub workflow builds and tests the wheels. Pushing a matching version tag such as `v0.4.2rc2` publishes those wheels as release assets after the checks pass. Model weights stay outside Git. [Package lifecycle](specs/0.4/README.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+The GitHub workflow builds and tests the wheels. Pushing a matching version tag such as `v0.4.2rc3` publishes those wheels as release assets after the checks pass. Model weights stay outside Git. [Package lifecycle](specs/0.4/README.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)

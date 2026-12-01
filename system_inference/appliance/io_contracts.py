@@ -2,6 +2,7 @@
 import copy,json
 from pathlib import Path
 from .recipes import SIGLIP_RECIPES
+from .text_encoders import IDS as TEXT_ENCODERS
 
 FORMATS={'text':['utf-8'],'image':['jpeg','png','webp-still'],'audio':['wav-pcm','flac','mp3','ogg-vorbis','ogg-opus','m4a-aac'],'video':['mp4-h264','mov-h264','webm-vp9']}
 
@@ -24,13 +25,13 @@ def describe_io(model):
     schema=json.loads((Path(__file__).parent/'data/natural-request.schema.json').read_text())
     branch=next(x['then']['properties'] for x in schema['allOf'] if x['if']['properties']['task']['const']==task)
     input_schema=copy.deepcopy(branch['input']);input_schema['$defs']=copy.deepcopy(schema['$defs'])
-    modalities=['text'] if 'legacy_profile_id' in model else {**{key: ['text', 'image'] for key in SIGLIP_RECIPES},'whisper.v1':['audio','video'],'qwen3vl.v1':['text','image','video']}.get(recipe,[])
+    modalities=['text'] if 'legacy_profile_id' in model or recipe in TEXT_ENCODERS else {**{key: ['text', 'image'] for key in SIGLIP_RECIPES},'whisper.v1':['audio','video'],'qwen3vl.v1':['text','image','video']}.get(recipe,[])
     choices=[p for p in input_schema['$defs']['part']['oneOf'] if p['properties']['type']['const'] in modalities]
     for p in choices:
         if p['properties']['type']['const']=='video':p['properties']['use']={'const':'audio' if recipe=='whisper.v1' else 'visual'}
     input_schema['$defs']['part']['oneOf']=choices
     options=copy.deepcopy(branch.get('options',obj({})))
-    if 'legacy_profile_id' in model or recipe in SIGLIP_RECIPES:
+    if 'legacy_profile_id' in model or recipe in SIGLIP_RECIPES or recipe in TEXT_ENCODERS:
         # The task schemas keep item definitions inline; constrain all items.
         def constrain(value):
             if isinstance(value,dict):
@@ -41,6 +42,12 @@ def describe_io(model):
         constrain(input_schema)
         notes.append('Exactly one part per item.')
     if recipe in SIGLIP_RECIPES and task=='scoring':notes.append('Compare image queries with text candidates, or text queries with image candidates; same-modality scoring is rejected.')
+    if recipe in TEXT_ENCODERS:
+        settings=contract['settings']
+        options['properties']['purpose']['default']='query'
+        notes.append(f"The tokenizer accepts empty strings and truncates on the right at {settings['max_input_tokens']} tokens including the query prefix and special tokens. The receipt reports truncation for each item.")
+        if settings['query_prefix']:
+            notes.append('Query-purpose inputs use a retrieval instruction. Document inputs are encoded without it.')
     if recipe=='whisper.v1':
         input_schema['properties']['items'].update(minItems=1,maxItems=1)
         notes.append('Exactly one audio item or one video item with use=audio.')
@@ -51,7 +58,8 @@ def describe_io(model):
             options['properties']['max_new_tokens']['maximum']=contract['settings'].get('max_output_tokens',128)
     fields={'task':{'const':task},'receipt':{'type':'object'}}
     if task=='embedding':
-        dim=contract.get('dimension');row={'type':'array','items':{'type':'number'},'minItems':dim or 1,'maxItems':dim or 4096}
+        dim=contract['settings']['dimension'] if recipe in TEXT_ENCODERS else contract.get('dimension')
+        row={'type':'array','items':{'type':'number'},'minItems':dim or 1,'maxItems':dim or 4096}
         fields.update(vectors={'type':'array','items':row,'minItems':1,'maxItems':32},dimension={'const':dim} if dim else {'type':'integer','minimum':1,'maximum':4096})
     elif task=='scoring':fields.update(scores={'type':'array','items':{'type':'number'},'minItems':1,'maxItems':128},higher_is_better={'type':'boolean'},meaning={'type':'string'})
     elif task=='transcription':fields.update(text={'type':'string'},languages={'type':'array','items':{'type':'string'}},truncated={'type':'boolean'})

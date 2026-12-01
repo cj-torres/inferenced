@@ -22,3 +22,16 @@ RECIPES['siglip2-pillow'] = {
     **RECIPES['siglip2'], 'recipe': 'siglip2-pillow.v1',
     'settings': {**RECIPES['siglip2']['settings'], 'image_backend': 'pillow'},
 }
+
+
+for kind, source, pooling, limit, prefix in (
+    ('minilm-mean', 'sentence-transformers/all-MiniLM-L6-v2', 'mean', 256, ''),
+    ('bge-cls', 'BAAI/bge-small-en-v1.5', 'cls', 512, 'Represent this sentence for searching relevant passages: '),
+):
+    RECIPES[kind] = {
+        'source': source, 'export': None, 'recipe': kind + '.v1', 'tasks': ['embedding'],
+        'settings': {'pooling': pooling, 'normalization': 'l2', 'max_input_tokens': limit,
+                     'dimension': 384, 'query_prefix': prefix},
+        'networks': {'model': 'onnx/model.onnx'}, 'targets': ['cpu'],
+        'memory_bytes': 2 * 1024**3, 'device_memory_bytes': 0, 'preparation_memory_bytes': 5 * 1024**3,
+    }

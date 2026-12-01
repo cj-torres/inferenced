@@ -9,6 +9,18 @@ The supervisor and Python client can list models, manage packages and accept req
 | Existing SigLIP packages with Torchvision preprocessing | `siglip2.v1` | Requires its original processor stack and a matching execution certificate. |
 | Speech transcription | `whisper.v1` | Whisper large-v3-turbo encoder and decoder graphs. Audio decoding and feature extraction require their own worker dependencies. |
 | Visual and text embeddings or greedy generation | `qwen3vl.v1` | Separate multi-graph exports for Qwen3-VL-Embedding-2B and Qwen3-VL-2B-Instruct. The recipe specifies the image, video and token limits. |
+| English sentence similarity | `minilm-mean.v1` | all-MiniLM-L6-v2, 384 dimensions, attention-mask mean pooling and L2 normalization. Accepts up to 256 tokens. |
+| English passage retrieval | `bge-cls.v1` | BGE-small-en-v1.5, 384 dimensions, first-token pooling and L2 normalization. Accepts up to 512 tokens including the query instruction. |
+
+## Embed text on CPU
+
+`hf-infget install minilm` and `hf-infget install bge-small` share one optional class wheel. Each checkpoint has its own recipe because pooling, maximum length and query handling affect every result. The class uses ONNX Runtime and Tokenizers for serving. PyTorch and Transformers run in the separate export and reference environment.
+
+For MiniLM, the same text produces the same vector under either purpose. For BGE, use `--purpose query` for a search string and `--purpose document` for the passages you index. The worker prepends the upstream English retrieval instruction only for queries. Both recipes count special tokens toward the limit and truncate longer inputs on the right. The execution record reports which items were truncated. Use one model for both sides of a similarity search. [MiniLM model card](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) · [BGE model card](https://huggingface.co/BAAI/bge-small-en-v1.5)
+
+Each pinned checkpoint was checked on seven groups of inputs totaling 16 vectors, including mixed-length batches, Unicode, both retrieval purposes and text at and beyond the length limit. Token IDs, attention masks and truncation flags matched the reference. The largest absolute coordinate difference between the CPU ONNX output and the native Transformers reference was 2.4 × 10⁻⁷ for MiniLM and 3.9 × 10⁻⁷ for BGE.
+
+A clean daemon installation registered both models through `hf-infget` and returned query and document embeddings through `inference embed`. The second installation reused both worker environments. Its serving environment needed ONNX Runtime, NumPy and Tokenizers for inference.
 
 ## Score an image on CPU
 

@@ -9,8 +9,10 @@ from inference_client.packages import default_recipe_root
 
 from ..protocol import Fault
 
-PACK_VERSION = '0.4.2rc2'
-PACK_FOR_RECIPE = {'siglip2-pillow.v1': 'siglip2', 'qwen3vl.v1': 'qwen3vl', 'whisper.v1': 'whisper'}
+from .text_encoders import IDS as TEXT_ENCODERS
+
+PACK_VERSION = '0.4.2rc3'
+PACK_FOR_RECIPE = {**dict.fromkeys(TEXT_ENCODERS, 'text_embedding'), 'siglip2-pillow.v1': 'siglip2', 'qwen3vl.v1': 'qwen3vl', 'whisper.v1': 'whisper'}
 
 
 def private_path(path, *, directory=False):
@@ -94,11 +96,11 @@ class RecipeRuntimes:
         return None, self.default, self.reference
 
     def installed(self):
-        available = []
+        available = set()
         for recipe, pack in PACK_FOR_RECIPE.items():
             try:
                 if self._managed(recipe) is not None:
-                    available.append(pack)
+                    available.add(pack)
             except Fault:
                 # An unusable installation can be repaired through the installer.
                 continue

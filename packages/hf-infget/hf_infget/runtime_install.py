@@ -16,8 +16,8 @@ from urllib.request import Request, urlopen
 from inference_client import Fault
 
 
-VERSION = "0.4.2rc2"
-PACKS = {"siglip2", "qwen3vl", "whisper"}
+VERSION = "0.4.2rc3"
+PACKS = {"siglip2", "qwen3vl", "whisper", "text_embedding"}
 REPOSITORY = "cj-torres/inferenced"
 MAX_WHEEL_BYTES = 32 * 1024**2
 
@@ -95,26 +95,32 @@ def run(command, failure):
         raise Fault("RECIPE_UNAVAILABLE", failure)
 
 
+def role_modules(pack, role):
+    modules = ["numpy", "onnx"]
+    if pack != "text_embedding":
+        modules.append("PIL.Image")
+    if role == "serve":
+        modules.extend(["onnxruntime", "tokenizers", "jsonschema"])
+    if role == "reference" or pack in {"qwen3vl", "whisper"}:
+        modules.extend(["torch", "transformers"])
+    if pack == "qwen3vl" or (role == "reference" and pack != "text_embedding"):
+        modules.append("torchvision")
+    if role == "reference" and pack != "text_embedding":
+        modules.append("onnxscript")
+    if pack == "whisper":
+        modules.extend(["scipy", "soundfile"])
+    return modules
+
+
 ROLE_PROBE = """
 import importlib, importlib.metadata as metadata, importlib.util, sys
-pack, role, version = sys.argv[1:]
+pack, role, version, *modules = sys.argv[1:]
 distribution = metadata.distribution('inferenced-recipe-' + pack)
 assert distribution.version == version and role in distribution.metadata.get_all('Provides-Extra', [])
 package = 'inferenced_recipe_' + pack
 assert importlib.util.find_spec(package)
 for name in (('pipeline',) if role == 'serve' else ('reference', 'export')):
     assert importlib.util.find_spec(package + '.' + name)
-modules = ['numpy', 'onnx', 'PIL.Image']
-if role == 'serve':
-    modules += ['onnxruntime', 'tokenizers', 'jsonschema']
-if role == 'reference' or pack != 'siglip2':
-    modules += ['torch', 'transformers']
-    if role == 'reference' or pack == 'qwen3vl':
-        modules += ['torchvision']
-    if role == 'reference':
-        modules += ['onnxscript']
-    if pack == 'whisper':
-        modules += ['scipy', 'soundfile']
 for name in modules:
     importlib.import_module(name)
 if 'torch' in modules:
@@ -126,7 +132,7 @@ if role == 'serve':
 
 def provision(pack, directory, wheel, wheelhouse):
     offline = os.environ.get("PIP_NO_INDEX", "").strip().lower() in {"1", "true", "yes", "on"}
-    if pack != "siglip2" and any(not os.access("/usr/bin/" + program, os.X_OK) for program in ("ffmpeg", "ffprobe")):
+    if pack in {"qwen3vl", "whisper"} and any(not os.access("/usr/bin/" + program, os.X_OK) for program in ("ffmpeg", "ffprobe")):
         raise Fault("RECIPE_UNAVAILABLE", "This media recipe requires ffmpeg and ffprobe in /usr/bin")
     for role in ("serve", "reference"):
         runtime = directory / role
@@ -137,10 +143,11 @@ def provision(pack, directory, wheel, wheelhouse):
         # venv even when that worker's base Python omits ensurepip.
         pip = [sys.executable, "-I", "-m", "pip", "--isolated", "--python", str(python)]
         requirements = [f"{wheel}[{role}]"]
-        cpu_torch = role == "reference" or pack != "siglip2"
+        modules = role_modules(pack, role)
+        cpu_torch = "torch" in modules
         if cpu_torch:
             requirements.append("torch==2.11.0+cpu")
-            if role == "reference" or pack == "qwen3vl":
+            if "torchvision" in modules:
                 requirements.append("torchvision==0.26.0+cpu")
         locations = ["--no-index"] if offline else ["--index-url", "https://pypi.org/simple"]
         if cpu_torch and not offline:
@@ -151,7 +158,7 @@ def provision(pack, directory, wheel, wheelhouse):
              *locations, *requirements],
             f"Could not install {pack} {role} wheels. Check wheel availability for this Python and platform, disk space and index access")
         run([*pip, "check"], f"The {pack} {role} wheel dependencies are inconsistent")
-        run([python, "-I", "-c", ROLE_PROBE, pack, role, VERSION],
+        run([python, "-I", "-c", ROLE_PROBE, pack, role, VERSION, *modules],
             f"The {pack} {role} interpreter could not load the matching recipe and CPU dependencies")
 
 

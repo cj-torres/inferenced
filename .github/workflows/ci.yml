@@ -26,8 +26,17 @@ jobs:
           python -m venv "$RUNNER_TEMP/core"
           "$RUNNER_TEMP/core/bin/pip" install "$RUNNER_TEMP"/wheels/inference_client-*.whl "$RUNNER_TEMP"/wheels/inferenced-*.whl 'pytest==8.4.2'
           "$RUNNER_TEMP/core/bin/pip" check
-          "$RUNNER_TEMP/core/bin/python" -I -c 'from importlib.util import find_spec; assert all(find_spec("inferenced_recipe_" + family) is None for family in ("siglip2", "qwen3vl", "whisper"))'
+          "$RUNNER_TEMP/core/bin/python" -I -c 'from importlib.util import find_spec; assert all(find_spec("inferenced_recipe_" + family) is None for family in ("siglip2", "qwen3vl", "whisper", "text_embedding"))'
           "$RUNNER_TEMP/core/bin/python" -I -m pytest -q "$GITHUB_WORKSPACE/tests"
+      - name: Test the text embedding wheel in an isolated serving environment
+        working-directory: ${{ runner.temp }}
+        run: |
+          python -m venv "$RUNNER_TEMP/text"
+          pack=("$RUNNER_TEMP"/wheels/inferenced_recipe_text_embedding-*.whl)
+          "$RUNNER_TEMP/text/bin/pip" install "$RUNNER_TEMP"/wheels/inference_client-*.whl "$RUNNER_TEMP"/wheels/inferenced-*.whl "${pack[0]}[serve]" 'pytest==8.4.2'
+          "$RUNNER_TEMP/text/bin/pip" check
+          "$RUNNER_TEMP/text/bin/python" -I -c 'from importlib.util import find_spec; assert all(find_spec(mod) is None for mod in ("torch", "torchvision", "transformers", "PIL"))'
+          "$RUNNER_TEMP/text/bin/python" -I -m pytest -q "$GITHUB_WORKSPACE/tests/test_text_embedding_worker.py" "$GITHUB_WORKSPACE/tests/test_text_embedding_planning.py"
       - name: Test CPU vision and an affine ONNX graph
         working-directory: ${{ runner.temp }}
         run: |
@@ -64,7 +73,7 @@ jobs:
           "$RUNNER_TEMP/downloader/bin/pip" install "$RUNNER_TEMP"/wheels/inference_client-*.whl "$RUNNER_TEMP"/wheels/hf_infget-*.whl 'pytest==8.4.2'
           "$RUNNER_TEMP/downloader/bin/pip" check
           "$RUNNER_TEMP/downloader/bin/hf-infget" --help
-          "$RUNNER_TEMP/downloader/bin/python" -I -m pytest -q "$GITHUB_WORKSPACE/tests/test_hf_catalog.py" "$GITHUB_WORKSPACE/tests/test_recipe_install.py"
+          "$RUNNER_TEMP/downloader/bin/python" -I -m pytest -q "$GITHUB_WORKSPACE/tests/test_hf_catalog.py" "$GITHUB_WORKSPACE/tests/test_hf_top.py" "$GITHUB_WORKSPACE/tests/test_recipe_install.py"
 
       - name: Keep the tested wheels for the tagged release
         if: startsWith(github.ref, 'refs/tags/v')
@@ -95,7 +104,7 @@ jobs:
           import email, os, zipfile
           from pathlib import Path
           expected = {"inferenced", "inference-client", "hf-infget", "inferenced-recipe-siglip2",
-                      "inferenced-recipe-qwen3vl", "inferenced-recipe-whisper"}
+                      "inferenced-recipe-qwen3vl", "inferenced-recipe-whisper", "inferenced-recipe-text-embedding"}
           found = set()
           for path in Path("wheels").glob("*.whl"):
               with zipfile.ZipFile(path) as wheel:

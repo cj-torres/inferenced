@@ -7,6 +7,7 @@ from .jobs import PreparationJobs
 from ..jobs import TERMINAL, Jobs, Deduplication
 from ..stages import run
 from ..recipes import RECIPES
+from ..text_encoders import KINDS as TEXT_ENCODERS
 from ..recipe_runtime import PACK_FOR_RECIPE, PACK_VERSION
 
 class Control:
@@ -174,26 +175,38 @@ class Control:
             atomic_json(snapshot/'acquisition.json',{'version':1,'repository':origin['reference'],'revision':origin['revision'],'files':[{'path':f['path'],'size':f['encoded_bytes'],'sha256':f['sha256']} for f in plan['files']]})
         await asyncio.to_thread(copy_source)
         exported=root/'exported';reference=root/'reference.json';output=root/'prepared.json'
-        fixtures = None if kind == 'whisper' else Path(__file__).resolve().parents[1] / 'data/fixtures'
+        fixtures = None if kind == 'whisper' or kind in TEXT_ENCODERS else Path(__file__).resolve().parents[1] / 'data/fixtures'
         fixture_args = ['--fixtures', fixtures] if fixtures is not None else []
         fixture_dirs = [fixtures] if fixtures is not None else []
         job.phase('REFERENCE')
         await run(pool,job,'system_inference.appliance.reference_qwen' if qwen else 'system_inference.appliance.reference',
-                  (['--task',task] if qwen else [kind])+['--source',snapshot,*fixture_args,'--output',reference],runtime=reference_runtime,memory_bytes=(18 if qwen else 10)*1024**3,read_dirs=fixture_dirs,write_dirs=[root])
+                  (['--task',task] if qwen else [kind])+['--source',snapshot,*fixture_args,'--output',reference],runtime=reference_runtime,memory_bytes=spec.get('preparation_memory_bytes', (18 if qwen else 10)*1024**3),read_dirs=fixture_dirs,write_dirs=[root])
         job.phase('EXPORTING')
         siglip = kind in ('siglip2', 'siglip2-pillow')
-        module='export_qwen' if qwen else ('export_known' if siglip else 'export_whisper')
-        await run(pool,job,'system_inference.appliance.'+module,(['siglip2'] if siglip else (['--task',task] if qwen else []))+['--source',snapshot,'--output',exported],runtime=reference_runtime,memory_bytes=(18 if qwen else 14)*1024**3,write_dirs=[root])
+        if kind in TEXT_ENCODERS:
+            export_module = 'inferenced_recipe_text_embedding.export'
+            export_args = [kind]
+        elif qwen:
+            export_module = 'system_inference.appliance.export_qwen'
+            export_args = ['--task', task]
+        elif siglip:
+            export_module = 'system_inference.appliance.export_known'
+            export_args = ['siglip2']
+        else:
+            export_module = 'system_inference.appliance.export_whisper'
+            export_args = []
+        await run(pool,job,export_module,[*export_args,'--source',snapshot,'--output',exported],
+                  runtime=reference_runtime,memory_bytes=spec.get('preparation_memory_bytes', (18 if qwen else 14)*1024**3),write_dirs=[root])
         from ...hardware import discover
         devices={d.kind:d for d in discover() if d.accessible};outcomes={}
         for target in plan['targets']:
             d=devices.get(target)
-            if not d or target not in ('cpu','gpu'):
+            if not d or target not in spec.get('targets', ('cpu','gpu')):
                 outcomes[target]={'state':'UNAVAILABLE'};continue
             if target=='gpu' and not self.api.broker.config.get('device_budgets',{}).get(d.id):outcomes[target]={'state':'UNAVAILABLE','reason':'No configured device budget'};continue
             job.metadata['validation_device']=target;job.phase('CERTIFYING')
             try:
-                await run(pool,job,'system_inference.appliance.prepare',[kind,'--task',task,'--acquired',acquired,'--artifacts',root/'artifacts','--reference',reference,*fixture_args,'--exported',exported,'--device',target,'--output',output],runtime=serving_runtime,memory_bytes=(18 if qwen else 12)*1024**3,read_dirs=fixture_dirs,write_dirs=[root],device=d if target=='gpu' else None,device_memory_bytes=spec['device_memory_bytes'] if target=='gpu' else 0)
+                await run(pool,job,'system_inference.appliance.prepare',[kind,'--task',task,'--acquired',acquired,'--artifacts',root/'artifacts','--reference',reference,*fixture_args,'--exported',exported,'--device',target,'--output',output],runtime=serving_runtime,memory_bytes=spec.get('preparation_memory_bytes', (18 if qwen else 12)*1024**3),read_dirs=fixture_dirs,write_dirs=[root],device=d if target=='gpu' else None,device_memory_bytes=spec['device_memory_bytes'] if target=='gpu' else 0)
                 outcomes[target]={'state':'CERTIFIED'}
             except Fault as error:outcomes[target]={'state':'FAILED','error':error.public()}
         if not output.exists() or plan['require_all_targets'] and any(o['state']!='CERTIFIED' for o in outcomes.values()):raise Fault('NOT_CERTIFIED','Required execution targets did not certify: '+','.join(k for k,v in outcomes.items() if v['state']!='CERTIFIED'))
@@ -249,7 +262,8 @@ class Control:
         inputs=record['preparation_inputs'];kind=inputs['kind'];root=self.root/'staging'/(job.id+'-attempt-'+str(job.metadata.get('attempt',0)));root.mkdir(parents=True,exist_ok=True,mode=0o700)
         from ...hardware import discover
         devices={d.kind:d for d in discover() if d.accessible};outcomes={};output=root/'prepared.json'
-        serving_runtime=self.api.native.runtimes.select(RECIPES[kind]['recipe'])[1]
+        spec=RECIPES[kind]
+        serving_runtime=self.api.native.runtimes.select(spec['recipe'])[1]
         fixtures = inputs.get('fixtures')
         if kind == 'whisper' and fixtures and not (Path(fixtures) / 'whisper-cases.json').is_file():
             # Pre-split records may point at an earlier core installation.
@@ -260,10 +274,10 @@ class Control:
             read_dirs.append(fixtures)
         for target in p['targets']:
             d=devices.get(target)
-            if not d or target not in ('cpu','gpu'):outcomes[target]={'state':'UNAVAILABLE'};continue
+            if not d or target not in spec.get('targets', ('cpu','gpu')):outcomes[target]={'state':'UNAVAILABLE'};continue
             job.phase('CERTIFYING')
             try:
-                await run(self.api.native,job,'system_inference.appliance.prepare',[kind,'--task',inputs['task'],'--acquired',inputs['acquired'],'--artifacts',root/'artifacts','--reference',inputs['reference'],*fixture_args,'--exported',inputs['exported'],'--device',target,'--output',output],runtime=serving_runtime,memory_bytes=(18 if kind.startswith('qwen-') else 12)*1024**3,read_dirs=read_dirs,write_dirs=[root],device=d if target=='gpu' else None,device_memory_bytes=RECIPES[kind]['device_memory_bytes'] if target=='gpu' else 0)
+                await run(self.api.native,job,'system_inference.appliance.prepare',[kind,'--task',inputs['task'],'--acquired',inputs['acquired'],'--artifacts',root/'artifacts','--reference',inputs['reference'],*fixture_args,'--exported',inputs['exported'],'--device',target,'--output',output],runtime=serving_runtime,memory_bytes=spec.get('preparation_memory_bytes', (18 if kind.startswith('qwen-') else 12)*1024**3),read_dirs=read_dirs,write_dirs=[root],device=d if target=='gpu' else None,device_memory_bytes=RECIPES[kind]['device_memory_bytes'] if target=='gpu' else 0)
                 outcomes[target]={'state':'CERTIFIED'}
             except Fault as error:outcomes[target]={'state':'FAILED','error':error.public()}
         if not output.exists() or p['require_all_targets'] and any(v['state']!='CERTIFIED' for v in outcomes.values()):raise Fault('NOT_CERTIFIED','Requested targets did not revalidate')

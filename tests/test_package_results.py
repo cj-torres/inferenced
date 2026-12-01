@@ -1,6 +1,6 @@
 import copy
 import pytest
-from system_inference.appliance.results import validate
+from system_inference.appliance.results import validate, validate_worker_result
 from system_inference.protocol import Fault
 
 MID='sha256:'+'a'*64
@@ -22,3 +22,16 @@ def test_result_and_timed_segments():
  value={'task':'transcription','text':'words','truncated':False,'languages':['en'],'segments':[{'start_seconds':0,'end_seconds':1,'text':'words'}],'receipt':BASE['receipt']}
  validate(value);value['segments'].append({'start_seconds':.5,'end_seconds':2,'text':'overlap'})
  with pytest.raises(Fault):validate(value)
+
+
+def test_worker_embedding_result_matches_the_registered_space_and_ordered_batch():
+    model = {'model_id': MID, 'vector_space_id': BASE['receipt']['vector_space_id'],
+             'contract': {'settings': {'dimension': 2}}}
+    request = {'task':'embedding', 'input':{'items':[{}, {}]}}
+    valid = {**BASE, 'vectors': [[1., 0.], [0., 1.]]}
+    eid = BASE['receipt']['execution_id']
+    assert validate_worker_result(valid, model, eid, request) == valid
+    for change in ({'vectors':[[1., 0.]]}, {'dimension':1, 'vectors':[[1.],[1.]]},
+                   {'receipt':{**BASE['receipt'], 'vector_space_id':MID}}):
+        with pytest.raises(Fault, match='registered vector space'):
+            validate_worker_result({**valid, **change}, model, eid, request)

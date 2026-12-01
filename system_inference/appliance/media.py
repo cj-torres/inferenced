@@ -10,11 +10,8 @@ import subprocess
 import time
 import warnings
 import numpy as np
-from PIL import Image, ImageOps
 from ..protocol import Fault
 
-Image.MAX_IMAGE_PIXELS = 32_000_000
-warnings.simplefilter('error', Image.DecompressionBombWarning)
 CODECS = {'audio': {'pcm_s16le','pcm_s24le','pcm_s32le','pcm_f32le','pcm_f64le','pcm_u8','flac','mp3','vorbis','opus','aac'},
           'video': {'h264','vp9'}}
 FORMATS = {'wav','flac','mp3','ogg','mov','mp4','m4a','3gp','3g2','mj2','matroska','webm'}
@@ -90,6 +87,10 @@ def probe(path, context):
 
 
 def image(path, context):
+    from PIL import Image, ImageOps
+
+    Image.MAX_IMAGE_PIXELS = 32_000_000
+    warnings.simplefilter('error', Image.DecompressionBombWarning)
     context.check()
     try:
         with Image.open(path) as source:
@@ -144,6 +145,8 @@ def audio(path, context, *, sample_rate=16000, time_range=None, track=None):
 
 
 def video(path, context, *, frames=4, time_range=None, stream_index=None):
+    from PIL import Image
+
     metadata = probe(path, context)
     if metadata['duration'] > 60 or not 1 <= frames <= 32:
         raise Fault('INPUT_LIMIT', 'Video exceeds its duration/frame budget')

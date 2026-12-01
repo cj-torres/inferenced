@@ -46,6 +46,8 @@ def parser():
     p.add_argument('--socket');p.add_argument('--state-dir');p.add_argument('--cache-dir');p.add_argument('--json',action='store_true')
     sub=p.add_subparsers(dest='command',required=True)
     sub.add_parser('catalog', help='List packaged model IDs and ONNX recipes, offline')
+    top = sub.add_parser('top', help='Rank public Hub models by 30-day downloads and check their catalog coverage')
+    top.add_argument('--limit', type=int, default=10, metavar='K', help='Number of model repositories (default 10)')
     install = sub.add_parser('install', help='Prepare and register a pinned catalog model')
     install.add_argument('repository', metavar='MODEL', help='Catalog alias or full Hugging Face repository ID')
     install.add_argument('--timeout', type=float, default=7200)
@@ -192,6 +194,10 @@ def run(args,journal,path):
 def main(argv=None):
     args=parser().parse_args(argv);root=Path(args.state_dir or os.environ.get('XDG_STATE_HOME',str(Path.home()/'.local/state')))/'hf-infget'
     try:
+        if args.command == 'top':
+            from .top import top_models
+            print(json.dumps(top_models(args.limit, catalog()), indent=2))
+            return 0
         if args.command == 'catalog':
             print(json.dumps({'models': catalog()}, indent=2))
             return 0

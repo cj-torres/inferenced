@@ -130,3 +130,12 @@ def test_github_release_integrity(tmp_path, monkeypatch):
     asset["digest"] = "sha256:" + "0" * 64
     with pytest.raises(install.Fault, match="does not match"):
         install.github_wheel("siglip2", tmp_path)
+
+
+def test_text_workers_only_probe_dependencies_for_their_role():
+    serving = set(install.role_modules("text_embedding", "serve"))
+    reference = set(install.role_modules("text_embedding", "reference"))
+    assert {"onnxruntime", "tokenizers", "jsonschema"} <= serving
+    assert {"torch", "transformers"} <= reference
+    assert not {"torch", "transformers"}.intersection(serving)
+    assert not {"PIL.Image", "torchvision", "onnxscript", "soundfile"}.intersection(serving | reference)

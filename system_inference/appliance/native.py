@@ -88,8 +88,8 @@ class NativeWorker(Worker):
                     result=reply['data'];receipt=result.get('receipt',{})
                     if receipt.get('model_id')!=self.model['model_id'] or receipt.get('execution_id')!=self.variant['execution']['execution_id']:
                         raise Fault('PROFILE_MISMATCH','Worker result belongs to another execution')
-                    from .results import validate as validate_result
-                    validate_result(result,model_id=self.model['model_id'],execution_id=self.variant['execution']['execution_id'],task=value['task'])
+                    from .results import validate_worker_result
+                    validate_worker_result(result,self.model,self.variant['execution']['execution_id'],value)
                     receipt['catalogue_generation']=self.pool.api.catalogue.generation
                     return result
                 except asyncio.CancelledError:
