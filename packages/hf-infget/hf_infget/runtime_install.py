@@ -16,7 +16,7 @@ from urllib.request import Request, urlopen
 from inference_client import Fault
 
 
-VERSION = "0.4.2rc5"
+VERSION = "0.4.2rc6"
 PACKS = {"siglip2", "qwen3vl", "whisper", "text_embedding", "gte_embedding", "faster_whisper", "masked_lm", "causal_lm", "clap", "ctc_asr", "florence2"}
 # GTE's native backbone requires a newer Transformers release. Its dedicated
 # runtime installs a different reference extra from the same first-party wheel.

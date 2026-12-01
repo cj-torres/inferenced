@@ -4,10 +4,10 @@ Use a Linux system with Python 3.12 or later, Python virtual environments, Bubbl
 
 ## Install from GitHub Release wheels
 
-For the 0.4.2rc5 release, obtain `inference_client-0.4.2rc5-py3-none-any.whl` and `inferenced-0.4.2rc5-py3-none-any.whl` in the same directory. Add `hf_infget-0.4.2rc5-py3-none-any.whl` if you want the model shortcuts. With GitHub CLI, the following command downloads those three files once the tag has been published.
+For the 0.4.2rc6 release, obtain `inference_client-0.4.2rc6-py3-none-any.whl` and `inferenced-0.4.2rc6-py3-none-any.whl` in the same directory. Add `hf_infget-0.4.2rc6-py3-none-any.whl` if you want the model shortcuts. With GitHub CLI, the following command downloads those three files once the tag has been published.
 
 ```sh
-gh release download v0.4.2rc5 --repo cj-torres/inferenced --dir wheels \
+gh release download v0.4.2rc6 --repo cj-torres/inferenced --dir wheels \
   --pattern 'inference_client-*.whl' --pattern 'inferenced-*.whl' --pattern 'hf_infget-*.whl'
 venv="$HOME/.local/share/inferenced/venv"
 python3 -m venv "$venv"

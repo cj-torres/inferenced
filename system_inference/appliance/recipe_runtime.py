@@ -16,7 +16,7 @@ from .causal_lm import IDS as CAUSAL_LMS
 from .masked_lm import IDS as MASKED_LMS
 from .text_encoders import IDS as TEXT_ENCODERS
 
-PACK_VERSION = '0.4.2rc5'
+PACK_VERSION = '0.4.2rc6'
 PACK_FOR_RECIPE = {**dict.fromkeys(ctc_asr.IDS, 'ctc_asr'), florence.ID: 'florence2', clap.ID: 'clap', **dict.fromkeys((*visual_models.IDS,*visual_models.IMAGE_IDS), 'siglip2'), **dict.fromkeys(CAUSAL_LMS, 'causal_lm'), **dict.fromkeys(MASKED_LMS, 'masked_lm'), **dict.fromkeys((*TEXT_ENCODERS, *text_rerankers.IDS), 'text_embedding'), 'siglip2-pillow.v1': 'siglip2', 'qwen3vl.v1': 'qwen3vl', 'whisper.v1': 'whisper'}
 PACK_FOR_RECIPE[whisper_models.CT2_ID] = 'faster_whisper'
 PACK_FOR_RECIPE['gte-multilingual-base.v1'] = 'gte_embedding'

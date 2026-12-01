@@ -13,7 +13,19 @@ The result identifies the model revision, recipe ID, tokenizer, logical network,
 
 The `sentence-transformer.v1` family reads the ordered Transformer and Pooling modules and the optional Normalize stage from `modules.json`. The pooling configuration selects either attention-mask-weighted mean pooling or the first token (CLS). The transformer and pooling configs must agree on the output dimension. The sequence and tokenizer configs must accommodate the declared token limit. The parser supports the pinned WordPiece and Unigram tokenizer representations and requires right padding and truncation. [Sentence Transformers model format](https://sbert.net/docs/sentence_transformer/usage/custom_models.html)
 
-The release includes 11 qualified checkpoints in this family. They cover the original MiniLM-L6, MPNet-base, two multilingual paraphrase models, the small, base and large English BGE v1.5 and multilingual E5 series, and GTE-small. E5's `query: ` and `passage: ` prefixes come from its reviewed retrieval policy. English BGE uses a query instruction. The two multilingual paraphrase checkpoints use an explicit L2-normalization override for the daemon's qualified unit-vector output.
+The release includes 16 qualified checkpoints in this family. They cover the original MiniLM-L6, MPNet-base, two multilingual paraphrase models, the small, base and large English BGE v1.5 and multilingual E5 series, and GTE-small. E5's `query: ` and `passage: ` prefixes come from its reviewed retrieval policy. English BGE uses a query instruction. The two multilingual paraphrase checkpoints use an explicit L2-normalization override for the daemon's qualified unit-vector output. The additional native-certified checkpoints are all-MiniLM-L12-v2, E5-base-v2, multi-qa-MiniLM-L6-cos-v1 and the paraphrase MiniLM L3 and L6 models.
+
+## Generate a new profile draft
+
+`draft-embedding` generates the profile and catalog data for a compatible Hub snapshot with `onnx/model.onnx`. It downloads and checks the small model and tokenizer files and records the graph and native weight SHA-256s from the pinned inventory. For a new model, select the retrieval policy verified for its use. To see the output for a published catalog pin, use:
+
+```sh
+hf-infget draft-embedding sentence-transformers/all-MiniLM-L12-v2 \
+  --revision a50ef00143b4d5391434df20ae11632588ac25be \
+  --name all-minilm-l12-v2 --prompts plain --normalize-output
+```
+
+The draft can be tested using the included profile and shortcut in a development build. Add the generated metadata inventory and the independent CPU receipt to the released shortcut after local qualification succeeds.
 
 ## Extending the family
 

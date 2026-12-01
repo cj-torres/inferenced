@@ -3,10 +3,11 @@ requires = ["setuptools>=80"]
 build-backend = "setuptools.build_meta"
 [project]
 name = "hf-infget"
-version = "0.4.2rc5"
+version = "0.4.2rc6"
 requires-python = ">=3.12"
-dependencies = ["inference-client==0.4.2rc5", "huggingface-hub==1.30.0", "pip>=22.3"]
+dependencies = ["inference-client==0.4.2rc6", "huggingface-hub==1.30.0", "pip>=22.3"]
 [project.optional-dependencies]
+text-input = ["tokenizers==0.22.2"]
 z-image-build = ["onnx==1.19.0", "onnxruntime==1.29.0", "numpy>=1.26,<3", "tokenizers==0.22.2"]
 z-image = ["onnxruntime-gpu[cuda,cudnn]==1.30.0", "numpy>=1.26,<3", "tokenizers==0.22.2", "Pillow==12.1.0"]
 qwen-tts = ["numpy>=1.26,<3", "onnx==1.19.0", "onnxruntime==1.29.0", "tokenizers==0.22.2"]

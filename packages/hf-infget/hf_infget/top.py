@@ -5,7 +5,7 @@ import re
 from inference_client import Fault
 
 
-def ranked_hub_models():
+def ranked_hub_models(*, extra_fields=(), model_filter=None):
     from httpx import HTTPError
     from huggingface_hub import HfApi
 
@@ -13,22 +13,20 @@ def ranked_hub_models():
     try:
         # The SDK follows pagination lazily. Leave ties at the cutoff visible
         # so that the choice of repositories is independent of Hub tie order.
-        yield from api.list_models(sort="downloads", expand=["downloads", "sha", "pipeline_tag"])
+        filters = {"filter": model_filter} if model_filter else {}
+        yield from api.list_models(sort="downloads", **filters,
+                                   expand=["downloads", "sha", "pipeline_tag", *extra_fields])
     except (HTTPError, OSError) as error:
         raise Fault("HUB_UNAVAILABLE", "Could not retrieve the public Hugging Face model ranking", True) from error
 
 
-def top_models(limit, catalog):
+def select_ranked(models, limit):
     if type(limit) is not int or limit < 1:
         raise Fault("PROTOCOL_ERROR", "--limit must be a positive integer")
-    pins = {}
-    for entry in catalog:
-        pins.setdefault(entry["repository"], []).append(entry)
-
     selected = []
     seen = set()
     previous = None
-    for model in ranked_hub_models():
+    for model in models:
         count = model.downloads
         if type(count) is not int or count < 0:
             raise Fault("HUB_METADATA_ERROR", "A ranked model has an invalid download count")
@@ -45,8 +43,17 @@ def top_models(limit, catalog):
         selected.append(model)
         previous = count
 
+    return sorted(selected, key=lambda m: (-m.downloads, m.id))[:limit]
+
+
+def top_models(limit, catalog):
+    if type(limit) is not int or limit < 1:
+        raise Fault("PROTOCOL_ERROR", "--limit must be a positive integer")
+    pins = {}
+    for entry in catalog:
+        pins.setdefault(entry["repository"], []).append(entry)
     rows = []
-    for rank, model in enumerate(sorted(selected, key=lambda m: (-m.downloads, m.id))[:limit], start=1):
+    for rank, model in enumerate(select_ranked(ranked_hub_models(), limit), start=1):
         candidates = pins.get(model.id, [])
         exact = [entry for entry in candidates if entry["revision"] == model.sha]
         if exact:

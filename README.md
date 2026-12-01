@@ -2,7 +2,7 @@
 
 `inferenced` is a Linux service for registering ONNX models and running jobs over a Unix socket. It keeps models resident between requests, controls which callers may use them, and reports where each job ran.
 
-**Install the daemon once. Choose model support as you go.** In 0.4.2rc5 the base wheel contains the supervisor, registry, protocol and recipe descriptions. The optional `hf-infget` client installs the implementation and dependencies for the model class you request, then prepares and registers the model. Weights stay at their upstream model host until you select a model.
+**Install the daemon once. Choose model support as you go.** In 0.4.2rc6 the base wheel contains the supervisor, registry, protocol and recipe descriptions. The optional `hf-infget` client installs the implementation and dependencies for the model class you request, then prepares and registers the model. Weights stay at their upstream model host until you select a model.
 
 ## Install the service
 
@@ -51,11 +51,13 @@ The catalog also includes Qwen3‑0.6B and GPT‑2 text generation, masked-token
 
 Use `hf-infget builds` for the pinned top 100 by Hugging Face downloads. Each entry lists its daemon shortcuts, standalone ONNX build route and any outstanding work. `hf-infget builds 19` inspects one rank offline. The `coverage_counts` field gives the number at each support level. The table links to individual recipes for tasks such as offline OCR, speech transcription, image generation and local language models. `hf-infget top --limit 100` compares today's live ranking with the installed catalog. [Top-100 coverage](docs/hub-top-100.md) · [Building an ONNX artifact](docs/ranked-builds.md)
 
-The release contains 51 catalog shortcuts across 48 repositories and nine optional worker wheels. The daemon recognizes 47 recipe IDs, including the legacy SigLIP2 processor. A shortcut selects a specific checkpoint, recipe, task and device. Every installation still runs local qualification. Another model using an installed class reuses its environments. Raw tensor clients can install the base `cpu` extra for NumPy and ONNX Runtime.
+The release contains 56 catalog shortcuts across 53 repositories and nine optional worker wheels. The daemon recognizes 52 recipe IDs, including the legacy SigLIP2 processor. A shortcut selects a specific checkpoint, recipe, task and device. Every installation still runs local qualification. Another model using an installed class reuses its environments. Raw tensor clients can install the base `cpu` extra for NumPy and ONNX Runtime.
 
 See the [catalog](docs/catalog.md) for pinned revisions, resource requirements, local wheels and recovery, and the [recipe guide](docs/model-support.md) for supported inputs. The [image compatibility guide](docs/image-models.md) includes the Nyx sprite example and the status of the FLUX conversion.
 
 A registered package can accept both its natural inputs and named tensors for qualified ONNX networks. Use `inference inspect MODEL` to see the input contracts available for that registration. [Calling a model with text, media or tensors](docs/input-recipes.md)
+
+Use `hf-infget survey` to screen the overall or ONNX-tagged Hub ranking. `qualify-onnx` and `qualify-batch` build and check supported checkpoints using shared recipes. [Survey and qualify ONNX models](docs/onnx-coverage.md)
 
 ## Build and test
 
@@ -67,4 +69,4 @@ python -m pip install ./packages/inference-client '.[test]'
 python -m pytest -q
 ```
 
-The GitHub workflow builds and tests the wheels. Pushing a matching version tag such as `v0.4.2rc5` publishes those wheels as release assets after the checks pass. Model weights stay outside Git. [Package lifecycle](specs/0.4/README.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+The GitHub workflow builds and tests the wheels. Pushing a matching version tag such as `v0.4.2rc6` publishes those wheels as release assets after the checks pass. Model weights stay outside Git. [Package lifecycle](specs/0.4/README.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)

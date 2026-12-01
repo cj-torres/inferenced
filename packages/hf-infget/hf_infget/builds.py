@@ -21,6 +21,7 @@ CUSTOM_WORKERS = {
     "minimax-video-vae": "minimax_vae_worker.py",
     "omnivoice": "omnivoice_worker.py",
     "pulsevad": "pulse_worker.py",
+    "transformers-forward": "forward_worker.py",
     "qwen-genai-int4": "qwen_genai_worker.py",
     "qwen38-genai-int4": "qwen_vl_int4.py",
     "qwen3vl-genai-int4": "qwen_vl_int4.py",
@@ -88,14 +89,14 @@ def describe(row, catalog):
     }
 
 
-def fetch_assets(row, target, cache_dir):
+def fetch_assets(row, target, cache_dir, *, token=None):
     from huggingface_hub import hf_hub_download
 
     for name, size, checksum in row["build"]["files"]:
         relative = Path(name)
         if relative.is_absolute() or ".." in relative.parts:
             raise Fault("INTEGRITY_MISMATCH", "Invalid relative path in the build recipe")
-        src = hf_hub_download(row["repository"], name, revision=row["revision"], cache_dir=cache_dir)
+        src = hf_hub_download(row["repository"], name, revision=row["revision"], cache_dir=cache_dir, **({"token": token} if token is not None else {}))
         dest = target / relative
         dest.parent.mkdir(parents=True, exist_ok=True)
         # Git records blob SHA-1 for small files and raw SHA-256 for LFS assets.
@@ -174,15 +175,21 @@ def run_worker(prefix, source, output, plan):
         args.extend(["--ro-bind", str(Path(__file__).with_name(filename)), mount])
     if custom:
         args.extend(["--ro-bind", str(Path(__file__).with_name(custom)), "/recipe.py"])
+    names = plan.get("graphs", [])
+    if plan["method"] == "transformers-forward":
+        names = [plan["architecture"]]
     args.extend(["--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp",
                  "--ro-bind", str(prefix), "/venv", "--ro-bind", str(source), "/source",
                  "--bind", str(output), "/output", "--ro-bind", str(Path(__file__).with_name("build_worker.py")), "/worker.py",
                  "--setenv", "HOME", "/tmp", "--setenv", "USER", "builder", "--setenv", "PATH", "/venv/bin:/usr/bin",
                  "--setenv", "HF_HUB_OFFLINE", "1", "--setenv", "OMP_NUM_THREADS", "2",
                  "--setenv", "MKL_NUM_THREADS", "2", "--chdir", "/tmp",
-                 "/venv/bin/python", "-I", "-B", "/worker.py", plan["method"], plan.get("task", ""), *plan.get("graphs", [])])
+                 "/venv/bin/python", "-I", "-B", "/worker.py", plan["method"], plan.get("task", ""), *names])
     try:
-        subprocess.run(args, stdout=2, check=True)
+        subprocess.run(args, stdout=2, check=True,
+                       timeout=900 if plan["method"] in {"inspect-onnx", "published-onnx", "transformers-forward"} else None)
+    except subprocess.TimeoutExpired as error:
+        raise Fault("BUILD_TIMEOUT", "Offline ONNX worker exceeded its build timeout") from error
     except (OSError, subprocess.CalledProcessError) as error:
         raise Fault("BUILD_FAILED", "Offline ONNX build worker failed. See its diagnostics on stderr.") from error
 
@@ -207,12 +214,16 @@ def memory_ceiling():
 def build(row, destination, python, cache_dir=None):
     plan = row.get("build")
     if not plan:
-        raise Fault("NEEDS_ADAPTER", row["blocked_reason"])
+        raise Fault("NEEDS_ADAPTER", row.get("blocked_reason", "No ONNX build route"))
     minimum = plan.get("fp32_parameter_bytes")
     if minimum and minimum > (ceiling := memory_ceiling()):
         raise Fault("INSUFFICIENT_MEMORY", f"The FP32 parameters alone require {minimum} bytes. "
                     f"The visible memory ceiling is {ceiling} bytes.")
     prefix = worker_prefix(python)
+    method = plan["method"]
+    if method in {"transformers-forward", "published-onnx"}:
+        plan = dict(plan)
+        row = {**row, "build": plan}
     dest = Path(destination).absolute()
     dest.parent.mkdir(parents=True, exist_ok=True)
     # Serialise publishers of the same name without leaving persistent lock files.
@@ -225,7 +236,14 @@ def build(row, destination, python, cache_dir=None):
             source, output = work / "source", work / "output"
             source.mkdir()
             output.mkdir()
-            fetch_assets(row, source, cache_dir)
+            public = method in {"transformers-forward", "published-onnx"}
+            if public:
+                fetch_assets(row, source, cache_dir, token=False)
+            else:
+                fetch_assets(row, source, cache_dir)
+            if method == "published-onnx":
+                additional = published_sidecars(prefix, row, source, output, cache_dir)
+                plan["files"] = sorted([*plan["files"], *additional])
             for companion in plan.get("companion_sources", []):
                 prefix_name = companion["prefix"]
                 if prefix_name in ("", ".", "..") or Path(prefix_name).name != prefix_name:
@@ -236,7 +254,7 @@ def build(row, destination, python, cache_dir=None):
                               "build": {"files": companion["files"]}}, subdir, cache_dir)
             if plan.get("reference_code"):
                 fetch_reference_code(plan["reference_code"], source, cache_dir)
-            if plan["method"] == "upstream-onnx":
+            if method in {"upstream-onnx", "published-onnx"}:
                 for path in source.iterdir():
                     path.rename(output / path.name)
             run_worker(prefix, source, output, plan)
@@ -251,6 +269,9 @@ def build(row, destination, python, cache_dir=None):
             if plan["method"] in {"chronos-forecast", "kronos-tokenizer", "wespeaker", "pulsevad"}:
                 from .tensor_profile import make_profile
                 make_profile(output, row, report)
+            if method == "transformers-forward":
+                from .tensor_profile import make_forward_profile
+                make_forward_profile(output, row, report)
             receipt = {"repository": row["repository"], "revision": row["revision"],
                        "method": plan["method"], "source_files": plan["files"], **report}
             if plan.get("companion_sources"):
@@ -266,7 +287,37 @@ def build(row, destination, python, cache_dir=None):
             if os.path.lexists(dest):
                 raise Fault("NEEDS_INPUT", "Output directory already exists")
             output.rename(dest)
-        return {"directory": str(dest), "repository": row["repository"], "revision": row["revision"],
-                "graphs": list(report["graphs"]), "method": plan["method"]}
+        result = {"directory": str(dest), "repository": row["repository"], "revision": row["revision"],
+                  "graphs": list(report["graphs"]), "method": method}
+        if public:
+            result["verification"] = build_coverage(receipt)
+            result["broker_bundle"] = bool(report.get("broker_bundle"))
+        return result
     finally:
         os.close(dir_fd)
+
+
+def published_sidecars(prefix, row, source, output, cache_dir):
+    from huggingface_hub import HfApi
+    from .coverage import assets_for
+
+    plan = row["build"]
+    run_worker(prefix, source, output, {"method": "inspect-onnx", "graphs": plan["graphs"]})
+    marker = output / "sidecars.json"
+    paths = set(json.loads(marker.read_text())) - {record[0] for record in plan["files"]}
+    marker.unlink()
+    if not paths:
+        return []
+    remaining = plan["max_download_bytes"] - sum(record[1] for record in plan["files"])
+    api = HfApi(endpoint="https://huggingface.co", token=False)
+    records = assets_for(api, row["repository"], row["revision"], paths, remaining)
+    fetch_assets({**row, "build": {"files": records}}, source, cache_dir, token=False)
+    return records
+
+
+def build_coverage(receipt):
+    if receipt["method"] == "transformers-forward":
+        return "native_forward_match"
+    if all(record.get("synthetic_run", {}).get("status") == "passed" for record in receipt["graphs"].values()):
+        return "synthetic_run"
+    return "cpu_session_loaded"

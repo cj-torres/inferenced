@@ -56,6 +56,12 @@ def parser():
     recipe = sub.add_parser('build-recipe', help='Construct a qualified text-input recipe from pinned source metadata')
     recipe.add_argument('model', help='Catalog model name, alias, or repository ID')
     recipe.add_argument('--source-dir', type=Path, help='Use a local snapshot directory instead of the Hub cache')
+    draft = sub.add_parser('draft-embedding', help='Generate reviewable profile data for the shared managed text worker')
+    draft.add_argument('repository')
+    draft.add_argument('--revision', required=True)
+    draft.add_argument('--name', required=True)
+    draft.add_argument('--prompts', choices=['plain', 'bge-retrieval', 'e5-retrieval'], required=True)
+    draft.add_argument('--normalize-output', action='store_true')
     builds = sub.add_parser('builds', help='Inspect pinned ONNX build paths and blockers for the top-100 snapshot')
     builds.add_argument('model', nargs='?', help='Snapshot rank or full repository ID')
     build = sub.add_parser('build-onnx', help='Build ONNX graphs in a new directory with a separate offline worker')
@@ -64,6 +70,33 @@ def parser():
     build.add_argument('--python', required=True, help='Python in the dedicated ONNX build venv')
     top = sub.add_parser('top', help='Rank public Hub models by 30-day downloads and check their catalog coverage')
     top.add_argument('--limit', type=int, default=10, metavar='K', help='Number of model repositories (default 10)')
+    survey = sub.add_parser('survey', help='Screen ranked Hub models for reusable ONNX build paths')
+    survey.add_argument('--limit', type=int, default=1000)
+    survey.add_argument('--onnx-tag', action='store_true', help='Rank the Hub ONNX-library index')
+    qualify = sub.add_parser('qualify-onnx', help='Build and test a pinned model through a reusable ONNX recipe')
+    qualify.add_argument('model', help='Hub repository, or rank in a supplied survey')
+    qualify.add_argument('--survey', type=Path)
+    qualify.add_argument('--revision', help='Full commit SHA (required without a survey)')
+    method = qualify.add_mutually_exclusive_group()
+    method.add_argument('--route', choices=['auto', 'native', 'published'], default='auto')
+    method.add_argument('--graph', help='Path to a specific published ONNX graph')
+    qualify.add_argument('--output', required=True, type=Path)
+    qualify.add_argument('--python', required=True, help='Python in a dedicated offline ONNX build environment')
+    qualify.add_argument('--max-download-mib', type=int, default=1024)
+    batch = sub.add_parser('qualify-batch', help='Build reusable survey candidates in rank order')
+    batch.add_argument('--survey', required=True, type=Path)
+    batch.add_argument('--output', required=True, type=Path)
+    batch.add_argument('--python', required=True)
+    batch.add_argument('--route', choices=['auto', 'native', 'published'], default='auto')
+    batch.add_argument('--after', type=int, default=0)
+    batch.add_argument('--limit', type=int, default=32)
+    batch.add_argument('--workers', type=int, default=1)
+    batch.add_argument('--max-download-mib', type=int, default=1024)
+    encode = sub.add_parser('encode-text', help='Build a daemon tensor request from a tested forward recipe')
+    encode.add_argument('artifact', type=Path)
+    encode.add_argument('--model', required=True)
+    encode.add_argument('--text', required=True)
+    encode.add_argument('--pair')
     install = sub.add_parser('install', help='Prepare and register a pinned catalog model')
     install.add_argument('repository', metavar='MODEL', help='Catalog alias or full Hugging Face repository ID')
     install.add_argument('--timeout', type=float, default=7200)
@@ -221,6 +254,12 @@ def main(argv=None):
             result = build_input_recipe(entry, source_dir=args.source_dir, cache_dir=args.cache_dir)
             print(json.dumps(result, indent=2))
             return 0
+        if args.command == 'draft-embedding':
+            from .embedding_draft import draft
+            value = draft(args.repository, args.revision, args.name, prompts=args.prompts,
+                          normalize=args.normalize_output, cache_dir=args.cache_dir)
+            print(json.dumps(value, indent=2))
+            return 0
         if args.command in ('builds', 'build-onnx'):
             from collections import Counter
             from .builds import build, describe, select_model, snapshot
@@ -233,6 +272,40 @@ def main(argv=None):
                 models = [describe(row, entries) for row in rows]
                 result = {**data, 'coverage_counts': dict(Counter(model['coverage'] for model in models)), 'models': models}
             print(json.dumps(result, indent=2))
+            return 0
+        if args.command == 'survey':
+            from .coverage import survey
+            print(json.dumps(survey(args.limit, catalog(), onnx_tag=args.onnx_tag), separators=(',', ':')))
+            return 0
+        if args.command == 'qualify-onnx':
+            from .builds import build
+            from .coverage import plan_model, surveyed_model
+            if not 1 <= args.max_download_mib <= 8192:
+                raise Fault('INPUT_LIMIT', '--max-download-mib must be between 1 and 8192')
+            repository, revision = args.model, args.revision
+            if args.survey:
+                if revision:
+                    raise Fault('PROTOCOL_ERROR', 'Choose a survey pin or --revision')
+                selected = surveyed_model(args.survey, args.model)
+                repository, revision = selected['repository'], selected['revision']
+            row = plan_model(repository, revision, route=args.route, graph=args.graph,
+                             max_bytes=args.max_download_mib * 1024**2)
+            result = build(row, args.output, args.python, args.cache_dir)
+            print(json.dumps(result, indent=2))
+            return 0
+        if args.command == 'qualify-batch':
+            from .coverage_batch import build_batch
+            if (not 0 <= args.after <= 10000 or not 1 <= args.limit <= 10000 or not 1 <= args.workers <= 4
+                    or not 1 <= args.max_download_mib <= 8192):
+                raise Fault('INPUT_LIMIT', 'Invalid survey range, worker count, or per-model download limit')
+            result = build_batch(args.survey, args.output, args.python, route=args.route, after=args.after,
+                                 count=args.limit, workers=args.workers, max_bytes=args.max_download_mib * 1024**2,
+                                 cache_dir=args.cache_dir)
+            print(json.dumps(result, indent=2))
+            return 0
+        if args.command == 'encode-text':
+            from .forward_input import text_request
+            print(json.dumps(text_request(args.artifact, args.model, args.text, args.pair), ensure_ascii=False))
             return 0
         if args.command == 'top':
             from .top import top_models

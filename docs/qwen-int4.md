@@ -7,7 +7,7 @@ Create a dedicated build environment and install the CPU version of PyTorch foll
 ```sh
 /usr/bin/python3 -m venv .venv-qwen-build
 .venv-qwen-build/bin/python -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.11.0+cpu'
-.venv-qwen-build/bin/python -m pip install ./inference_client-0.4.2rc5-py3-none-any.whl './hf_infget-0.4.2rc5-py3-none-any.whl[genai-export]'
+.venv-qwen-build/bin/python -m pip install ./inference_client-0.4.2rc6-py3-none-any.whl './hf_infget-0.4.2rc6-py3-none-any.whl[genai-export]'
 .venv-qwen-build/bin/hf-infget build-onnx Qwen/Qwen3-4B-Instruct-2507 \
   --python "$PWD/.venv-qwen-build/bin/python" --output "$PWD/qwen-4b-int4"
 .venv-qwen-build/bin/hf-infget-genai "$PWD/qwen-4b-int4" \

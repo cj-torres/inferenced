@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "inferenced-recipe-causal-lm"
-version = "0.4.2rc5"
+version = "0.4.2rc6"
 description = "Offline greedy text generation for inferenced"
 readme = "README.md"
 requires-python = ">=3.12"

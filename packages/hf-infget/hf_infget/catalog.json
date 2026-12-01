@@ -728,5 +728,390 @@
     ],
     "preparation": "export-onnx-from-source",
     "pack": "faster_whisper"
+  },
+  {
+    "repository": "sentence-transformers/all-MiniLM-L12-v2",
+    "revision": "a50ef00143b4d5391434df20ae11632588ac25be",
+    "model_class": "text embedding",
+    "recipe_id": "all-minilm-l12-v2.v1",
+    "task": "embedding",
+    "target": "cpu",
+    "name": "all-minilm-l12-v2",
+    "preparation": "upstream-onnx",
+    "pack": "text_embedding",
+    "aliases": [],
+    "input_family": {
+      "type": "sentence-transformer.v1",
+      "prompts": "plain",
+      "normalize_output": true,
+      "qualification": {
+        "revision": "a50ef00143b4d5391434df20ae11632588ac25be",
+        "files": [
+          [
+            "1_Pooling/config.json",
+            190,
+            "d1514c3162bbe87b343f565fadc62e6c06f04f03"
+          ],
+          [
+            "config.json",
+            615,
+            "997449989924d15c7b98619a97c899740c99854d"
+          ],
+          [
+            "config_sentence_transformers.json",
+            116,
+            "fd1b291129c607e5d49799f87cb219b27f98acdf"
+          ],
+          [
+            "modules.json",
+            349,
+            "952a9b81c0bfd99800fabf352f69c7ccd46c5e43"
+          ],
+          [
+            "sentence_bert_config.json",
+            53,
+            "5fd10429389515d3e5cccdeda08cae5fea1ae82e"
+          ],
+          [
+            "special_tokens_map.json",
+            112,
+            "e7b0375001f109a6b8873d756ad4f7bbb15fbaa5"
+          ],
+          [
+            "tokenizer.json",
+            466247,
+            "cb202bfe2e3c98645018a6d12f182a434c9d3e02"
+          ],
+          [
+            "tokenizer_config.json",
+            352,
+            "160e50cfb71e8ec988666144435831d7257cd3b8"
+          ],
+          [
+            "vocab.txt",
+            231508,
+            "fb140275c155a9c7c5a3b3e0e77a9e839594a938"
+          ]
+        ],
+        "cpu_receipt": {
+          "recipe": "all-minilm-l12-v2.v1",
+          "dimension": 384,
+          "model_id": "sha256:178d3a3ddccc9e781600d3ca6bbf5528ecdea8a175cce3db012baad26f85ac24",
+          "package_id": "sha256:96aaa35047effcaa7291ccbcfc06e4c04fc786dc0865a221f11c0253e029097a",
+          "execution_id": "sha256:4592dc9b17d9121b07a1a1ec66a848897c701a3997398644b42e907147f31122",
+          "cases": 7,
+          "vectors": 16,
+          "maximum_absolute_error": 1.8579885363578796e-07,
+          "minimum_cosine_similarity": 0.9999999999993312
+        }
+      }
+    }
+  },
+  {
+    "repository": "intfloat/e5-base-v2",
+    "revision": "f52bf8ec8c7124536f0efb74aca902b2995e5bcd",
+    "model_class": "text embedding",
+    "recipe_id": "e5-base-v2.v1",
+    "task": "embedding",
+    "target": "cpu",
+    "name": "e5-base-v2",
+    "preparation": "upstream-onnx",
+    "pack": "text_embedding",
+    "aliases": [],
+    "input_family": {
+      "type": "sentence-transformer.v1",
+      "prompts": "e5-retrieval",
+      "normalize_output": true,
+      "qualification": {
+        "revision": "f52bf8ec8c7124536f0efb74aca902b2995e5bcd",
+        "files": [
+          [
+            "1_Pooling/config.json",
+            200,
+            "2a824fa43c359360ecddb16808b539c6be892fef"
+          ],
+          [
+            "config.json",
+            650,
+            "24b4776266ab6abf7a9d6672f42b77f06ef77b87"
+          ],
+          [
+            "modules.json",
+            387,
+            "ac2039abdf6ff023b27c919bb9675cfe378cb10f"
+          ],
+          [
+            "sentence_bert_config.json",
+            57,
+            "4eca68d85ecd3034cf4174d8a4033a75344ea62d"
+          ],
+          [
+            "special_tokens_map.json",
+            125,
+            "a8b3208c2884c4efb86e49300fdd3dc877220cdf"
+          ],
+          [
+            "tokenizer.json",
+            711396,
+            "688882a79f44442ddc1f60d70334a7ff5df0fb47"
+          ],
+          [
+            "tokenizer_config.json",
+            314,
+            "8046d4d4aff4529a10e0ad47043bdabd6304fb58"
+          ],
+          [
+            "vocab.txt",
+            231508,
+            "fb140275c155a9c7c5a3b3e0e77a9e839594a938"
+          ]
+        ],
+        "cpu_receipt": {
+          "recipe": "e5-base-v2.v1",
+          "dimension": 768,
+          "model_id": "sha256:49ea65def9b417e658f8fbc00564cd2d1984c579a52dbdba3971d0f07679d177",
+          "package_id": "sha256:466e0112787497e9cf13642f0d9eaaab072a7d8ac43d9a7758067e3abc07bdd2",
+          "execution_id": "sha256:7143b67a8626b3f6bd9e15000262a994929e2102983445582a72b187d7b156aa",
+          "cases": 7,
+          "vectors": 16,
+          "maximum_absolute_error": 2.5704503059387207e-07,
+          "minimum_cosine_similarity": 0.9999999999971536
+        }
+      }
+    }
+  },
+  {
+    "repository": "sentence-transformers/multi-qa-MiniLM-L6-cos-v1",
+    "revision": "b207367332321f8e44f96e224ef15bc607f4dbf0",
+    "model_class": "text embedding",
+    "recipe_id": "multi-qa-minilm-l6-cos-v1.v1",
+    "task": "embedding",
+    "target": "cpu",
+    "name": "multi-qa-minilm-l6-cos-v1",
+    "preparation": "upstream-onnx",
+    "pack": "text_embedding",
+    "aliases": [],
+    "input_family": {
+      "type": "sentence-transformer.v1",
+      "prompts": "plain",
+      "normalize_output": true,
+      "qualification": {
+        "revision": "b207367332321f8e44f96e224ef15bc607f4dbf0",
+        "files": [
+          [
+            "1_Pooling/config.json",
+            190,
+            "d1514c3162bbe87b343f565fadc62e6c06f04f03"
+          ],
+          [
+            "config.json",
+            612,
+            "72b987fd805cfa2b58c4c8c952b274a11bfd5a00"
+          ],
+          [
+            "config_sentence_transformers.json",
+            116,
+            "fd1b291129c607e5d49799f87cb219b27f98acdf"
+          ],
+          [
+            "modules.json",
+            349,
+            "952a9b81c0bfd99800fabf352f69c7ccd46c5e43"
+          ],
+          [
+            "sentence_bert_config.json",
+            53,
+            "f789d99277496b282d19020415c5ba9ca79ac875"
+          ],
+          [
+            "special_tokens_map.json",
+            112,
+            "e7b0375001f109a6b8873d756ad4f7bbb15fbaa5"
+          ],
+          [
+            "tokenizer.json",
+            466247,
+            "9c190aac0fb9edc2293b69b82c6d5d5d21e67dd9"
+          ],
+          [
+            "tokenizer_config.json",
+            383,
+            "d50701956f8e35e7507e6b74547a71e62ca39cad"
+          ],
+          [
+            "vocab.txt",
+            231508,
+            "fb140275c155a9c7c5a3b3e0e77a9e839594a938"
+          ]
+        ],
+        "cpu_receipt": {
+          "recipe": "multi-qa-minilm-l6-cos-v1.v1",
+          "dimension": 384,
+          "model_id": "sha256:f5569f1869d610ac5653c4d3be8ff5e7fd531b5ca22a0520ffb334040aa4e225",
+          "package_id": "sha256:9ec53b31f7382f8a9ed5aeff2f01460771bf5f3f616f0de30784952bc37bdb07",
+          "execution_id": "sha256:c93e2b7c3a2dff3d8f45df468eab9452fae2a2dafac2c51c6202c5dad2764d19",
+          "cases": 7,
+          "vectors": 16,
+          "maximum_absolute_error": 2.980232238769531e-07,
+          "minimum_cosine_similarity": 0.9999999999993388
+        }
+      }
+    }
+  },
+  {
+    "repository": "sentence-transformers/paraphrase-MiniLM-L3-v2",
+    "revision": "4ca70771034acceecb2e72475f72050fcdde4ddc",
+    "model_class": "text embedding",
+    "recipe_id": "paraphrase-minilm-l3-v2.v1",
+    "task": "embedding",
+    "target": "cpu",
+    "name": "paraphrase-minilm-l3-v2",
+    "preparation": "upstream-onnx",
+    "pack": "text_embedding",
+    "aliases": [],
+    "input_family": {
+      "type": "sentence-transformer.v1",
+      "prompts": "plain",
+      "normalize_output": true,
+      "qualification": {
+        "revision": "4ca70771034acceecb2e72475f72050fcdde4ddc",
+        "files": [
+          [
+            "1_Pooling/config.json",
+            190,
+            "d1514c3162bbe87b343f565fadc62e6c06f04f03"
+          ],
+          [
+            "config.json",
+            629,
+            "21fe4c8407a8590691de0db6c158e8353b7cd1cc"
+          ],
+          [
+            "config_sentence_transformers.json",
+            122,
+            "b974b349cb2d419ada11181750a733ff82f291ad"
+          ],
+          [
+            "modules.json",
+            229,
+            "f7640f94e81bb7f4f04daf1668850b38763a13d9"
+          ],
+          [
+            "sentence_bert_config.json",
+            53,
+            "5fd10429389515d3e5cccdeda08cae5fea1ae82e"
+          ],
+          [
+            "special_tokens_map.json",
+            112,
+            "e7b0375001f109a6b8873d756ad4f7bbb15fbaa5"
+          ],
+          [
+            "tokenizer.json",
+            466248,
+            "13a88ab79464a6da029fce1e5be0c663cf988234"
+          ],
+          [
+            "tokenizer_config.json",
+            314,
+            "f53a878d06b91bcc80130610374f70fbf86c3c3d"
+          ],
+          [
+            "vocab.txt",
+            231508,
+            "fb140275c155a9c7c5a3b3e0e77a9e839594a938"
+          ]
+        ],
+        "cpu_receipt": {
+          "recipe": "paraphrase-minilm-l3-v2.v1",
+          "dimension": 384,
+          "model_id": "sha256:d3cb633c68e8f46536248fd033a93836d039a93c84eb3a0cc388ef034b37dd96",
+          "package_id": "sha256:8ed4f085c127d91bd0a1759b1bd26ecf9dda1949a0cec1d53ce5b2b91b288fb7",
+          "execution_id": "sha256:929820ef4f798172eff1136dd3992fba27b09a2e5f11fba1e6ee46682d811274",
+          "cases": 7,
+          "vectors": 16,
+          "maximum_absolute_error": 1.1175870895385742e-07,
+          "minimum_cosine_similarity": 0.9999999999997243
+        }
+      }
+    }
+  },
+  {
+    "repository": "sentence-transformers/paraphrase-MiniLM-L6-v2",
+    "revision": "c9a2bfebc254878aee8c3aca9e6844d5bbb102d1",
+    "model_class": "text embedding",
+    "recipe_id": "paraphrase-minilm-l6-v2.v1",
+    "task": "embedding",
+    "target": "cpu",
+    "name": "paraphrase-minilm-l6-v2",
+    "preparation": "upstream-onnx",
+    "pack": "text_embedding",
+    "aliases": [],
+    "input_family": {
+      "type": "sentence-transformer.v1",
+      "prompts": "plain",
+      "normalize_output": true,
+      "qualification": {
+        "revision": "c9a2bfebc254878aee8c3aca9e6844d5bbb102d1",
+        "files": [
+          [
+            "1_Pooling/config.json",
+            190,
+            "d1514c3162bbe87b343f565fadc62e6c06f04f03"
+          ],
+          [
+            "config.json",
+            629,
+            "d931afc983d9be7f3ca1d98032eadd4dd2ac7d69"
+          ],
+          [
+            "config_sentence_transformers.json",
+            122,
+            "b974b349cb2d419ada11181750a733ff82f291ad"
+          ],
+          [
+            "modules.json",
+            229,
+            "f7640f94e81bb7f4f04daf1668850b38763a13d9"
+          ],
+          [
+            "sentence_bert_config.json",
+            53,
+            "5fd10429389515d3e5cccdeda08cae5fea1ae82e"
+          ],
+          [
+            "special_tokens_map.json",
+            112,
+            "e7b0375001f109a6b8873d756ad4f7bbb15fbaa5"
+          ],
+          [
+            "tokenizer.json",
+            466081,
+            "40c4a0f6c414c8218190234bbce9bf4cc04fa3ac"
+          ],
+          [
+            "tokenizer_config.json",
+            314,
+            "7410db66f06de178beeadfdd11b1fc241b04f683"
+          ],
+          [
+            "vocab.txt",
+            231508,
+            "fb140275c155a9c7c5a3b3e0e77a9e839594a938"
+          ]
+        ],
+        "cpu_receipt": {
+          "recipe": "paraphrase-minilm-l6-v2.v1",
+          "dimension": 384,
+          "model_id": "sha256:5b8ef5016c339699b4e5de2f4454c4ad95f9f710d3eefd793343101e2bab7b9e",
+          "package_id": "sha256:da06ea5a4d6447757e03d73b54f3c23d5100936c92b803f094d140350079eb35",
+          "execution_id": "sha256:f4771940980f7af0d74e706822aab008bee1437f7b985eb682ba0726cf331c67",
+          "cases": 7,
+          "vectors": 16,
+          "maximum_absolute_error": 1.471489667892456e-07,
+          "minimum_cosine_similarity": 0.9999999999995863
+        }
+      }
+    }
   }
 ]

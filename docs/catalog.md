@@ -1,6 +1,6 @@
 # Install a model and its recipe
 
-`hf-infget catalog` lists model IDs, aliases, immutable Hugging Face revisions, recipe packs and targets. This command reads the catalog shipped with the client and works offline. The 0.4.2rc5 shortcuts target CPU.
+`hf-infget catalog` lists model IDs, aliases, immutable Hugging Face revisions, recipe packs and targets. This command reads the catalog shipped with the client and works offline. The 0.4.2rc6 shortcuts target CPU.
 
 The following shortcuts illustrate the available tasks. The full dated inventory lists the installed names and exact source revisions. [Top-100 coverage](hub-top-100.md)
 
@@ -46,7 +46,7 @@ You can also set `INFERENCED_WHEELHOUSE`. The installer looks for the exact firs
 ## What happens on the first installation
 
 1. The client resolves the alias to a reviewed catalog entry and confirms that the daemon supports this release and target.
-2. It fetches the selected first-party recipe wheel from the matching GitHub Release and checks the release asset's SHA-256, or uses the local wheel you selected. It installs that wheel and its dependencies in two private environments under `${XDG_DATA_HOME:-$HOME/.local/share}/inferenced/recipes/v0.4.2rc5/<pack>/`. The `serve` environment runs inference. The `reference` environment exports the checkpoint and supplies independent comparison outputs.
+2. It fetches the selected first-party recipe wheel from the matching GitHub Release and checks the release asset's SHA-256, or uses the local wheel you selected. It installs that wheel and its dependencies in two private environments under `${XDG_DATA_HOME:-$HOME/.local/share}/inferenced/recipes/v0.4.2rc6/<pack>/`. The `serve` environment runs inference. The `reference` environment exports the checkpoint and supplies independent comparison outputs.
 3. The daemon detects the completed installation without restarting. The client resolves the pinned Hugging Face inventory and transfers only the files the daemon requests. The daemon exports to ONNX, qualifies the result on CPU and publishes the local model name.
 
 Further models of the same class reuse the environments. The Systran Faster Whisper shortcut reuses the Whisper wheel with its own CTranslate2 reference extra. GTE multilingual uses a separate reference environment for its newer Transformers version and reuses the text recipe wheel. Each software release gets its own default directory, so an upgrade can build its workers while retaining the previous version. The base service stays small. SigLIP2 serving uses NumPy, ONNX Runtime, Pillow and Tokenizers. The current Qwen3-VL processor also uses CPU PyTorch, Torchvision and Transformers for its inputs. ONNX Runtime executes Qwen's learned networks. Install FFmpeg and ffprobe on the host for the Qwen video path and its qualification fixtures.

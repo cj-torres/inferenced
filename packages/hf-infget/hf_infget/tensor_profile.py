@@ -62,3 +62,64 @@ def make_profile(root, row, report):
     manifest["files"].sort(key=lambda item: item["path"])
     write(root / "manifest.json", manifest)
     report["graphs"]["bundle/" + graph] = report["graphs"].pop(graph)
+
+
+def make_forward_profile(root, row, report):
+    """Seal native fixtures for graphs whose inputs and outputs fit the broker."""
+    from math import prod
+
+    native = report["reference"]
+    proof = root / "forward-fixtures.json"
+    if not proof.is_file():
+        return
+    checked = report["graphs"]["model.onnx"]
+    recipe = json.loads((root / "input-recipe.json").read_text())
+    max_tokens = recipe.get("max_tokens")
+    dtypes = {"tensor(float)": ("float32", 4), "tensor(int64)": ("int64", 8)}
+    schemas = {}
+    for side in ("inputs", "outputs"):
+        fields = {}
+        total = 0
+        for arg in checked[side]:
+            dimensions = [max_tokens if dim == "tokens" else dim for dim in arg["shape"]]
+            if (arg["type"] not in dtypes or not 1 <= len(dimensions) <= 8
+                    or any(type(dim) is not int or dim < 1 for dim in dimensions)):
+                return
+            dtype, width = dtypes[arg["type"]]
+            elements = prod(dimensions)
+            if elements > 131072:
+                return
+            total += elements * width
+            fields[arg["name"]] = {"dtype": dtype,
+                                   "shape": [[1, hi] if dim == "tokens" else hi for dim, hi in zip(arg["shape"], dimensions, strict=True)]}
+        if not 1 <= len(fields) <= 16 or total > 1048576:
+            return
+        schemas[side] = fields
+    cases = json.loads(proof.read_text())
+    if len(cases) < 8 or checked["external_data"]:
+        return
+    bundle = root / "bundle"
+    bundle.mkdir()
+    plan = root / "model.onnx"
+    plan.rename(bundle / plan.name)
+    reference = bundle / "reference.json"
+    write(reference, {"version": 1, "baseline": {**native, "revision": row["revision"]}, "cases": cases})
+    ref_digest = hashlib.sha256(reference.read_bytes()).hexdigest()
+    contract = {"version": 1, "task": "onnx_tensor", "family": row["repository"], "source_revision": row["revision"],
+                "baseline_graph_sha256": checked["sha256"], **schemas,
+                "reference": {"version": 1, "path": "reference.json", "sha256": ref_digest,
+                              "max_absolute_error": native["tolerance"], "minimum_cosine": 1,
+                              "norm_tolerance": 0.001, "retrieval_top_k": 1, "minimum_top_k_overlap": 1}}
+    write(root / "contract.json", contract)
+    manifest = {
+        "version": 1, "files": [{"path": plan.name, "size": (bundle / plan.name).stat().st_size, "sha256": checked["sha256"]},
+                                {"path": "reference.json", "size": reference.stat().st_size, "sha256": ref_digest}],
+        "provenance": {"source": "https://huggingface.co/" + row["repository"], "revision": row["revision"],
+                       "license": row["license"], "imported_from": "hf-infget qualify-onnx"},
+        "graph": {"path": plan.name, "inputs": list(schemas["inputs"]), "outputs": list(schemas["outputs"]),
+                  "external_data": [], "allowed_domains": [""]},
+    }
+    write(root / "manifest.json", manifest)
+    proof.unlink()
+    report["graphs"]["bundle/" + plan.name] = report["graphs"].pop(plan.name)
+    report["broker_bundle"] = True
