@@ -21,7 +21,7 @@ def plan(doc,available,request):
     if need:return {'status':'NEEDS_ASSETS','required_assets':need}
     config=read(available[bypath['config.json']['file_id']],32*1024**2)
     typ=config.get('model_type');task=request.get('task')
-    if config.get('architectures') in causal_lm.ARCHITECTURES and text_encoders.known_profile(config) is None:
+    if config.get('architectures') in causal_lm.ARCHITECTURES and text_encoders.known_profile(config, request.get('recipe_id')) is None:
         kind=causal_lm.match(config, hash_file(available[bypath['config.json']['file_id']]))
         if not set(causal_lm.PROFILES[kind].assets).issubset(bypath) or 'model.safetensors.index.json' in bypath:
             raise Fault('NEEDS_ADAPTER','Causal decoder source lacks the reviewed tokenizer, graph or weights')
@@ -56,7 +56,7 @@ def plan(doc,available,request):
         if not set((*text_rerankers.PROCESSOR_FILES[kind], 'model.safetensors')).issubset(bypath):
             raise Fault('NEEDS_INPUT', 'The reranker source lacks its tokenizer or checkpoint')
     elif typ in ('bert', 'xlm-roberta', 'mpnet', 'modernbert', 'gte', 'nomic_bert', 'qwen3'):
-        kind = text_encoders.encoder_kind(config)
+        kind = text_encoders.encoder_kind(config, request.get('recipe_id'))
         encoder_assets = set(text_encoders.processor_files(kind)) | set(text_encoders.published_graphs(kind))
         weight = text_encoders.weight_file(kind)
         if weight:

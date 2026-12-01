@@ -26,6 +26,20 @@ def validate(value, schema):
         raise Fault('PROTOCOL_ERROR', 'Invalid '+location+' for '+schema)
 
 
+def tensor_input(request, *, local=False):
+    """Explicit task wins, otherwise recognize a map of typed tensor envelopes."""
+    if 'task' in request:
+        return request['task'] == 'tensor'
+    payload = request.get('input')
+    if 'network' in request:
+        return True
+    sources = {'values', 'blob_id', 'path'} if local else {'values', 'blob_id'}
+    return isinstance(payload, dict) and bool(payload) and all(
+        isinstance(item, dict) and {'dtype', 'shape'} <= item.keys() and sources.intersection(item)
+        for item in payload.values()
+    )
+
+
 def parts(request):
     value = request['input']
     if request['task'] == 'generation':

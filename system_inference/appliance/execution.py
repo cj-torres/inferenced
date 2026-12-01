@@ -12,9 +12,9 @@ from ..protocol import Fault
 def implementation(recipe, *, evidence_directory=None):
     files = {}
     here = Path(__file__).parent
-    for name in ('pipelines.py', 'media.py', 'execution.py', 'native_worker.py', 'recipe_modules.py'):
+    for name in ('pipelines.py', 'media.py', 'execution.py', 'native_worker.py', 'recipe_modules.py', 'graph_contracts.py'):
         files['appliance/'+name] = hash_file(here/name)
-    for name in ('backends.py','hardware.py'):
+    for name in ('backends.py','hardware.py','tensors.py'):
         files['broker/'+name] = hash_file(here.parent/name)
     versions = {}
     from .recipe_modules import pack_name

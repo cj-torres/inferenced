@@ -18,7 +18,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     receipt = verify_receipt(args.source)
     config = json.loads((args.source / 'config.json').read_text())
-    if encoder_kind(config) != args.kind:
+    if encoder_kind(config, args.kind + '.v1') != args.kind:
         raise ValueError('The requested export differs from the source architecture')
     check_layout(args.kind, *(json.loads((args.source / path).read_text()) for path in layout_files(args.kind)))
     if weight_file(args.kind):

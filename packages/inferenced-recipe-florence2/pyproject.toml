@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "inferenced-recipe-florence2"
-version = "0.4.2rc4"
+version = "0.4.2rc5"
 description = "Greedy Florence-2 image captioning for inferenced"
 requires-python = ">=3.12"
 dependencies = ["jsonschema==4.26.0"]

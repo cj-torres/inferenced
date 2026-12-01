@@ -2,7 +2,7 @@
 
 `inferenced` is a Linux service for registering ONNX models and running jobs over a Unix socket. It keeps models resident between requests, controls which callers may use them, and reports where each job ran.
 
-**Install the daemon once. Choose model support as you go.** In 0.4.2rc4 the base wheel contains the supervisor, registry, protocol and recipe descriptions. The optional `hf-infget` client installs the implementation and dependencies for the model class you request, then prepares and registers the model. Weights stay at their upstream model host until you select a model.
+**Install the daemon once. Choose model support as you go.** In 0.4.2rc5 the base wheel contains the supervisor, registry, protocol and recipe descriptions. The optional `hf-infget` client installs the implementation and dependencies for the model class you request, then prepares and registers the model. Weights stay at their upstream model host until you select a model.
 
 ## Install the service
 
@@ -55,6 +55,8 @@ The release contains 51 catalog shortcuts across 48 repositories and nine option
 
 See the [catalog](docs/catalog.md) for pinned revisions, resource requirements, local wheels and recovery, and the [recipe guide](docs/model-support.md) for supported inputs. The [image compatibility guide](docs/image-models.md) includes the Nyx sprite example and the status of the FLUX conversion.
 
+A registered package can accept both its natural inputs and named tensors for qualified ONNX networks. Use `inference inspect MODEL` to see the input contracts available for that registration. [Calling a model with text, media or tensors](docs/input-recipes.md)
+
 ## Build and test
 
 Use a Python 3.12+ virtual environment and a C compiler on Linux.
@@ -65,4 +67,4 @@ python -m pip install ./packages/inference-client '.[test]'
 python -m pytest -q
 ```
 
-The GitHub workflow builds and tests the wheels. Pushing a matching version tag such as `v0.4.2rc4` publishes those wheels as release assets after the checks pass. Model weights stay outside Git. [Package lifecycle](specs/0.4/README.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+The GitHub workflow builds and tests the wheels. Pushing a matching version tag such as `v0.4.2rc5` publishes those wheels as release assets after the checks pass. Model weights stay outside Git. [Package lifecycle](specs/0.4/README.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)

@@ -1,7 +1,7 @@
 """Compute reference vectors from the native checkpoint using its published pooling."""
 import json
 from pathlib import Path
-from system_inference.appliance.text_encoders import KINDS, check_weights, weight_file
+from system_inference.appliance.text_encoders import KINDS, PROFILES, check_weights, weight_file
 from system_inference.registry import hash_file
 
 from .cases import cases
@@ -42,12 +42,15 @@ def run(args):
         max_tokens = json.loads((source / 'sentence_bert_config.json').read_text())['max_seq_length']
     pooling = ({'pooling_mode_mean_tokens': True} if args.kind == 'contriever'
                else json.loads((source / '1_Pooling/config.json').read_text()))
+    # Future reviewed checkpoints select one of these published retrieval policies
+    # in their profile. The native reference implements the transforms independently.
+    prompt_policy = PROFILES.get(args.kind, {}).get('reference_prompt_policy')
     results = []
     for name, purpose, texts in cases(max_tokens):
         prompted = texts
-        if args.kind in ('bge-cls', 'bge-base-en', 'bge-large-en') and purpose == 'query':
+        if (prompt_policy == 'bge-retrieval' or args.kind in ('bge-cls', 'bge-base-en', 'bge-large-en')) and purpose == 'query':
             prompted = ['Represent this sentence for searching relevant passages: ' + text for text in texts]
-        elif args.kind.startswith('multilingual-e5-'):
+        elif prompt_policy == 'e5-retrieval' or args.kind.startswith('multilingual-e5-'):
             prefix = 'query: ' if purpose == 'query' else 'passage: '
             prompted = [prefix + text for text in texts]
         elif args.kind == 'arctic-large-v2' and purpose == 'query':

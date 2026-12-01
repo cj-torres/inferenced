@@ -87,7 +87,7 @@ def _assemble(kind,task,acquired,artifacts,export_override=None):
         for record in export_receipt['files']:
             if text_encoders.published_graphs(kind) and record['sha256'] != text_encoders.published_graphs(kind)[record['path']]:
                 raise Fault('PROFILE_MISMATCH', 'Sealed model graph differs from the reviewed upstream ONNX graph')
-        if kind != text_encoders.encoder_kind(json.loads((source/'config.json').read_text())):
+        if kind != text_encoders.encoder_kind(json.loads((source/'config.json').read_text()), recipe['recipe']):
             raise Fault('NEEDS_ADAPTER','The requested embedding recipe differs from the source encoder')
         text_encoders.check_layout(kind, *(json.loads((source/path).read_text()) for path in text_encoders.layout_files(kind)))
         if weight:
@@ -187,6 +187,7 @@ def compare(pipeline, kind, reference, fixtures):
 
 def main(argv=None):
     from .pipelines import create
+    from .graph_contracts import certified_graphs
 
     p=argparse.ArgumentParser();p.add_argument('kind',choices=list(RECIPES));p.add_argument('--task',required=True)
     p.add_argument('--acquired',required=True);p.add_argument('--artifacts',required=True);p.add_argument('--reference',required=True);p.add_argument('--fixtures',help='Override the fixtures packaged for this model class')
@@ -207,7 +208,9 @@ def main(argv=None):
     execution=execution_for(model,devices[0],build)
     start=time.monotonic();pipeline=create(model,execution);session_ms=(time.monotonic()-start)*1000
     load_ms=artifact_ms+runtime_ms+session_ms
+    pipeline.qualification_shapes = {}
     evidence=compare(pipeline,args.kind,json.loads(Path(args.reference).read_text()),args.fixtures)
+    evidence['tensor_graphs'] = certified_graphs(model, pipeline)
     recipe=RECIPES[args.kind]
     variant={'execution':execution,'certified':True,'memory_bytes':recipe['memory_bytes'],
         'device_memory_bytes':recipe['device_memory_bytes'] if args.device=='gpu' else 0,

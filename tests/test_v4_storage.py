@@ -130,3 +130,20 @@ def test_import_rejects_processor_recipe_mismatching_the_semantic_identity(tmp_p
     (folder / 'model.json').write_text(json.dumps(manifest))
     with pytest.raises(Fault, match='semantic contract'):
         inspect(folder)
+
+
+def test_tensor_signature_is_local_certificate_evidence(tmp_path):
+    from system_inference.appliance.graph_contracts import model_contracts
+
+    model = fake_model(tmp_path)
+    store = Packages(tmp_path / 'store')
+    old = store.seal(1000, model)
+    spec = {'dtype': 'float32', 'shape': ['batch', 2]}
+    contract = {'inputs': {'x': spec}, 'outputs': {'y': spec}, 'input_shape_limits': [{'x': [1, 2]}]}
+    model['variants'][0]['evidence'] = {'tensor_graphs': {'model': {
+        **contract, 'path': model['networks']['model'], 'sha256': model['artifact_manifest'][0]['sha256']}}}
+    new = store.seal(1000, model)
+    assert new['package_id'] == old['package_id']
+    for prepared, expected in ((new, {'model': contract}), (old, {})):
+        certs = store.prepared(1000, prepared['prepared_id'])['certificate_ids']
+        assert model_contracts(store.load(prepared['package_id'], certs)) == expected

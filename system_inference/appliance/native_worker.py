@@ -15,6 +15,7 @@ import threading
 import time
 from ..worker import read_frame,write_frame,error_response
 from ..protocol import Fault
+from ..registry import RegistryError
 from .execution import check_model,check_execution
 from .media import Context
 from .pipelines import create
@@ -92,7 +93,14 @@ def main(argv=None):
         finally:
             shutil.rmtree(state['directory'])
             with lock:active.pop(message['id'],None)
-        write_frame(reply)
+        # A bounded array of JSON numbers can still exceed the encoded frame
+        # limit. Report the failure without losing the resident sessions.
+        try:
+            write_frame(reply)
+        except RegistryError as error:
+            if error.code != 'RESOURCE_EXHAUSTED':
+                raise
+            write_frame(error_response(message['id'], error))
 
 
 if __name__=='__main__':raise SystemExit(main())

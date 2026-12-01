@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "inferenced-recipe-masked-lm"
-version = "0.4.2rc4"
+version = "0.4.2rc5"
 description = "Offline masked language candidate scoring for inferenced"
 readme = "README.md"
 requires-python = ">=3.12"

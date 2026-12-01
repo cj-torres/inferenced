@@ -45,16 +45,19 @@ def check_assets(kind, digests):
             raise Fault('NEEDS_ADAPTER', 'The tokenizer, configuration or ONNX graph differs from the reviewed checkpoint')
 
 
-def known_profile(config):
+def known_profile(config, recipe_id=None):
     fingerprint = hashlib.sha256(canonical(config)).hexdigest()
-    for kind, profile in PROFILES.items():
-        if fingerprint == profile['config_digest']:
+    candidates = [kind for kind, profile in PROFILES.items() if profile['config_digest'] == fingerprint]
+    if len(candidates) < 2:
+        return next(iter(candidates), None)
+    for kind in candidates:
+        if recipe_id == kind + '.v1':
             return kind
-    return None
+    raise Fault('NEEDS_ADAPTER', 'Several reviewed embedding checkpoints share this configuration; select a recipe_id')
 
 
-def encoder_kind(config):
-    kind = known_profile(config)
+def encoder_kind(config, recipe_id=None):
+    kind = known_profile(config, recipe_id)
     if kind:
         return kind
     expected = {'model_type': 'bert', 'architectures': ['BertModel'], 'hidden_size': 384,

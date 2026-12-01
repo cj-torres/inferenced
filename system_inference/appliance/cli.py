@@ -110,17 +110,34 @@ def output(value,args):
 
 
 def infer_value(client,value,base,args):
-    from .validation import request as validate_request,parts
-    validate_request(value,local=True)
+    from .validation import request as validate_request, parts, tensor_input
+    is_tensor = tensor_input(value, local=True)
+    if not is_tensor:
+        if 'task' not in value:
+            value['task'] = client.call('models.describe', {'model': value['model']})['task']
+        value.setdefault('schema_version', 1)
+        validate_request(value, local=True)
     deadline=time.monotonic()+args.timeout;uploaded={};job=None
     try:
-        for part in parts(value):
+        if is_tensor:
+            tensors = value.get('input')
+            if not isinstance(tensors, dict) or not 1 <= len(tensors) <= 16:
+                raise Fault('PROTOCOL_ERROR', 'Expected a map of named tensors')
+            for tensor in tensors.values():
+                if not isinstance(tensor, dict) or ('path' in tensor and (
+                        set(tensor) != {'dtype', 'shape', 'path'} or not isinstance(tensor['path'], str))):
+                    raise Fault('PROTOCOL_ERROR', 'Invalid local tensor input')
+            input_parts = tensors.values()
+        else:
+            input_parts = parts(value)
+        for part in input_parts:
             if 'path' in part:
                 path=str((base/part['path']).absolute())
                 if path not in uploaded:uploaded[path]=client.upload(path,timeout=max(.001,deadline-time.monotonic()))
                 part['blob_id']=uploaded[path];part.pop('path')
         value['timeout_ms']=min(value.get('timeout_ms',int(args.timeout*1000)),max(1,int((deadline-time.monotonic())*1000)))
-        validate_request(value)
+        if not is_tensor:
+            validate_request(value)
         job=client.call('infer.submit',{'request':value,'idempotency_key':secrets.token_hex(16)})
         return job if args.detach else client.wait(job['job_id'],timeout=max(.001,deadline-time.monotonic()))
     except KeyboardInterrupt:

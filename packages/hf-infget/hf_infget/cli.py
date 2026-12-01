@@ -53,6 +53,9 @@ def parser():
     p.add_argument('--socket');p.add_argument('--state-dir');p.add_argument('--cache-dir');p.add_argument('--json',action='store_true')
     sub=p.add_subparsers(dest='command',required=True)
     sub.add_parser('catalog', help='List packaged model IDs and ONNX recipes, offline')
+    recipe = sub.add_parser('build-recipe', help='Construct a qualified text-input recipe from pinned source metadata')
+    recipe.add_argument('model', help='Catalog model name, alias, or repository ID')
+    recipe.add_argument('--source-dir', type=Path, help='Use a local snapshot directory instead of the Hub cache')
     builds = sub.add_parser('builds', help='Inspect pinned ONNX build paths and blockers for the top-100 snapshot')
     builds.add_argument('model', nargs='?', help='Snapshot rank or full repository ID')
     build = sub.add_parser('build-onnx', help='Build ONNX graphs in a new directory with a separate offline worker')
@@ -175,6 +178,11 @@ def run(args,journal,path):
                 if plan['status']=='READY':
                     if journal.get('recipe_id') and (plan.get('recipe'), plan.get('task')) != (journal['recipe_id'], journal['task']):
                         raise Fault('PLAN_CHANGED', 'The selected plan does not match the catalog recipe and task')
+                    if journal.get('pack'):
+                        entry = catalog_entry(catalog(), journal['name'])
+                        if entry and entry.get('input_family') and entry['revision'] == journal['revision']:
+                            from .input_recipe import check_install_plan
+                            check_install_plan(entry, plan, args.cache_dir or journal.get('cache_dir'))
                     journal['plan_id']=plan['plan_id'];save(path,journal);break
                 if journal.get('plan_only') and any('reference-network' in f['roles'] for f in plan.get('required_assets',[])):
                     return {'import_id':journal['import_id'],'plan':plan,'weights_downloaded':False}
@@ -207,6 +215,12 @@ def run(args,journal,path):
 def main(argv=None):
     args=parser().parse_args(argv);root=Path(args.state_dir or os.environ.get('XDG_STATE_HOME',str(Path.home()/'.local/state')))/'hf-infget'
     try:
+        if args.command == 'build-recipe':
+            from .input_recipe import build_input_recipe
+            entry = catalog_entry(catalog(), args.model)
+            result = build_input_recipe(entry, source_dir=args.source_dir, cache_dir=args.cache_dir)
+            print(json.dumps(result, indent=2))
+            return 0
         if args.command in ('builds', 'build-onnx'):
             from collections import Counter
             from .builds import build, describe, select_model, snapshot

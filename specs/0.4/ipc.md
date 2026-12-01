@@ -101,3 +101,8 @@ Linux operator clients can negotiate `asset_fd_v1` after reserving an inventory 
 A filtered `residency.list` includes worker state, placement, and outstanding memory reclamation for the selected natural model. Releasing a pin permits eviction after the configured idle period.
 
 Use `preparation.release` to free the result slot of a completed plan or build. Registered packages, prepared package handles and source inventories have separate lifetimes. The daemon holds at most 64 unreleased preparation results per UID. Explicitly released job identities remain available for at least seven days for replay and audit. The daemon admits up to 1,024 retained identities per UID, including released records, during that window.
+
+
+## Input overloads
+
+The protocol-2 hello capability `input_overloads_v1` adds `models.describe.input_overloads` and input-based dispatch on `infer.submit`. Both `infer.submit` and `tensor.submit` accept a tensor request with `model`, `input`, and optional `network`, `task` (tensor), `schema_version` (1), `timeout_ms`, and `schedule`. Native packages also support `pin_id`. The inference job result includes `task`, `outputs`, and a placement receipt. A native graph result includes the selected `network`. The serving certificate binds the discovered tensor signature to its sealed artifact. [Input examples, selection and transport bounds](../../docs/input-recipes.md)

@@ -62,12 +62,17 @@ class NativeWorker(Worker):
         finally:record.unlink(missing_ok=True)
 
     async def execute(self,uid,value,job):
+        # Normalizing a near-limit public request to its immutable ID can grow
+        # the frame. Detect that before opening a request on a resident worker.
+        request_frame = encode({'id': job.id, 'request': value}, 262144)
         self.lease_count+=1
         try:
             async with self.serial.slot(uid,value.get('schedule',{}).get('service_class','interactive')):
                 if self.state!='READY':raise Fault('BACKEND_UNAVAILABLE','Worker is no longer ready')
                 self.running=job
-                blobs={p['blob_id']:self.pool.api.inputs.owned(uid,p['blob_id'],committed=True,job_id=job.id) for p in parts(value) if 'blob_id' in p}
+                input_parts = value['input'].values() if value['task'] == 'tensor' else parts(value)
+                tokens = {part['blob_id'] for part in input_parts if 'blob_id' in part}
+                blobs = {token: self.pool.api.inputs.owned(uid, token, committed=True, job_id=job.id) for token in tokens}
                 async def send(message):
                     self.proc.stdin.write(encode(message,262144));await self.proc.stdin.drain()
                 try:
@@ -79,7 +84,8 @@ class NativeWorker(Worker):
                                 await send({'id':job.id,'blob_id':token,'offset':offset,'data_base64':base64.b64encode(data).decode()})
                                 offset+=len(data)
                     job.phase('RUNNING')
-                    await send({'id':job.id,'request':value})
+                    self.proc.stdin.write(request_frame)
+                    await self.proc.stdin.drain()
                     reply=await receive(self.proc.stdout,4194304)
                     if reply.get('id')!=job.id:raise Fault('WORKER_FAILED','Worker correlation mismatch')
                     if not reply.get('ok'):
@@ -136,7 +142,7 @@ class NativePool:
                     shutil.rmtree(folder,ignore_errors=True)
             return self.builds[recipe][1]
 
-    async def worker(self,model,schedule,*,workload=None):
+    async def worker(self,model,schedule,*,workload=None,network=None):
         selection=self.runtimes.select(model['recipe'])
         build=await self.runtime_build(model['recipe'],selection)
         async with self.api.broker.lock:
@@ -145,6 +151,10 @@ class NativePool:
             candidates=[]
             for variant in model.get('variants',[]):
                 from .placement_cost import inference_cost
+                if network is not None:
+                    from .graph_contracts import variant_contracts
+                    if network not in variant_contracts(model, variant):
+                        continue
                 predicted=inference_cost(model,variant,workload)
                 execution=variant['execution'];device=devices.get(execution['device']['id'])
                 if execution['implementation']!=build:continue
@@ -191,8 +201,10 @@ class NativePool:
 
     async def infer(self,uid,model,value,job):
         from .preflight import inspect
-        workload=await inspect(self,uid,value,job,self.runtimes.select(model['recipe'])[1])
-        job.metadata['workload']=workload
+        network = value.get('network') if value['task'] == 'tensor' else None
+        workload = None if network is not None else await inspect(self, uid, value, job, self.runtimes.select(model['recipe'])[1])
+        if workload is not None:
+            job.metadata['workload'] = workload
         job.phase('PLACING')
         if value.get('pin_id'):
             pin=self.api.pin_owned(uid,value['pin_id'])
@@ -201,9 +213,17 @@ class NativePool:
             device=value.get('schedule',{}).get('device','auto')
             if device not in ('auto',worker.entry['execution']['device']['type']):raise Fault('PIN_CONFLICT','Pin conflicts with requested hardware')
             if value.get('schedule',{}).get('cpu_graph_fallback')=='deny' and worker.variant.get('cpu_graph_nodes',0):raise Fault('PIN_CONFLICT','Pin permits CPU graph fallback')
-        else:worker=await self.worker(model,value.get('schedule',{}),workload=workload)
+            if network is not None:
+                from .graph_contracts import variant_contracts
+                if network not in variant_contracts(model, worker.variant):
+                    raise Fault('PIN_CONFLICT', 'Pinned execution has no certificate for this tensor graph')
+        else:
+            worker = await self.worker(model, value.get('schedule', {}), workload=workload, network=network)
         result=await worker.execute(uid,value,job)
         result['receipt'].update(package_id=model.get('package_id'),artifact_id=model['artifact_id'])
+        if network is not None:
+            result['receipt']['selection'] = {'device_request': value.get('schedule', {}).get('device', 'auto'), 'network': network}
+            return result
         from .placement_cost import inference_cost
         result['receipt']['selection']={'device_request':value.get('schedule',{}).get('device','auto'),'estimated_pipeline_ms':inference_cost(model,worker.variant,workload),'workload':workload,'cost_method':'bounded_reference_scaling_v1','cold_load_ms':worker.variant['performance']['load_ms'],'measurement_cache_state':worker.variant['performance'].get('cache_state','unspecified')}
         return result

@@ -198,3 +198,20 @@ def test_assembled_embedding_identity_and_export_provenance(tmp_path, monkeypatc
         receipt.write_text(json.dumps({**export, **change}))
         with pytest.raises(Fault, match='export receipt'):
             assemble(kind, 'embedding', tmp_path, artifacts, exported)
+
+
+def test_equal_configs_require_a_specific_checkpoint_and_its_own_weights(monkeypatch):
+    from system_inference.registry import canonical
+
+    config = {'model_type': 'bert', 'hidden_size': 42}
+    digest = hashlib.sha256(canonical(config)).hexdigest()
+    for kind, value in [('test-base', 'a' * 64), ('test-finetune', 'b' * 64)]:
+        monkeypatch.setitem(text_encoders.PROFILES, kind, {'config_digest': digest})
+        monkeypatch.setitem(text_encoders.WEIGHTS, kind, value)
+    with pytest.raises(Fault, match='select a recipe_id'):
+        text_encoders.encoder_kind(config)
+    kind = text_encoders.encoder_kind(config, 'test-finetune.v1')
+    assert kind == 'test-finetune'
+    text_encoders.check_weights(kind, 'b' * 64)
+    with pytest.raises(Fault, match='weights differ'):
+        text_encoders.check_weights(kind, 'a' * 64)

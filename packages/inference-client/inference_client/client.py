@@ -167,7 +167,7 @@ class API:
             revision = state['revision']
             if state['state'] in ('SUCCEEDED','FAILED','CANCELLED','DEADLINE_EXCEEDED','REGISTERED','NEEDS_INPUT','NEEDS_EXPORT','NEEDS_ADAPTER'):
                 result=self.call(prefix+'.result',{'job_id':token},timeout_ms=min(5000,max(1,int((deadline-time.monotonic())*1000))))
-                if result.get('task') in ('embedding','scoring','transcription','generation'):
+                if result.get('task') in ('embedding','scoring','transcription','generation','tensor'):
                     from .results import validate
                     validate(result,model_id=state.get('model_id'))
                 return result

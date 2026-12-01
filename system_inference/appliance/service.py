@@ -18,7 +18,7 @@ from ..server import Supervisor,Connection,convert_error
 from .catalogue import Catalogue,legacy_catalogue
 from .inputs import Inputs
 from .jobs import Jobs,Deduplication,TERMINAL
-from .validation import request as validate_natural,parts,validate
+from .validation import request as validate_natural,parts,validate,tensor_input
 
 
 @dataclass
@@ -124,6 +124,9 @@ class PackageAPI:
         if not isinstance(value, dict) or not isinstance(value.get('model'), str):
             raise Fault('PROTOCOL_ERROR', 'A registered model reference is required')
         model = self.model(uid, value['model'])
+        if tensor_input(value):
+            return self.submit_tensor(uid, value, model)
+        value = {'schema_version': 1, 'task': model['task'], **value}
         validate_natural(value)
         value=json.loads(json.dumps(value))
         value['schedule']={**self.catalogue.document.get('name_defaults',{}).get(value['model'],{}),**value.get('schedule',{})}
@@ -146,31 +149,87 @@ class PackageAPI:
             raise
         return job.public()
 
-    def submit_tensor(self,uid,value):
-        exact(value,('model','input','schedule','timeout_ms'),('model','input'))
-        model=self.model(uid,value['model'])
-        if model['task']!='tensor':raise Fault('PROFILE_MISMATCH','This endpoint requires a raw tensor model')
+    def submit_tensor(self, uid, value, model=None):
+        from jsonschema import Draft202012Validator
         from ..tensors import validate_tensors
-        validate_tensors(value['input'],model['contract']['inputs'])
-        schedule={**self.catalogue.document.get('name_defaults',{}).get(value['model'],{}),**value.get('schedule',{})}
+        from .graph_contracts import model_contracts, validate_graph_inputs, validate_graph_blob_sizes
         from .validation import validator
-        import jsonschema
-        if not jsonschema.Draft202012Validator(validator('natural-request.schema.json').schema['properties']['schedule']).is_valid(schedule):raise Fault('PROTOCOL_ERROR','Invalid tensor schedule')
-        rule=self.broker.config['identities'][str(uid)]
-        if schedule.get('service_class','interactive') not in rule['classes'] or 'run' not in rule['purposes']:raise Fault('UNAUTHORIZED','Tensor execution not permitted')
-        timeout=value.get('timeout_ms',60000)
-        if not integer(timeout,1,600000):raise Fault('PROTOCOL_ERROR','Invalid tensor timeout')
-        value=json.loads(json.dumps(value))
+
+        exact(value, ('schema_version', 'task', 'model', 'network', 'input', 'schedule', 'timeout_ms', 'pin_id'),
+              ('model', 'input'))
+        if not isinstance(value['model'], str) or not integer(value.get('schema_version', 1), 1, 1) or value.get('task', 'tensor') != 'tensor':
+            raise Fault('PROTOCOL_ERROR', 'Invalid tensor request')
+        model = self.model(uid, value['model']) if model is None else model
+        rule = self.broker.config['identities'][str(uid)]
+        if not isinstance(value.get('schedule', {}), dict):
+            raise Fault('PROTOCOL_ERROR', 'Invalid tensor schedule')
+        schedule = {**self.catalogue.document.get('name_defaults', {}).get(value['model'], {}), **value.get('schedule', {})}
+        if not Draft202012Validator(validator('natural-request.schema.json').schema['properties']['schedule']).is_valid(schedule):
+            raise Fault('PROTOCOL_ERROR', 'Invalid tensor schedule')
+        if schedule.get('service_class', 'interactive') not in rule['classes'] or 'run' not in rule['purposes']:
+            raise Fault('UNAUTHORIZED', 'Tensor execution not permitted')
+        timeout = value.get('timeout_ms', 60000)
+        if not integer(timeout, 1, 600000):
+            raise Fault('PROTOCOL_ERROR', 'Invalid tensor timeout')
+        if 'pin_id' in value and not isinstance(value['pin_id'], str):
+            raise Fault('PROTOCOL_ERROR', 'Invalid pin identifier')
+
+        legacy = 'legacy_profile_id' in model
+        blobs = {}
+        network = value.get('network')
+        if legacy:
+            if model['task'] != 'tensor':
+                raise Fault('PROFILE_MISMATCH', 'This legacy profile has no public tensor contract')
+            if 'network' in value or 'pin_id' in value:
+                raise Fault('UNSUPPORTED_OPTION', 'Legacy tensor profiles accept the default graph and automatic residency')
+            validate_tensors(value['input'], model['contract']['inputs'])
+        else:
+            contracts = model_contracts(model)
+            if not contracts:
+                raise Fault('NOT_CERTIFIED', 'No qualified graph fits the tensor transport. Inspect the model and revalidate older packages')
+            if 'network' not in value:
+                if len(model['networks']) != 1:
+                    raise Fault('NEEDS_INPUT', 'Select a network from models.describe for this multi-graph model')
+                network = next(iter(model['networks']))
+            if not isinstance(network, str) or network not in contracts:
+                raise Fault('PROFILE_MISMATCH', 'This network has no qualified tensor contract')
+            validate_graph_inputs(value['input'], contracts[network])
+            tokens = {tensor['blob_id'] for tensor in value['input'].values() if 'blob_id' in tensor}
+            blobs = {token: self.inputs.owned(uid, token, committed=True).size for token in tokens}
+            validate_graph_blob_sizes(value['input'], blobs)
+        request = {**value, 'model': model['model_id'], 'schedule': schedule, 'task': 'tensor'}
+        request = json.loads(json.dumps(request))
+        if not legacy:
+            request['network'] = network
+
         async def execute(job):
-            self.model(uid,model['model_id']);job.phase('PLACING')
-            conn,receipt=await self.acquire_legacy(uid,model,schedule,job.deadline)
+            self.model(uid, model['model_id'])
+            if not legacy:
+                if not self.native:
+                    raise Fault('NOT_CERTIFIED', 'Package execution is unavailable')
+                return await self.native.infer(uid, model, request, job)
+            job.phase('PLACING')
+            conn, receipt = await self.acquire_legacy(uid, model, schedule, job.deadline)
             try:
                 job.phase('RUNNING')
-                result=await self.broker.embed(conn,{'lease':receipt['lease'],'profile_id':model['legacy_profile_id'],'tensors':value['input']},job.deadline)
-                self.model(uid,model['model_id'])
-                return {'task':'tensor','outputs':result['outputs'],'receipt':{'model_id':model['model_id'],'execution_id':receipt['execution_id'],'placement':receipt['placement'],'effective_placement':receipt.get('effective_placement'),'catalogue_generation':self.catalogue.generation}}
-            finally:self.broker.release(conn,receipt['lease'])
-        return self.jobs.create(uid,'inference',timeout,execute,metadata={'model_id':model['model_id']}).public()
+                result = await self.broker.embed(conn, {'lease': receipt['lease'], 'profile_id': model['legacy_profile_id'],
+                                                        'tensors': request['input']}, job.deadline)
+                self.model(uid, model['model_id'])
+                return {'task': 'tensor', 'outputs': result['outputs'],
+                        'receipt': {'model_id': model['model_id'], 'execution_id': receipt['execution_id'],
+                                    'placement': receipt['placement'], 'effective_placement': receipt.get('effective_placement'),
+                                    'catalogue_generation': self.catalogue.generation}}
+            finally:
+                self.broker.release(conn, receipt['lease'])
+        job = self.jobs.create(uid, 'inference', timeout, execute, cleanup=self.inputs.finish_job,
+                               metadata={'model_id': model['model_id'], 'package_id': model.get('package_id')})
+        if blobs:
+            try:
+                self.inputs.retain(uid, blobs, job.id)
+            except Exception:
+                self.jobs.cancel(uid, job.id)
+                raise
+        return job.public()
 
     def residency(self, uid, params):
         self.model(uid,params['model'])
@@ -363,7 +422,7 @@ class PackageConnection(Connection):
                     if req['method']!='hello':raise Fault('PROTOCOL_ERROR','hello required')
                     self.hello=True
                     if 2 in req['params'].get('versions',[]):
-                        await super().send(rid,{'protocol_version':2,'capabilities':['natural_inputs','jobs','residency','uploads','package_preparation_v1','json_packages_v1','asset_fd_v1']})
+                        await super().send(rid,{'protocol_version':2,'capabilities':['natural_inputs','jobs','residency','uploads','package_preparation_v1','json_packages_v1','asset_fd_v1','input_overloads_v1']})
                         self.version=2
                     else:
                         if self.control:raise Fault('PROTOCOL_ERROR','Control endpoint requires protocol 2')

@@ -56,7 +56,11 @@
     "aliases": [
       "minilm",
       "all-minilm-l6-v2"
-    ]
+    ],
+    "input_family": {
+      "type": "sentence-transformer.v1",
+      "prompts": "plain"
+    }
   },
   {
     "repository": "BAAI/bge-small-en-v1.5",
@@ -71,7 +75,11 @@
     "aliases": [
       "bge-small",
       "bge-small-en-v1.5"
-    ]
+    ],
+    "input_family": {
+      "type": "sentence-transformer.v1",
+      "prompts": "bge-retrieval"
+    }
   },
   {
     "repository": "cross-encoder/ms-marco-MiniLM-L6-v2",
@@ -111,7 +119,12 @@
     "name": "paraphrase-multilingual-minilm-l12-v2",
     "preparation": "verify-upstream-onnx",
     "pack": "text_embedding",
-    "aliases": []
+    "aliases": [],
+    "input_family": {
+      "type": "sentence-transformer.v1",
+      "prompts": "plain",
+      "normalize_output": true
+    }
   },
   {
     "repository": "sentence-transformers/all-mpnet-base-v2",
@@ -123,7 +136,11 @@
     "name": "all-mpnet-base-v2",
     "preparation": "verify-upstream-onnx",
     "pack": "text_embedding",
-    "aliases": []
+    "aliases": [],
+    "input_family": {
+      "type": "sentence-transformer.v1",
+      "prompts": "plain"
+    }
   },
   {
     "repository": "BAAI/bge-large-en-v1.5",
@@ -135,7 +152,11 @@
     "name": "bge-large-en-v1.5",
     "preparation": "verify-upstream-onnx",
     "pack": "text_embedding",
-    "aliases": []
+    "aliases": [],
+    "input_family": {
+      "type": "sentence-transformer.v1",
+      "prompts": "bge-retrieval"
+    }
   },
   {
     "repository": "intfloat/multilingual-e5-small",
@@ -147,7 +168,11 @@
     "name": "multilingual-e5-small",
     "preparation": "verify-upstream-onnx",
     "pack": "text_embedding",
-    "aliases": []
+    "aliases": [],
+    "input_family": {
+      "type": "sentence-transformer.v1",
+      "prompts": "e5-retrieval"
+    }
   },
   {
     "repository": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
@@ -159,7 +184,12 @@
     "name": "paraphrase-multilingual-mpnet-base-v2",
     "preparation": "verify-upstream-onnx",
     "pack": "text_embedding",
-    "aliases": []
+    "aliases": [],
+    "input_family": {
+      "type": "sentence-transformer.v1",
+      "prompts": "plain",
+      "normalize_output": true
+    }
   },
   {
     "repository": "BAAI/bge-base-en-v1.5",
@@ -171,7 +201,11 @@
     "name": "bge-base-en-v1.5",
     "preparation": "verify-upstream-onnx",
     "pack": "text_embedding",
-    "aliases": []
+    "aliases": [],
+    "input_family": {
+      "type": "sentence-transformer.v1",
+      "prompts": "bge-retrieval"
+    }
   },
   {
     "repository": "intfloat/multilingual-e5-large",
@@ -183,7 +217,11 @@
     "name": "multilingual-e5-large",
     "preparation": "verify-upstream-onnx",
     "pack": "text_embedding",
-    "aliases": []
+    "aliases": [],
+    "input_family": {
+      "type": "sentence-transformer.v1",
+      "prompts": "e5-retrieval"
+    }
   },
   {
     "repository": "intfloat/multilingual-e5-base",
@@ -195,7 +233,11 @@
     "name": "multilingual-e5-base",
     "preparation": "verify-upstream-onnx",
     "pack": "text_embedding",
-    "aliases": []
+    "aliases": [],
+    "input_family": {
+      "type": "sentence-transformer.v1",
+      "prompts": "e5-retrieval"
+    }
   },
   {
     "repository": "thenlper/gte-small",
@@ -207,7 +249,11 @@
     "name": "gte-small",
     "preparation": "verify-upstream-onnx",
     "pack": "text_embedding",
-    "aliases": []
+    "aliases": [],
+    "input_family": {
+      "type": "sentence-transformer.v1",
+      "prompts": "plain"
+    }
   },
   {
     "repository": "nomic-ai/nomic-embed-text-v1.5",
