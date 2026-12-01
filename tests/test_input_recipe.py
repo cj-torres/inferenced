@@ -110,10 +110,19 @@ def test_all_automatic_catalog_entries_have_pinned_tokenizer_and_receipt():
     for entry in cli.catalog():
         if "input_family" not in entry:
             continue
-        row = rows[entry["repository"], entry["revision"]]
-        assert set(input_recipe.METADATA) <= {name for name, _, _ in row["build"]["files"]}
-        assert entry["input_family"]["prompts"] in input_recipe.PROMPTS
-        assert row["verification"]["daemon"] == "catalog"
+        family = entry["input_family"]
+        assert family["prompts"] in input_recipe.PROMPTS
+        if "qualification" in family:
+            record = family["qualification"]
+            assert record["revision"] == entry["revision"]
+            assert record["cpu_receipt"]["recipe"] == entry["recipe_id"]
+            assert record["cpu_receipt"]["dimension"] > 0
+            files = record["files"]
+        else:
+            row = rows[entry["repository"], entry["revision"]]
+            assert row["verification"]["daemon"] == "catalog"
+            files = row["build"]["files"]
+        assert set(input_recipe.METADATA) <= {name for name, _, _ in files}
 
 
 def test_previous_install_journal_checks_recipe_before_qualifying(tmp_path, monkeypatch):
