@@ -90,6 +90,10 @@ def run(command, failure):
     # Keep pip configuration or environment settings from redirecting a worker
     # installation into a global prefix. Signed URLs must stay out of errors.
     env = {**os.environ, "PIP_CONFIG_FILE": os.devnull}
+    # pip can launch a second interpreter for --python. It must see only the
+    # selected worker, including when the parent CLI runs from a checkout.
+    env.pop("PYTHONPATH", None)
+    env.pop("PYTHONHOME", None)
     try:
         result = subprocess.run(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                 stderr=subprocess.DEVNULL, env=env, umask=0o077)

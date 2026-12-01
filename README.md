@@ -45,9 +45,11 @@ Examples from the CPU catalog
 | `minilm` | all-MiniLM-L6-v2 | Text embeddings using attention-mask mean pooling |
 | `bge-small` | BGE-small-en-v1.5 | Text embeddings using the first token, with an instruction for retrieval queries |
 
+For Qwen3.8-27B, `hf-infget build-onnx 67` prepares a standalone CPU bundle for text and image prompts. The build needs a dedicated environment and output directory. [Qwen3.8 setup and tool-selection test](docs/qwen38-onnx.md)
+
 The catalog also includes Qwen3‑0.6B and GPT‑2 text generation, masked-token scoring, rerankers, multilingual embeddings, CLIP image retrieval, ViT class scoring, DINOv2 embeddings and CLAP audio–text scoring. Multiple checkpoints can reuse one worker wheel. For example, `hf-infget install qwen3-0.6b --wheelhouse "$PWD/wheelhouse"` registers the text model as `qwen3-0.6b-greedy`.
 
-Use `hf-infget builds` for the pinned top 100 by Hugging Face downloads. Each entry lists its daemon shortcuts, standalone ONNX build route and any outstanding work. `hf-infget builds 19` inspects one rank offline. `hf-infget top --limit 100` compares today's live ranking with the installed catalog. [Top-100 coverage](docs/hub-top-100.md) · [Building an ONNX artifact](docs/ranked-builds.md)
+Use `hf-infget builds` for the pinned top 100 by Hugging Face downloads. Each entry lists its daemon shortcuts, standalone ONNX build route and any outstanding work. `hf-infget builds 19` inspects one rank offline. The `coverage_counts` field gives the number at each support level. The table links to individual recipes for tasks such as offline OCR, speech transcription, image generation and local language models. `hf-infget top --limit 100` compares today's live ranking with the installed catalog. [Top-100 coverage](docs/hub-top-100.md) · [Building an ONNX artifact](docs/ranked-builds.md)
 
 The release contains 51 catalog shortcuts across 48 repositories and nine optional worker wheels. The daemon recognizes 47 recipe IDs, including the legacy SigLIP2 processor. A shortcut selects a specific checkpoint, recipe, task and device. Every installation still runs local qualification. Another model using an installed class reuses its environments. Raw tensor clients can install the base `cpu` extra for NumPy and ONNX Runtime.
 

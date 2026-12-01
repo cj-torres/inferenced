@@ -26,14 +26,19 @@ def test_complete_ranked_snapshot_uses_immutable_nonoverlapping_entries():
         for name, size, checksum in files:
             assert name == str(Path(name)) and not Path(name).is_absolute() and ".." not in Path(name).parts
             assert type(size) is int and size >= 0 and re.fullmatch(r"(?:[a-f0-9]{40}|[a-f0-9]{64})", checksum)
+        for companion in r["build"].get("companion_sources", []):
+            assert re.fullmatch(r"[a-f0-9]{40}", companion["revision"])
+            prefix = companion["prefix"]
+            assert prefix not in {"", ".", ".."} and Path(prefix).name == prefix
+            paths.update(f"{prefix}/{name}" for name, _, _ in companion["files"])
         assert set(r["build"].get("graphs", [])).issubset(paths)
 
 
 def test_offline_query_and_blocked_build_make_no_requests(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(builds, "fetch_assets", lambda *args: pytest.fail("unexpected download"))
-    assert cli.main(["builds", "2"]) == 0
+    assert cli.main(["builds", "42"]) == 0
     row, = json.loads(capsys.readouterr().out)["models"]
-    assert row["repository"] == "argmaxinc/whisperkit-coreml" and row["blocked_reason"]
+    assert row["repository"] == "ai-coustics/quail-voice-focus" and row["blocked_reason"]
     assert cli.main(["build-onnx", row["repository"], "--output", str(tmp_path/"out"), "--python", "/missing"]) == 4
     assert not list(tmp_path.iterdir())
 
@@ -60,6 +65,15 @@ def test_atomic_build_verifies_git_and_lfs_and_protects_existing_output(tmp_path
     assert (dest/"build-receipt.json").is_file() and (dest/"config.json").is_file()
     with pytest.raises(builds.Fault, match="new output"):
         builds.build(row, dest, "python")
+    def linked_output(prefix, source, output, plan):
+        check(prefix, source, output, plan)
+        (output / "model-alias").symlink_to("onnx/model.onnx")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(builds, "run_worker", linked_output)
+        with pytest.raises(builds.Fault, match="nonportable"):
+            builds.build(row, tmp_path / "linked", "python")
+        assert not (tmp_path / "linked").exists()
     payload.write_bytes(b"bad")
     with pytest.raises(builds.Fault, match="verification"):
         builds.build(row, tmp_path/"failed", "python")
@@ -124,3 +138,32 @@ def test_companion_inventory_is_pinned_and_accounted_for():
     objects = plan["files"] + companion["files"]
     assert builds.describe(row, [])["download_bytes"] == sum(size for _, size, _ in objects)
     assert all(re.fullmatch(r"(?:[a-f0-9]{40}|[a-f0-9]{64})", checksum) for _,_,checksum in objects)
+
+
+def test_offline_coverage_counts_partition_the_selected_rows(capsys):
+    from collections import Counter
+
+    assert cli.main(["builds"]) == 0
+    summary = json.loads(capsys.readouterr().out)
+    counts = Counter(row["coverage"] for row in summary["models"])
+    assert summary["coverage_counts"] == counts and sum(counts.values()) == 100
+    assert all(counts[key] > 0 for key in ("daemon_shortcut", "daemon_tensor", "standalone_onnx", "needs_adapter_or_access"))
+
+
+def test_download_estimate_counts_pinned_reference_sources():
+    row = builds.select_model(builds.snapshot()["models"], "28")
+    plan = row["build"]
+    objects = plan["files"] + plan["reference_code"]["files"]
+    assert builds.describe(row, [])["download_bytes"] == sum(size for _, size, _ in objects)
+
+
+def test_installed_downloader_contains_every_selected_worker_and_resource():
+    from importlib.resources import files
+
+    package = files("hf_infget")
+    methods = {r["build"]["method"] for r in builds.snapshot()["models"] if r.get("build")}
+    for method in methods - {"upstream-onnx", "optimum-onnx"}:
+        assert package.joinpath(builds.CUSTOM_WORKERS[method]).is_file()
+    for method, (name, mount) in builds.WORKER_RESOURCES.items():
+        assert method in methods and package.joinpath(name).is_file()
+        assert Path(mount).parent == Path("/")

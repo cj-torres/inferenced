@@ -208,6 +208,7 @@ def main(argv=None):
     args=parser().parse_args(argv);root=Path(args.state_dir or os.environ.get('XDG_STATE_HOME',str(Path.home()/'.local/state')))/'hf-infget'
     try:
         if args.command in ('builds', 'build-onnx'):
+            from collections import Counter
             from .builds import build, describe, select_model, snapshot
             data = snapshot()
             if args.command == 'build-onnx':
@@ -215,7 +216,8 @@ def main(argv=None):
             else:
                 rows = [select_model(data['models'], args.model)] if args.model else data['models']
                 entries = catalog()
-                result = {**data, 'models': [describe(row, entries) for row in rows]}
+                models = [describe(row, entries) for row in rows]
+                result = {**data, 'coverage_counts': dict(Counter(model['coverage'] for model in models)), 'models': models}
             print(json.dumps(result, indent=2))
             return 0
         if args.command == 'top':

@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 
 
-def check_graph(graph, root):
+def check_graph(graph, root, checked_weights):
     import onnx
     import onnxruntime as ort
     from onnx.external_data_helper import _get_all_tensors, uses_external_data
@@ -34,8 +34,12 @@ def check_graph(graph, root):
         checksum = hashlib.file_digest(stream, "sha256").hexdigest()
     external_files = {}
     for path in sorted(data_paths):
-        with path.open("rb") as stream:
-            external_files[str(path.relative_to(root))] = {"size": path.stat().st_size, "sha256": hashlib.file_digest(stream, "sha256").hexdigest()}
+        name = str(path.relative_to(root))
+        if name not in checked_weights:
+            with path.open("rb") as stream:
+                checked_weights[name] = {"size": path.stat().st_size,
+                                         "sha256": hashlib.file_digest(stream, "sha256").hexdigest()}
+        external_files[name] = checked_weights[name]
     return {"sha256": checksum, "external_data": external_files, "inputs": fields(session.get_inputs()), "outputs": fields(session.get_outputs())}
 
 
@@ -64,7 +68,10 @@ def main(method, task, names):
         raise ValueError("Unknown build method")
     if not graphs:
         raise ValueError("No ONNX graphs produced")
-    results = {str(p.relative_to(root)): check_graph(p, root) for p in graphs}
+    # Partitioned networks may share a multi-gigabyte weight file. Every graph
+    # records its sidecar digest, and a finished build reads that file once.
+    checked_weights = {}
+    results = {str(p.relative_to(root)): check_graph(p, root, checked_weights) for p in graphs}
     (root / "graph-check.json").write_text(json.dumps({"graphs": results, "software": versions, "reference": reference,
                           "checks": ["onnx_checker", "cpu_session_load"]}))
 

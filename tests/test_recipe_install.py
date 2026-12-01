@@ -30,6 +30,11 @@ def make_wheel(wheelhouse, package, version, extras=()):
 
 
 def test_complete_local_wheelhouse_provisions_only_requested_environments(tmp_path, monkeypatch):
+    # A developer's checkout may advertise unrelated, unsatisfied dependencies.
+    parent_metadata = tmp_path / "checkout" / "example_checkout-1.dist-info"
+    parent_metadata.mkdir(parents=True)
+    (parent_metadata / "METADATA").write_text("Metadata-Version: 2.1\nName: example-checkout\nVersion: 1\nRequires-Dist: absent-checkout-dependency\n")
+    monkeypatch.setenv("PYTHONPATH", str(parent_metadata.parent))
     # Minimal wheels exercise pip and relocation-sensitive venv paths in CI.
     wheelhouse = tmp_path / "wheelhouse"
     wheelhouse.mkdir()

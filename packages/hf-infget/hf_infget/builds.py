@@ -5,6 +5,7 @@ from importlib.resources import files
 import json
 import os
 from pathlib import Path
+import stat
 import subprocess
 import tempfile
 
@@ -14,15 +15,33 @@ from inference_client import Fault
 CUSTOM_WORKERS = {
     "adetailer-yolo": "detection_worker.py",
     "chronos-forecast": "forecast_worker.py",
+    "gptoss-cpu-int4": "gptoss_worker.py",
     "kokoro-tts": "kokoro_worker.py",
     "kronos-tokenizer": "kronos_worker.py",
+    "minimax-video-vae": "minimax_vae_worker.py",
     "omnivoice": "omnivoice_worker.py",
     "pulsevad": "pulse_worker.py",
     "qwen-genai-int4": "qwen_genai_worker.py",
+    "qwen38-genai-int4": "qwen_vl_int4.py",
+    "qwen3vl-genai-int4": "qwen_vl_int4.py",
     "qwen3-tts": "qwen_tts_worker.py",
+    "qwen35-9b-text-int4": "qwen35_9b_worker.py",
     "qwen35-text-int4": "qwen35_worker.py",
+    "whisperkit-tiny-en": "whisperkit_worker.py",
+    "unlimited-ocr": "unlimited_ocr_worker.py",
     "wespeaker": "speaker_worker.py",
+    "z-image": "zimage_worker.py",
     "xtts-synthesis": "xtts_worker.py",
+}
+
+
+# Additional release-owned files needed by an offline recipe.
+WORKER_RESOURCES = {
+    "minimax-video-vae": ("minimax_vae_identity.json", "/vae_identity.json"),
+    "omnivoice": ("omnivoice_sample.py", "/sampler.py"),
+    "qwen3-tts": ("qwen_tts_baseline.json", "/qwen_tts_baseline.json"),
+    "unlimited-ocr": ("unlimited_ocr_run.py", "/ocr_runtime.py"),
+    "z-image": ("zimage_reference.json", "/zimage_reference.json"),
 }
 
 
@@ -37,14 +56,30 @@ def select_model(models, selector):
     raise Fault("NEEDS_INPUT", "Use the repository ID or rank from hf-infget builds")
 
 
+def coverage_level(row):
+    proof = row.get("verification", {})
+    if proof.get("daemon") == "catalog":
+        return "daemon_shortcut"
+    if proof.get("daemon") == "tensor":
+        return "daemon_tensor"
+    if proof.get("standalone_graphs"):
+        return "standalone_onnx"
+    if row.get("build"):
+        return "build_unverified"
+    return "needs_adapter_or_access"
+
+
 def describe(row, catalog):
     plan = row.get("build")
     return {
         **{k: row[k] for k in ("rank", "repository", "revision", "downloads", "pipeline_tag", "architecture")},
+        "coverage": coverage_level(row),
+        "build_scope": plan.get("scope") if plan else None,
         "build_method": plan["method"] if plan else None,
         "verification": row.get("verification", {}),
         "download_bytes": (sum(f[1] for f in plan["files"])
-                           + sum(f[1] for src in plan.get("companion_sources", []) for f in src["files"]))
+                           + sum(f[1] for src in plan.get("companion_sources", []) for f in src["files"])
+                           + sum(f[1] for f in plan.get("reference_code", {}).get("files", [])))
                           if plan else None,
         "fp32_parameter_bytes": plan.get("fp32_parameter_bytes") if plan else None,
         "blocked_reason": row.get("blocked_reason"),
@@ -133,10 +168,10 @@ def run_worker(prefix, source, output, plan):
         if Path(directory).is_symlink():
             args.extend(["--symlink", os.readlink(directory), directory])
     custom = CUSTOM_WORKERS.get(plan["method"])
-    if plan["method"] == "omnivoice":
-        args.extend(["--ro-bind", str(Path(__file__).with_name("omnivoice_sample.py")), "/sampler.py"])
-    if plan["method"] == "qwen3-tts":
-        args.extend(["--ro-bind", str(Path(__file__).with_name("qwen_tts_baseline.json")), "/qwen_tts_baseline.json"])
+    resource = WORKER_RESOURCES.get(plan["method"])
+    if resource:
+        filename, mount = resource
+        args.extend(["--ro-bind", str(Path(__file__).with_name(filename)), mount])
     if custom:
         args.extend(["--ro-bind", str(Path(__file__).with_name(custom)), "/recipe.py"])
     args.extend(["--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp",
@@ -205,6 +240,11 @@ def build(row, destination, python, cache_dir=None):
                 for path in source.iterdir():
                     path.rename(output / path.name)
             run_worker(prefix, source, output, plan)
+            # Only ordinary files and directories may cross back into the publisher.
+            for artifact in output.rglob("*"):
+                mode = artifact.lstat().st_mode
+                if not (stat.S_ISREG(mode) or stat.S_ISDIR(mode)):
+                    raise Fault("BUILD_FAILED", "The worker output includes a nonportable filesystem entry")
             report = json.loads((output / "graph-check.json").read_text())
             if not report.get("graphs"):
                 raise Fault("BUILD_FAILED", "The worker did not validate any ONNX graph")
@@ -217,7 +257,10 @@ def build(row, destination, python, cache_dir=None):
                 receipt["companion_sources"] = plan["companion_sources"]
             if plan.get("reference_code"):
                 receipt["reference_code"] = plan["reference_code"]
-            (output / "build-receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
+            if (output / "build-receipt.json").exists():
+                raise Fault("BUILD_FAILED", "The worker wrote the reserved build receipt")
+            with (output / "build-receipt.json").open("x") as stream:
+                stream.write(json.dumps(receipt, indent=2) + "\n")
             (output / "graph-check.json").unlink()
             fcntl.flock(dir_fd, fcntl.LOCK_EX)
             if os.path.lexists(dest):

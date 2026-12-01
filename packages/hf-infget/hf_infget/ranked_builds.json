@@ -55,23 +55,170 @@
       "downloads": 107696962,
       "pipeline_tag": "automatic-speech-recognition",
       "architecture": "whisperkit",
-      "blocked_reason": "Bind the feature extractor, encoder and stateful token decoder of one Core ML variant to a source-equivalent ONNX graph. Compare transcripts and emitted timestamps with WhisperKit on an Apple runtime.",
-      "verification": {},
-      "remaining_work": {
-        "adapter_family": "whisperkit",
-        "workload": "16 kHz audio → transcript",
-        "acceptance": "Bind the feature extractor, encoder and stateful token decoder of one Core ML variant to a source-equivalent ONNX graph. Compare transcripts and emitted timestamps with WhisperKit on an Apple runtime.",
-        "listed_weight_formats": {
-          "compiled Core ML": {
-            "available_files": 477,
-            "total_bytes_across_variants": 30714971029
+      "build": {
+        "method": "whisperkit-tiny-en",
+        "files": [
+          ["openai_whisper-tiny.en/generation_config.json", 1006, "08b7d03d8fcb3637053486e7149491feeb613e2d"],
+          ["openai_whisper-tiny.en/config.json", 1454, "ecb97268374da7ff2954d163efecb1a45edf993a"],
+          ["openai_whisper-tiny.en/MelSpectrogram.mlmodelc/model.mil", 10132, "ec8c32be0159fb2faeef6da3346717706dc89a0e"],
+          ["openai_whisper-tiny.en/MelSpectrogram.mlmodelc/weights/weight.bin", 354080, "801024dbc7a89c677be1f8b285de3409e35f7d1786c9c8d9d0d6842ac57a1c83"],
+          ["openai_whisper-tiny.en/AudioEncoder.mlmodelc/model.mil", 308780, "bb0db645154497f5df1961a01d0d4dab3af34f8a"],
+          ["openai_whisper-tiny.en/AudioEncoder.mlmodelc/weights/weight.bin", 16422784, "f3706dac8d9d4bec269d3cee10fa4eda39b4240a46091c8323c1731a8c6d59c2"],
+          ["openai_whisper-tiny.en/TextDecoder.mlmodelc/model.mil", 135272, "3dcee715f722e39d062e3f9e0de70135c5b95bbc"],
+          ["openai_whisper-tiny.en/TextDecoder.mlmodelc/weights/weight.bin", 59215664, "763f915f0126093fc2c506572b3ab0fad134c04cfc2221333ccc7d73552c9252"]
+        ],
+        "companion_sources": [
+          {
+            "repository": "openai/whisper-tiny.en",
+            "revision": "87c7102498dcde7456f24cfd30239ca606ed9063",
+            "prefix": "native-reference",
+            "files": [
+              ["added_tokens.json", 34604, "0b661e7eeafa60f4366f802cc18d99a08574861c"],
+              ["config.json", 1937, "31c9f364d610705cd391e465d49df5f8e77fd868"],
+              ["generation_config.json", 1621, "974cd4239d99b2a5e21151e9d5023f073bbfc4d6"],
+              ["merges.txt", 456318, "226b0752cac7789c48f0cb3ec53eda48b7be36cc"],
+              ["model.safetensors", 151060136, "db59695928ded6043adaef491a53ef4e12da9611184d77c53baa691a60b958ad"],
+              ["normalizer.json", 52666, "dd6ae819ad738ac1a546e9f9282ef325c33b9ea0"],
+              ["preprocessor_config.json", 184990, "c2048dfa9fd94a052e62e908d2c4dfb18534b4d2"],
+              ["special_tokens_map.json", 1830, "7e6b5b4f006274b7085b597005a9ad73c639eb80"],
+              ["tokenizer.json", 2405679, "b5bd266de2f9b9a68efe13fb48ac6830ca71c0bb"],
+              ["tokenizer_config.json", 805, "6b53d4f2b480c9267ffc419c7628159d25f3072a"],
+              ["vocab.json", 798156, "84ef7fb594b5c0979e48bdeddb60a0adef33df0b"]
+            ]
+          }
+        ]
+      },
+      "verification": {
+        "standalone_graphs": {
+          "AudioEncoder.onnx": "9780b40c6a608443f3765cefd90da258c1c069557f9520ba111b3a44e9f2f252",
+          "MelSpectrogram.onnx": "38a680a50742298a5e7a0de809b46421dfef37153a0d966c57f75313f8d9fa45",
+          "TextDecoder.onnx": "93eee177bc3ba4a1b1807b49ae4c17dfb70581c0c9729d177dda935373b64196"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": {
+          "variant": "openai_whisper-tiny.en",
+          "scope": "single English 30-second window, greedy transcription",
+          "original_checkpoint": "openai/whisper-tiny.en@87c7102498dcde7456f24cfd30239ca606ed9063",
+          "reference": "Transformers CPU WhisperForConditionalGeneration.generate on the original checkpoint",
+          "conversion": "WhisperKit MIL programs with original FP16 tensors and FP32 CPU arithmetic",
+          "source_tensor_matches": {
+            "AudioEncoder": {
+              "tensors": 67,
+              "parameters": 8208384
+            },
+            "TextDecoder": {
+              "tensors": 100,
+              "parameters": 29551872
+            }
           },
-          "bin": {
-            "available_files": 3,
-            "total_bytes_across_variants": 75992528
+          "fixtures": [
+            {
+              "audio": "speech-0.wav",
+              "timestamps": false,
+              "text": "The local model service accepts ordinary text images and audio.",
+              "tokens": [
+                383,
+                1957,
+                2746,
+                2139,
+                18178,
+                8850,
+                2420,
+                4263,
+                290,
+                6597,
+                13
+              ],
+              "finish": "eos",
+              "max_mel_difference": 0.03610885143280029,
+              "max_encoder_difference": 0.04151034355163574
+            },
+            {
+              "audio": "speech-1.wav",
+              "timestamps": false,
+              "text": "Please turn left at the next street, the meeting starts at 3 a.",
+              "tokens": [
+                4222,
+                1210,
+                1364,
+                379,
+                262,
+                1306,
+                4675,
+                11,
+                262,
+                3249,
+                4940,
+                379,
+                513,
+                257,
+                13
+              ],
+              "finish": "eos",
+              "max_mel_difference": 0.033135414123535156,
+              "max_encoder_difference": 0.051896095275878906
+            },
+            {
+              "audio": "speech-0.wav",
+              "timestamps": true,
+              "text": "The local model service accepts ordinary text images and audio.",
+              "tokens": [
+                50363,
+                383,
+                1957,
+                2746,
+                2139,
+                18178,
+                8850,
+                2420,
+                4263,
+                290,
+                6597,
+                13,
+                50613
+              ],
+              "finish": "eos",
+              "timestamp_seconds": [
+                0.0,
+                5.0
+              ],
+              "max_mel_difference": 0.03610885143280029,
+              "max_encoder_difference": 0.04151034355163574
+            },
+            {
+              "audio": "speech-es.wav",
+              "timestamps": false,
+              "text": "you",
+              "tokens": [
+                345
+              ],
+              "finish": "eos",
+              "max_mel_difference": 0.06656002998352051,
+              "max_encoder_difference": 0.2527095079421997
+            },
+            {
+              "audio": "silence.wav",
+              "timestamps": false,
+              "text": "you",
+              "tokens": [
+                345
+              ],
+              "finish": "eos",
+              "max_mel_difference": 0.6936882734298706,
+              "max_encoder_difference": 14.077926635742188
+            }
+          ],
+          "software": {
+            "onnx": "1.19.0",
+            "onnxruntime": "1.29.0",
+            "torch": "2.11.0+cpu",
+            "transformers": "5.5.0"
           }
         },
-        "access": "public"
+        "scope": "English tiny.en only. Three translated Core ML graphs. All 167 learned tensors matched the original FP16 values and all five greedy transcripts matched the native reference on Linux. Apple runtime parity is unverified."
       }
     },
     {
@@ -273,19 +420,358 @@
       "downloads": 33366602,
       "pipeline_tag": null,
       "architecture": "diffusion-single-file",
-      "blocked_reason": "Select the compatible audio/video codec, text encoder and joint denoiser. Verify noise prediction and seeded frames and audio against the published pipeline.",
-      "verification": {},
-      "remaining_work": {
-        "adapter_family": "minimax-h3",
-        "workload": "prompt and frame conditioning → video",
-        "acceptance": "Select the compatible audio/video codec, text encoder and joint denoiser. Verify noise prediction and seeded frames and audio against the published pipeline.",
-        "listed_weight_formats": {
-          "safetensors": {
-            "available_files": 39,
-            "total_bytes_across_variants": 534682323227
+      "build": {
+        "method": "minimax-video-vae",
+        "scope": "Video VAE encoder and decoder from a published conversion of the ranked MiniMax-H3 collection. These operators cover video encoding and decoding only. Text conditioning, diffusion and audio synthesis require separate recipes.",
+        "files": [
+          ["README.md", 12531, "852517b01be6cc030ee05c3d19bf88abdb56f085"]
+        ],
+        "companion_sources": [
+          {
+            "prefix": "converted",
+            "repository": "lihaoyun6/MiniMax-H3-VAE-ONNX",
+            "revision": "deacbbd48dd3bba13461fa29c2ea8ffb1042c5da",
+            "files": [
+              ["minimax_h3_vae_decoder.onnx", 1609440, "d2420053272010f701c17cd295d6f89642f9728461c2b74124268de90670f1c1"],
+              ["minimax_h3_vae_decoder.onnx.data", 4847062144, "8f3e8869794e896628a0b8e6f48c03522172d8715c4d06fe497769a78daadee4"],
+              ["minimax_h3_vae_encoder.onnx", 361041889, "f1b8137f1f60e5a9829af0f50ad93932dbb12ebbdce853011093538886c8a069"]
+            ]
+          }
+        ]
+      },
+      "verification": {
+        "standalone_graphs": {
+          "decoder-00.onnx": "7ee3055da0315755bcc819353d5e8326bbb2ccbbcc5b31d59f5200e34f84cf7e",
+          "decoder-01.onnx": "818ef4451c2843e055000014690bbb403c3056753d8f1606b9f28e65f0b24ba5",
+          "decoder-02.onnx": "0bfe37287f701d3943cbb72c37ffa4edb9ff650f59727486b74d3c47f5971441",
+          "decoder-03.onnx": "e41f87ae6724d1091c1f0651adb06c022abcb2f40a814b5dfe01953aed4890d9",
+          "decoder-04.onnx": "b770df1d3bcef249b73d2dea20eae95236fe564ad1f108847ce93910faa55e1a",
+          "decoder-05.onnx": "6f15f52854ad698565ea8d79157d39a7c222b1f88a45174f6d6fabe45372a2d0",
+          "decoder-06.onnx": "a2bdaf356bbd0ce6329b18b43aa867eab7e237554791342701b14738c359feb8",
+          "decoder-07.onnx": "8ba5433b76eb52c2189c319c084278444b1f5a908436ca46bd2b634aa2487fae",
+          "decoder-08.onnx": "94b2ec502248c69f441dc12817612bb0394ce357b0e8fa56fdbb5c980a2dbbde",
+          "decoder-09.onnx": "ee45535de4176a3914130c548a3a557510cd1763ec53206cdc251f4d2025c949",
+          "decoder-10.onnx": "dba530cbfdd3ac9216c3baf7cb7a409474e4067eaa9c3ad6d2fef6a696aaeb36",
+          "decoder-11.onnx": "129eefb96f37de95485919cff19f1cabe678add7ee967b274b91447bf4aee513",
+          "decoder-12.onnx": "67497afd0ea1bad0d348137fe658d14ff54bbb3a28709c714526e324326c8fc6",
+          "decoder-13.onnx": "686ff6c7c042191c99ba648d27ce4fbd967240f666665e1e79ed0a73114fa9d1",
+          "decoder-14.onnx": "5b69207d7728cff985f1a98ce26815578d9dc7b02f27e6f8ae364f5ad89622c6",
+          "decoder-15.onnx": "3103ca33092e40e4e60f6fda50fc2b9f187ac9fc85b63a69abc9a3038ccd006c",
+          "decoder-16.onnx": "8cf1a5ac9486f521001a33b403d928d96dd4cbf14cb221a6ae49f83434b010da",
+          "decoder-17.onnx": "2da33b64c444f993e2be5fb6e12bc06e8c0967ca9fd65da3d5d35b9c557facc3",
+          "decoder-18.onnx": "08347a4c900f4694c1fce45e713c5e494eaa013dec94fbf0a01f7995654f8e60",
+          "decoder-19.onnx": "be9b07c254d0264841dcfb3da03db0e89374b17c34bbd3d6bb9f7540038a1158",
+          "decoder-20.onnx": "ad5df9eb716c5c49ae6bf9100d478cce7926c9b89367d337b62f96bb841cca60",
+          "decoder-21.onnx": "75b6c93c4ada14b9ca6eb36137cc2984e97c49dfb00966cffe9e88284d76bbb5",
+          "decoder-22.onnx": "bdb0deb92071edc05a76382170871eb62decab21474727c67616abbe5a68c424",
+          "decoder-23.onnx": "9bb8d92a1ae95662785c0109493000e09219afa12f53bbaff6c098aa96d718eb",
+          "decoder-24.onnx": "1a3381e89837a123cef3dcd33de78376be4f54b478f9b4ebb7c32c1207b7b052",
+          "decoder-25.onnx": "7593b22c90e1bee2e002a0fd8ca82cb7520746775177be5d94f5d6922a4f7453",
+          "decoder-26.onnx": "2f12452fad3d101b29a7fcfdbe6f974001ccb0253d60eed6bfdfde5512e7239b",
+          "decoder-27.onnx": "fff200577a77f510a19a8ad190b97913f5d6fc52a5659a5a2baedb214acab1e4",
+          "decoder-28.onnx": "f5dda9695e87921b39da01b248eac80f2d16f594a9fe3a3d03db8a0b85b46e91",
+          "decoder-29.onnx": "9154364ba07015189fa08d036c28397d494c2bea84bd9b1068a62f2d02eff4ad",
+          "decoder-30.onnx": "927502e931d54026796f769f34b2fa78b23ede37795c770442e7af022a5e7e3d",
+          "decoder-31.onnx": "57246a79c1e1fb7b7cfd903ccc2578efbe0125182200695b0544c5b6641d70b7",
+          "decoder-32.onnx": "c48f3a82b0f8ba7b9bde150c8653cb1c5453404a81ec1ac4dfa9c837f0b16150",
+          "decoder-33.onnx": "f8159e88534dcb31981bfb476690f3fc6b1bdfda38dd54287806a5f3349b7631",
+          "decoder-34.onnx": "66c8199623e390d89475abadf3d51f60ec3d016674615d98b5136597b4c94ac0",
+          "decoder-35.onnx": "a9bacb8b2105abeaaccbab66001abcfe783af538235975a025713a3083129cf0",
+          "decoder-36.onnx": "c952ae267b25ba2ebd194d930bf86af59c57b64fc1f44d363e367f06d04845fc",
+          "encoder.onnx": "16ad8ec2ef4a2a8296805b8b5b039471a2f8cd00e2fd5210b605f38896e9d45a"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_external_data": {
+          "decoder-00.onnx": {
+            "minimax_h3_vae_decoder.onnx.data": {
+              "size": 4847062144,
+              "sha256": "8f3e8869794e896628a0b8e6f48c03522172d8715c4d06fe497769a78daadee4"
+            }
+          },
+          "decoder-01.onnx": {
+            "minimax_h3_vae_decoder.onnx.data": {
+              "size": 4847062144,
+              "sha256": "8f3e8869794e896628a0b8e6f48c03522172d8715c4d06fe497769a78daadee4"
+            }
+          },
+          "decoder-02.onnx": {
+            "minimax_h3_vae_decoder.onnx.data": {
+              "size": 4847062144,
+              "sha256": "8f3e8869794e896628a0b8e6f48c03522172d8715c4d06fe497769a78daadee4"
+            }
+          },
+          "decoder-03.onnx": {
+            "minimax_h3_vae_decoder.onnx.data": {
+              "size": 4847062144,
+              "sha256": "8f3e8869794e896628a0b8e6f48c03522172d8715c4d06fe497769a78daadee4"
+            }
+          },
+          "decoder-04.onnx": {
+            "minimax_h3_vae_decoder.onnx.data": {
+              "size": 4847062144,
+              "sha256": "8f3e8869794e896628a0b8e6f48c03522172d8715c4d06fe497769a78daadee4"
+            }
+          },
+          "decoder-05.onnx": {
+            "minimax_h3_vae_decoder.onnx.data": {
+              "size": 4847062144,
+              "sha256": "8f3e8869794e896628a0b8e6f48c03522172d8715c4d06fe497769a78daadee4"
+            }
+          },
+          "decoder-06.onnx": {
+            "minimax_h3_vae_decoder.onnx.data": {
+              "size": 4847062144,
+              "sha256": "8f3e8869794e896628a0b8e6f48c03522172d8715c4d06fe497769a78daadee4"
+            }
+          },
+          "decoder-07.onnx": {
+            "minimax_h3_vae_decoder.onnx.data": {
+              "size": 4847062144,
+              "sha256": "8f3e8869794e896628a0b8e6f48c03522172d8715c4d06fe497769a78daadee4"
+            }
+          },
+          "decoder-08.onnx": {
+            "minimax_h3_vae_decoder.onnx.data": {
+              "size": 4847062144,
+              "sha256": "8f3e8869794e896628a0b8e6f48c03522172d8715c4d06fe497769a78daadee4"
+            }
+          },
+          "decoder-09.onnx": {
+            "minimax_h3_vae_decoder.onnx.data": {
+              "size": 4847062144,
+              "sha256": "8f3e8869794e896628a0b8e6f48c03522172d8715c4d06fe497769a78daadee4"
+            }
+          },
+          "decoder-10.onnx": {
+            "minimax_h3_vae_decoder.onnx.data": {
+              "size": 4847062144,
+              "sha256": "8f3e8869794e896628a0b8e6f48c03522172d8715c4d06fe497769a78daadee4"
+            }
+          },
+          "decoder-11.onnx": {
+            "minimax_h3_vae_decoder.onnx.data": {
+              "size": 4847062144,
+              "sha256": "8f3e8869794e896628a0b8e6f48c03522172d8715c4d06fe497769a78daadee4"
+            }
+          },
+          "decoder-12.onnx": {
+            "minimax_h3_vae_decoder.onnx.data": {
+              "size": 4847062144,
+              "sha256": "8f3e8869794e896628a0b8e6f48c03522172d8715c4d06fe497769a78daadee4"
+            }
+          },
+          "decoder-13.onnx": {
+            "minimax_h3_vae_decoder.onnx.data": {
+              "size": 4847062144,
+              "sha256": "8f3e8869794e896628a0b8e6f48c03522172d8715c4d06fe497769a78daadee4"
+            }
+          },
+          "decoder-14.onnx": {
+            "minimax_h3_vae_decoder.onnx.data": {
+              "size": 4847062144,
+              "sha256": "8f3e8869794e896628a0b8e6f48c03522172d8715c4d06fe497769a78daadee4"
+            }
+          },
+          "decoder-15.onnx": {
+            "minimax_h3_vae_decoder.onnx.data": {
+              "size": 4847062144,
+              "sha256": "8f3e8869794e896628a0b8e6f48c03522172d8715c4d06fe497769a78daadee4"
+            }
+          },
+          "decoder-16.onnx": {
+            "minimax_h3_vae_decoder.onnx.data": {
+              "size": 4847062144,
+              "sha256": "8f3e8869794e896628a0b8e6f48c03522172d8715c4d06fe497769a78daadee4"
+            }
+          },
+          "decoder-17.onnx": {
+            "minimax_h3_vae_decoder.onnx.data": {
+              "size": 4847062144,
+              "sha256": "8f3e8869794e896628a0b8e6f48c03522172d8715c4d06fe497769a78daadee4"
+            }
+          },
+          "decoder-18.onnx": {
+            "minimax_h3_vae_decoder.onnx.data": {
+              "size": 4847062144,
+              "sha256": "8f3e8869794e896628a0b8e6f48c03522172d8715c4d06fe497769a78daadee4"
+            }
+          },
+          "decoder-19.onnx": {
+            "minimax_h3_vae_decoder.onnx.data": {
+              "size": 4847062144,
+              "sha256": "8f3e8869794e896628a0b8e6f48c03522172d8715c4d06fe497769a78daadee4"
+            }
+          },
+          "decoder-20.onnx": {
+            "minimax_h3_vae_decoder.onnx.data": {
+              "size": 4847062144,
+              "sha256": "8f3e8869794e896628a0b8e6f48c03522172d8715c4d06fe497769a78daadee4"
+            }
+          },
+          "decoder-21.onnx": {
+            "minimax_h3_vae_decoder.onnx.data": {
+              "size": 4847062144,
+              "sha256": "8f3e8869794e896628a0b8e6f48c03522172d8715c4d06fe497769a78daadee4"
+            }
+          },
+          "decoder-22.onnx": {
+            "minimax_h3_vae_decoder.onnx.data": {
+              "size": 4847062144,
+              "sha256": "8f3e8869794e896628a0b8e6f48c03522172d8715c4d06fe497769a78daadee4"
+            }
+          },
+          "decoder-23.onnx": {
+            "minimax_h3_vae_decoder.onnx.data": {
+              "size": 4847062144,
+              "sha256": "8f3e8869794e896628a0b8e6f48c03522172d8715c4d06fe497769a78daadee4"
+            }
+          },
+          "decoder-24.onnx": {
+            "minimax_h3_vae_decoder.onnx.data": {
+              "size": 4847062144,
+              "sha256": "8f3e8869794e896628a0b8e6f48c03522172d8715c4d06fe497769a78daadee4"
+            }
+          },
+          "decoder-25.onnx": {
+            "minimax_h3_vae_decoder.onnx.data": {
+              "size": 4847062144,
+              "sha256": "8f3e8869794e896628a0b8e6f48c03522172d8715c4d06fe497769a78daadee4"
+            }
+          },
+          "decoder-26.onnx": {
+            "minimax_h3_vae_decoder.onnx.data": {
+              "size": 4847062144,
+              "sha256": "8f3e8869794e896628a0b8e6f48c03522172d8715c4d06fe497769a78daadee4"
+            }
+          },
+          "decoder-27.onnx": {
+            "minimax_h3_vae_decoder.onnx.data": {
+              "size": 4847062144,
+              "sha256": "8f3e8869794e896628a0b8e6f48c03522172d8715c4d06fe497769a78daadee4"
+            }
+          },
+          "decoder-28.onnx": {
+            "minimax_h3_vae_decoder.onnx.data": {
+              "size": 4847062144,
+              "sha256": "8f3e8869794e896628a0b8e6f48c03522172d8715c4d06fe497769a78daadee4"
+            }
+          },
+          "decoder-29.onnx": {
+            "minimax_h3_vae_decoder.onnx.data": {
+              "size": 4847062144,
+              "sha256": "8f3e8869794e896628a0b8e6f48c03522172d8715c4d06fe497769a78daadee4"
+            }
+          },
+          "decoder-30.onnx": {
+            "minimax_h3_vae_decoder.onnx.data": {
+              "size": 4847062144,
+              "sha256": "8f3e8869794e896628a0b8e6f48c03522172d8715c4d06fe497769a78daadee4"
+            }
+          },
+          "decoder-31.onnx": {
+            "minimax_h3_vae_decoder.onnx.data": {
+              "size": 4847062144,
+              "sha256": "8f3e8869794e896628a0b8e6f48c03522172d8715c4d06fe497769a78daadee4"
+            }
+          },
+          "decoder-32.onnx": {
+            "minimax_h3_vae_decoder.onnx.data": {
+              "size": 4847062144,
+              "sha256": "8f3e8869794e896628a0b8e6f48c03522172d8715c4d06fe497769a78daadee4"
+            }
+          },
+          "decoder-33.onnx": {
+            "minimax_h3_vae_decoder.onnx.data": {
+              "size": 4847062144,
+              "sha256": "8f3e8869794e896628a0b8e6f48c03522172d8715c4d06fe497769a78daadee4"
+            }
+          },
+          "decoder-34.onnx": {
+            "minimax_h3_vae_decoder.onnx.data": {
+              "size": 4847062144,
+              "sha256": "8f3e8869794e896628a0b8e6f48c03522172d8715c4d06fe497769a78daadee4"
+            }
+          },
+          "decoder-35.onnx": {
+            "minimax_h3_vae_decoder.onnx.data": {
+              "size": 4847062144,
+              "sha256": "8f3e8869794e896628a0b8e6f48c03522172d8715c4d06fe497769a78daadee4"
+            }
+          },
+          "decoder-36.onnx": {
+            "minimax_h3_vae_decoder.onnx.data": {
+              "size": 4847062144,
+              "sha256": "8f3e8869794e896628a0b8e6f48c03522172d8715c4d06fe497769a78daadee4"
+            }
+          },
+          "encoder.onnx": {
+            "encoder.data": {
+              "size": 360604416,
+              "sha256": "e68aa0fd6c9202b74e8fe6e97171d188089cf13edd049ab980697b1260b4bcc3"
+            }
           }
         },
-        "access": "public"
+        "graph_reference": {
+          "scope": "64x64 video VAE only, 1 or 22 RGB frames, CPU FP16 graphs",
+          "source_weight_identity": {
+            "file": "vae/minimax_h3_video_vae_fp16.safetensors",
+            "ranked_sha256": "7c1f131492e7eddacaac9069a61b81bdd39de5cc96561e677c5eab1cdce5e522",
+            "checkpoint_bytes": 5207808496,
+            "tensors_from_graphs": 559,
+            "reconstructed_suffix_sha256": "3c809eece9e1fdfe87cd73a320d9ed392b209f433d8cc62f5fd73bcc9fefc01d",
+            "source_only_bytes": 4192,
+            "complete_file_rehashed_in_this_run": false
+          },
+          "decoder_stages": 37,
+          "fixture": "moving circle over RGB gradient",
+          "frame_count": 22,
+          "frame_size": [
+            64,
+            64
+          ],
+          "posterior_shape": [
+            1,
+            24,
+            7,
+            4,
+            4
+          ],
+          "reconstruction_psnr_db": 20.922637814203163,
+          "pixel_output_sha256": "f37aa5202e6a1abc7c4bf3e57c01568501dccdff617133629ca91843d886b0ac",
+          "software": {
+            "onnx": "1.19.0",
+            "onnxruntime": "1.29.0",
+            "numpy": "2.5.5"
+          }
+        },
+        "scope": "Video codec only. A 22-frame, 64×64 RGB clip was encoded and reconstructed on CPU with 20.92 dB PSNR on the moving fixture. Text-to-video and audio generation are outside this recipe.",
+        "component_only": true,
+        "photographic_clip": {
+          "input": "22-frame camera pan over Cinnamon stock coffee photograph",
+          "input_shape": [
+            22,
+            64,
+            64,
+            3
+          ],
+          "reconstruction_psnr_db": 14.822480132892391,
+          "frame_psnr_db_min": 14.363065719604492,
+          "frame_psnr_db_max": 15.120101928710938,
+          "input_vs_output_pearson_r": 0.795470286147911,
+          "elapsed_seconds": 103.29
+        },
+        "original_weight_identity": {
+          "expected_sha256": "7c1f131492e7eddacaac9069a61b81bdd39de5cc96561e677c5eab1cdce5e522",
+          "reconstructed_sha256": "7c1f131492e7eddacaac9069a61b81bdd39de5cc96561e677c5eab1cdce5e522",
+          "exact": true,
+          "ranked_file": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/4b53a35191437de05370da548e59aeabe2a5a09a/vae/minimax_h3_video_vae_fp16.safetensors",
+          "parameters_from_onnx": 559,
+          "native_only_bytes": 4192,
+          "source_checkpoint_bytes": 5207808496
+        }
       }
     },
     {
@@ -739,6 +1225,14 @@
           "onnx_checker",
           "cpu_session_load"
         ],
+        "graph_external_data": {
+          "model.onnx": {
+            "model.onnx.data": {
+              "size": 2650112000,
+              "sha256": "cbf2e1e87fc245f0530112ba60f1b579f72c801f961da1f9f3ad8646112bcdc1"
+            }
+          }
+        },
         "graph_reference": {
           "engine": "Transformers CPU BF16 greedy",
           "transformers": "5.5.0",
@@ -921,6 +1415,14 @@
           "onnx_checker",
           "cpu_session_load"
         ],
+        "graph_external_data": {
+          "model.onnx": {
+            "model.onnx.data": {
+              "size": 11878072320,
+              "sha256": "abc06ec4552ade830c7c717efe746689692c886e2177ba662358244c511e8dc0"
+            }
+          }
+        },
         "graph_reference": {
           "engine": "Transformers CPU BF16 greedy",
           "transformers": "5.5.0",
@@ -1062,19 +1564,141 @@
       "downloads": 11069536,
       "pipeline_tag": null,
       "architecture": "diffusion-single-file",
-      "blocked_reason": "Bind the matching text encoder, transformer, VAE and distilled scheduler. Compare conditioning vectors, per-step latent predictions and decoded pixels.",
-      "verification": {},
-      "remaining_work": {
-        "adapter_family": "z-image-turbo",
-        "workload": "prompt and seed → image",
-        "acceptance": "Bind the matching text encoder, transformer, VAE and distilled scheduler. Compare conditioning vectors, per-step latent predictions and decoded pixels.",
-        "listed_weight_formats": {
-          "safetensors": {
-            "available_files": 8,
-            "total_bytes_across_variants": 40670900312
+      "build": {
+        "method": "z-image",
+        "task": "text-to-image",
+        "files": [
+          ["README.md", 4785, "9e06dccc1b6c1787fe2839afd01fe967ae2f80b1"]
+        ],
+        "companion_sources": [
+          {
+            "repository": "smile-forge/z-image-turbo-onnx",
+            "revision": "afa4ac5b54baed391841402e7706b6cb01b555f7",
+            "prefix": "converted",
+            "files": [
+              ["encoder/encoder.cpu.onnx", 5261329, "706f142b0f19fbedc6c87ac86dd95e8f2ef3d000ddccec87d77b67f24bf329bf"],
+              ["encoder/encoder.onnx", 5255694, "f1f490d8f4d537b5aa6e94d541245a6facaf73679fab538e9f7c3c3396b11e6a"],
+              ["encoder/encoder.onnx.data", 4752568320, "2381ce8bcfedf6b4197e094bd3b51102839e61261dcadbbb44e100d3b075f38f"],
+              ["encoder/tokenizer.json", 11422654, "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"],
+              ["denoiser/denoiser.onnx", 5396208, "6a2a3ba50b6d4166f67ed79cf3b44d1aad9bc7d68a363347779ac5011eccf075"],
+              ["denoiser/denoiser.onnx.data", 6670821888, "db0318246697925ba6545d907538564c16f4b22226ea00f293d85980fbdb4e76"],
+              ["decoder/decoder.onnx", 716998, "57bd3eeae688f437177c751119c6f5e3bb2d711dad0f0b9b6e68538aa8e1e8dc"],
+              ["decoder/decoder.onnx.data", 99090432, "fd3137e9b33ec6f639e4aee6dc25343dc355606bf1308e859181504e9abd67b7"]
+            ]
+          }
+        ]
+      },
+      "verification": {
+        "standalone_graphs": {
+          "converted/decoder/decoder.onnx": "57bd3eeae688f437177c751119c6f5e3bb2d711dad0f0b9b6e68538aa8e1e8dc",
+          "converted/denoiser/denoiser.onnx": "6a2a3ba50b6d4166f67ed79cf3b44d1aad9bc7d68a363347779ac5011eccf075",
+          "converted/encoder/encoder.cpu.onnx": "706f142b0f19fbedc6c87ac86dd95e8f2ef3d000ddccec87d77b67f24bf329bf",
+          "converted/encoder/encoder.onnx": "f1f490d8f4d537b5aa6e94d541245a6facaf73679fab538e9f7c3c3396b11e6a"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_external_data": {
+          "converted/decoder/decoder.onnx": {
+            "converted/decoder/decoder.onnx.data": {
+              "size": 99090432,
+              "sha256": "fd3137e9b33ec6f639e4aee6dc25343dc355606bf1308e859181504e9abd67b7"
+            }
+          },
+          "converted/denoiser/denoiser.onnx": {
+            "converted/denoiser/denoiser.onnx.data": {
+              "size": 6670821888,
+              "sha256": "db0318246697925ba6545d907538564c16f4b22226ea00f293d85980fbdb4e76"
+            }
+          },
+          "converted/encoder/encoder.cpu.onnx": {
+            "converted/encoder/encoder.onnx.data": {
+              "size": 4752568320,
+              "sha256": "2381ce8bcfedf6b4197e094bd3b51102839e61261dcadbbb44e100d3b075f38f"
+            }
+          },
+          "converted/encoder/encoder.onnx": {
+            "converted/encoder/encoder.onnx.data": {
+              "size": 4752568320,
+              "sha256": "2381ce8bcfedf6b4197e094bd3b51102839e61261dcadbbb44e100d3b075f38f"
+            }
           }
         },
-        "access": "public"
+        "graph_reference": {
+          "reference_source": "Comfy-Org/Z-Image-Turbo",
+          "revision": "6fc90a3b1b653e935a0d175e260736de25b84df5",
+          "reference_weights": {
+            "split_files/diffusion_models/z_image_turbo_bf16.safetensors": "2407613050b809ffdff18a4ac99af83ea6b95443ecebdf80e064a79c825574a6",
+            "split_files/text_encoders/qwen_3_4b.safetensors": "6c671498573ac2f7a5501502ccce8d2b08ea6ca2f661c458e708f36b36edfc5a",
+            "split_files/vae/ae.safetensors": "afc8e28272cd15db3919bacdb6918ce9c1ed22e96cb12c4d5ed0fba823529e38"
+          },
+          "token_ids": [
+            151644,
+            872,
+            198,
+            32,
+            2518,
+            326,
+            57909,
+            13,
+            151645,
+            198,
+            151644,
+            77091,
+            198
+          ],
+          "cpu_probe": {
+            "resolution": 128,
+            "steps": 1,
+            "relative_l2": {
+              "caption": 0.015133465640246868,
+              "one_step_latent": 0.022184576839208603,
+              "pixels": 0.010700053535401821
+            }
+          }
+        },
+        "gpu_native_comparison": {
+          "lighthouse": {
+            "pixel_psnr_db": 32.53567484129005,
+            "pixel_rmse": 0.02361653931438923,
+            "onnx_png_sha256": "e17a8d449b6411ab9cbd2ecbe6961fd1975415e7da750a903957e0ebd97b239f",
+            "native_png_sha256": "135d97621811b61072dffec24aca794c40a5e4e624f65deeb0ea02c7bae018be",
+            "matching_tokens": true,
+            "caption_relative_l2": 0.008981446735560894,
+            "step_latents_relative_l2": [
+              0.0015808383468538523,
+              0.002855780301615596,
+              0.00501913670450449,
+              0.008776689879596233,
+              0.014008487574756145,
+              0.02150161750614643,
+              0.032508671283721924,
+              0.04830020293593407,
+              0.06904082745313644
+            ]
+          },
+          "cat": {
+            "pixel_psnr_db": 41.33711674421419,
+            "pixel_rmse": 0.00857322383671999,
+            "onnx_png_sha256": "d01022e931a2220e2c848e404543e1a97d5445893c65cf7517f689084f3ee172",
+            "native_png_sha256": "cd4e71750794c7b0f63de6d482e84724de6a0e6939e83cfa26096daee00fa5e3",
+            "matching_tokens": true,
+            "caption_relative_l2": 0.00879692006856203,
+            "step_latents_relative_l2": [
+              0.0012521478347480297,
+              0.0025385525077581406,
+              0.0039712972939014435,
+              0.005960248876363039,
+              0.009104929864406586,
+              0.014007573947310448,
+              0.020590640604496002,
+              0.029781967401504517,
+              0.04523515701293945
+            ]
+          }
+        },
+        "scope": "Full nine-step Z-Image-Turbo on an RTX 3090. At 768×768 the lighthouse and cat outputs measured 32.54 and 41.34 dB PSNR against independently executed ranked weights."
       }
     },
     {
@@ -2007,6 +2631,14 @@
           "onnx_checker",
           "cpu_session_load"
         ],
+        "graph_external_data": {
+          "model.onnx": {
+            "model.onnx.data": {
+              "size": 6619856896,
+              "sha256": "8aee510b772031e36f4e2f55c8295bbb63ebc661bd3b44731afcf7402fc89339"
+            }
+          }
+        },
         "graph_reference": {
           "engine": "Transformers CPU BF16 greedy",
           "transformers": "5.5.0",
@@ -2317,6 +2949,14 @@
           "onnx_checker",
           "cpu_session_load"
         ],
+        "graph_external_data": {
+          "model.onnx": {
+            "model.onnx.data": {
+              "size": 7241596928,
+              "sha256": "974be8a4505aa5a3b280280a786aa5b40dad4930d45a4bfee1c78eddf0e617c1"
+            }
+          }
+        },
         "graph_reference": {
           "engine": "Transformers CPU BF16 greedy",
           "transformers": "5.5.0",
@@ -2370,19 +3010,154 @@
       "downloads": 5384283,
       "pipeline_tag": "image-text-to-text",
       "architecture": "Qwen3_5ForConditionalGeneration",
-      "blocked_reason": "Implement and validate the Gated DeltaNet and attention blocks, vision projector and generation caches for the exact source.",
-      "verification": {},
-      "remaining_work": {
-        "adapter_family": "qwen3.5",
-        "workload": "image and text → generated tokens",
-        "acceptance": "Implement and validate the Gated DeltaNet and attention blocks, vision projector and generation caches for the exact source.",
-        "listed_weight_formats": {
-          "safetensors": {
-            "available_files": 4,
-            "total_bytes_across_variants": 19306310880
+      "build": {
+        "method": "qwen35-9b-text-int4",
+        "task": "text-generation",
+        "files": [
+          ["chat_template.jinja", 7756, "a585dec894e63da457d9440ec6aa7caa16d20860"],
+          ["config.json", 3126, "273ce437e01baf96a07cd9eb3d5f48bac8d7c657"],
+          ["model.safetensors-00001-of-00004.safetensors", 5276436216, "db6f444b43d318c92f360a13a25561a6a65b10c0631b8ed305a426dbaa6c380e"],
+          ["model.safetensors-00002-of-00004.safetensors", 5335161512, "31c7d7e2dd5d207840b31cc59083c8f4c4718959149e0358c0364052bb9a0330"],
+          ["model.safetensors-00003-of-00004.safetensors", 5368717440, "7ec36ba3a4176a44c3c0876ad80c56a2f70c84bf008d82e9501df642f17dadec"],
+          ["model.safetensors-00004-of-00004.safetensors", 3325995712, "b62b0c4cd7e44edee103ee8f4fe225f246d5e768e07bfd5f25b63a8aa1fdd0c6"],
+          ["model.safetensors.index.json", 79657, "e4c1cb7dba5096b43b9d92bc781aba5e3aa8acd8"],
+          ["tokenizer.json", 12807982, "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42"],
+          ["tokenizer_config.json", 16710, "eda48d3e75a8e59a8479ee4ec8b37f76e711d9c1"]
+        ],
+        "companion_sources": [
+          {
+            "repository": "luiszx21/Qwen3.5-9B-ONNX-int4-cpu",
+            "revision": "41b03913ae36528c37e9a28b24bc9976f19aba6d",
+            "prefix": "converted",
+            "files": [
+              ["model.onnx", 857411, "438c10b9b1cc4e8b40d636d791e737a4504d6a7c33e73dbe9fe0059f58e73859"],
+              ["model.onnx.data", 7154368512, "a94aca92bf4f759634274d710d331c05b27eba2e81797927c8d17fe343e4460b"]
+            ]
+          }
+        ]
+      },
+      "verification": {
+        "standalone_graphs": {
+          "model.onnx": "4d5cefbd72e84071dd7dcd70f60dedf1d931885a063c43144e5536f23b5cebcd"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_external_data": {
+          "model.onnx": {
+            "embedding.fp16": {
+              "size": 2034237440,
+              "sha256": "7d87bcd3dbacdc2ab33fff49adaa4c4f35691d829c8aae75670bcf8792a10242"
+            },
+            "model.onnx.data": {
+              "size": 7154368512,
+              "sha256": "a94aca92bf4f759634274d710d331c05b27eba2e81797927c8d17fe343e4460b"
+            }
           }
         },
-        "access": "public"
+        "graph_reference": {
+          "fixtures": [
+            {
+              "prompt": "Answer with one word. What is the capital of France?",
+              "input_ids": [
+                248045,
+                846,
+                198,
+                15666,
+                440,
+                799,
+                3299,
+                13,
+                3437,
+                369,
+                279,
+                6511,
+                314,
+                9338,
+                30,
+                248046,
+                198,
+                248045,
+                74455,
+                198,
+                248068,
+                271,
+                248069,
+                271
+              ],
+              "generated_ids": [
+                57590,
+                248046
+              ],
+              "text": "Paris",
+              "native_ids_on_prefix": [
+                57590,
+                248046
+              ]
+            },
+            {
+              "prompt": "Answer with only the integer. What is 7 times 8?",
+              "input_ids": [
+                248045,
+                846,
+                198,
+                15666,
+                440,
+                1132,
+                279,
+                7308,
+                13,
+                3437,
+                369,
+                220,
+                22,
+                2942,
+                220,
+                23,
+                30,
+                248046,
+                198,
+                248045,
+                74455,
+                198,
+                248068,
+                271,
+                248069,
+                271
+              ],
+              "generated_ids": [
+                20,
+                21,
+                248046
+              ],
+              "text": "56",
+              "native_ids_on_prefix": [
+                20,
+                21,
+                248046
+              ]
+            }
+          ],
+          "source_text_tensors": 427,
+          "reference_precision": "FP32 on original BF16 text weights",
+          "scope": "single-turn text generation, thinking disabled, CPU INT4",
+          "matched_source_scales": [
+            "model.language_model.layers.0.input_layernorm.weight",
+            "model.language_model.layers.0.post_attention_layernorm.weight",
+            "model.language_model.layers.15.input_layernorm.weight",
+            "model.language_model.layers.15.post_attention_layernorm.weight",
+            "model.language_model.layers.31.input_layernorm.weight",
+            "model.language_model.layers.31.post_attention_layernorm.weight"
+          ],
+          "versions": {
+            "torch": "2.11.0+cpu",
+            "transformers": "5.5.0",
+            "onnxruntime": "1.32.0",
+            "tokenizers": "0.22.2"
+          }
+        },
+        "scope": "Single-turn text generation using the ranked tokenizer and embeddings. All five greedy token IDs across two answers, including both end tokens, matched the native FP32 reference. Vision is unqualified."
       }
     },
     {
@@ -2531,19 +3306,120 @@
       "downloads": 5136881,
       "pipeline_tag": "image-text-to-text",
       "architecture": "UnlimitedOCRForCausalLM",
-      "blocked_reason": "Bind the custom vision encoder, image grid and text decoder. Verify OCR tokens and coordinate interpretation on known document fixtures.",
-      "verification": {},
-      "remaining_work": {
-        "adapter_family": "unlimited-ocr",
-        "workload": "document image → recognized layout and text",
-        "acceptance": "Bind the custom vision encoder, image grid and text decoder. Verify OCR tokens and coordinate interpretation on known document fixtures.",
-        "listed_weight_formats": {
-          "safetensors": {
-            "available_files": 2,
-            "total_bytes_across_variants": 13345094240
+      "build": {
+        "method": "unlimited-ocr",
+        "files": [
+          ["LICENSE", 1061, "890d455ae73d1d930eee703ce1e5478783ec9154"],
+          ["config.json", 2881, "412a934a31556c28a1f4731a3f6e733826ea24e6"],
+          ["configuration_deepseek_v2.py", 10720, "1c28cf39e8b821ec2623d3762f08ffd77050e8f8"],
+          ["modeling_deepseekv2.py", 90162, "17d5c358a6010e71fa1f3cc2040cd3e5508ccd1b"],
+          ["deepencoder.py", 38008, "de1687dfec3a4a8a00980a8444baba0082ce779b"],
+          ["model.safetensors", 6672547120, "2bc48a7a110061ea58fff65d3169367eebe3aee371ca6968dc2219c1b2855fc6"],
+          ["tokenizer.json", 9979544, "c93a1c4d2ecf31bb5a9ec39eb73dfbf915aaf77e"]
+        ],
+        "companion_sources": [
+          {
+            "repository": "naklitechie/Unlimited-OCR-DeepEncoder-ONNX",
+            "revision": "2afd903a2d4f91f00ab4a05c9caf97038b2ddef2",
+            "prefix": "published-encoder",
+            "files": [
+              ["deepencoder_fp32.onnx", 1604047237, "6a88301420fa7f306193aef1fca2bd229c2e97382c3d6c1f468adba686c4a5a2"]
+            ]
+          }
+        ]
+      },
+      "verification": {
+        "standalone_graphs": {
+          "attention.onnx": "65917c4e216f094f045273cc9860df4540f6914a270ddd86f55229e609b92780",
+          "combine.onnx": "66b4f8614cc972d8dc2bd1b7d835ba123238588505e5130d0729a6e72a0aadcd",
+          "ffn.onnx": "b29d4a2d837a322694b84e5c26fff0142ccaa6f44501de99f140ad27f10badcf",
+          "head.onnx": "451a95c2fecbe05a1cbf9316f1e3fb995631e2d8ce7d93afaa22b5b67ceea21e",
+          "router.onnx": "b84146a2abc8bd77d365588b5fa496e5308e597cd38a4762d46aac8ba74180e1",
+          "vision.onnx": "6a88301420fa7f306193aef1fca2bd229c2e97382c3d6c1f468adba686c4a5a2"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_reference": {
+          "engine": "Baidu SAM, CLIP, projector and native DeepseekV2ForCausalLM in PyTorch FP32",
+          "view": "one globally padded 1024x1024 image",
+          "greedy_token_limit": 128,
+          "decoder_tensors": 2236,
+          "assets_sha256": {
+            "decoder.f32": "d35262ef27e98020c72f91d4011fe01f1678ed7629f6fe76ac6dfeb60d726fa1",
+            "weights.json": "2361075f65713835f4f40cb8f608d8a2dc657719cc98445de224cc00c72e41d8",
+            "tokenizer.json": "a02f8fd5228c90256bb4f6554c34a579d48f909e5beb232dc4afad870b55a8b4",
+            "ocr.py": "008ce8a890fada3dc9c3c397253d20f8483af7d1475ea400a1939e720b5b3759"
+          },
+          "cases": [
+            {
+              "page_text": "SUN",
+              "vision_max_abs": 1.3381242752075195e-05,
+              "visual_values": 327680,
+              "text": "SUN",
+              "markup": "<|det|>title [87, 357, 331, 513]<|/det|>SUN",
+              "token_ids": [
+                128818,
+                10212,
+                764,
+                5198,
+                14,
+                223,
+                20530,
+                14,
+                223,
+                17922,
+                14,
+                223,
+                25051,
+                63,
+                128819,
+                53,
+                6901,
+                1
+              ],
+              "finish": "eos"
+            },
+            {
+              "page_text": "MOON",
+              "vision_max_abs": 1.3865530490875244e-05,
+              "visual_values": 327680,
+              "text": "MOON",
+              "markup": "<|det|>title [92, 357, 461, 505]<|/det|>MOON",
+              "token_ids": [
+                128818,
+                10212,
+                764,
+                6152,
+                14,
+                223,
+                20530,
+                14,
+                223,
+                23864,
+                14,
+                223,
+                22192,
+                63,
+                128819,
+                18042,
+                1964,
+                1
+              ],
+              "finish": "eos"
+            }
+          ],
+          "software": {
+            "torch": "2.11.0+cpu",
+            "torchvision": "0.26.0+cpu",
+            "transformers": "4.57.6",
+            "onnxruntime": "1.29.0",
+            "Pillow": "13.0.0",
+            "tokenizers": "0.22.2"
           }
         },
-        "access": "public"
+        "scope": "Single-page OCR on CPU. Two rendered pages produced SUN and MOON, the native bounding boxes and all 18 native token IDs each. Multi-page and complex layouts are untested."
       }
     },
     {
@@ -2602,19 +3478,111 @@
       "downloads": 5121847,
       "pipeline_tag": "image-text-to-text",
       "architecture": "Qwen3_5ForConditionalGeneration",
-      "blocked_reason": "Bind the vision processor and hybrid text decoder, including cached recurrent state. Compare image-conditioned next-token logits and generated text.",
-      "verification": {},
-      "remaining_work": {
-        "adapter_family": "qwen3.8",
-        "workload": "image and text → generated tokens",
-        "acceptance": "Bind the vision processor and hybrid text decoder, including cached recurrent state. Compare image-conditioned next-token logits and generated text.",
-        "listed_weight_formats": {
-          "safetensors": {
-            "available_files": 18,
-            "total_bytes_across_variants": 55563006776
+      "build": {
+        "method": "qwen38-genai-int4",
+        "files": [
+          ["config.json", 4312, "706cebd746c4b6f2b1d1f892630867acfdfd3df8"],
+          ["tokenizer.json", 12809320, "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3"],
+          ["chat_template.jinja", 9004, "9bd39df8984ba783a0b32cf2ebcd2117136e79ff"]
+        ],
+        "companion_sources": [
+          {
+            "repository": "amd/Qwen3.8-27B-fp32-ve-fp32-int4-k_quant-gs128-text-cpu-onnx",
+            "revision": "d917eb41ddfa453fd0a0ce570eda3591bf7d926f",
+            "prefix": "converted",
+            "files": [
+              ["chat_template.jinja", 9127, "061d122b08d8b0ee441fa9c0bace3f6395938f8c"],
+              ["config.json", 3834, "9df0044237ca75468c618d5ccd30b73a5d0b6bea"],
+              ["embedding.onnx", 2676, "562570f1314b894d7f5e1e4778ad22e354d4df0c0d92283d4f79bc074c28562d"],
+              ["embedding.onnx.data", 5085593600, "a876ba7d36673938388d944b3a24a91358dfbe0b0aadad2c7fe9e4f4f77791ee"],
+              ["genai_config.json", 2797, "c6860a3fc8972e52c02b6c555cd1a473227f8fbc"],
+              ["generation_config.json", 227, "88802b3f926ecb47c7383fe092427a8bc5f3446a"],
+              ["processor_config.json", 1606, "88bd017d102b49cdadbc1d9c9122237d464d636a"],
+              ["text.onnx", 1396700, "0b1a671e8dc65927d64f0e70e33a339f84e81f8f3e67f664fa9223b952708b85"],
+              ["text.onnx.data", 13797818368, "95a2f6a69eea0c698b7531e6b73a5012963dafecdafbea2d3414cf1e17add589"],
+              ["tokenizer.json", 11071263, "6f57b7081304082fec953d5087f68107c261685f3d73f816233acffb088f8268"],
+              ["tokenizer_config.json", 1155, "52a195ec4941c30e5c5467158f8cfea80c4e2b4f"],
+              ["vision.onnx", 3398970, "c9d453f1299b95678a8d2d03271ff5c0f74dcb392e81d09ec19233f8ded3f66d"],
+              ["vision.onnx.data", 3666508736, "5cd678fcac9dd9b8558b489b772dae161bf9bda787e01f2e7fc4152647dd5f60"]
+            ]
+          }
+        ]
+      },
+      "verification": {
+        "standalone_graphs": {
+          "embedding.onnx": "562570f1314b894d7f5e1e4778ad22e354d4df0c0d92283d4f79bc074c28562d",
+          "text.onnx": "3620f0ee4d54fe67f836e3cce646501527b187a826c7266d2e92cb7a69d8a823",
+          "vision.onnx": "c9d453f1299b95678a8d2d03271ff5c0f74dcb392e81d09ec19233f8ded3f66d"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_external_data": {
+          "embedding.onnx": {
+            "embedding.onnx.data": {
+              "size": 5085593600,
+              "sha256": "a876ba7d36673938388d944b3a24a91358dfbe0b0aadad2c7fe9e4f4f77791ee"
+            }
+          },
+          "text.onnx": {
+            "text.onnx.data": {
+              "size": 13797818368,
+              "sha256": "95a2f6a69eea0c698b7531e6b73a5012963dafecdafbea2d3414cf1e17add589"
+            }
+          },
+          "vision.onnx": {
+            "vision.onnx.data": {
+              "size": 3666508736,
+              "sha256": "5cd678fcac9dd9b8558b489b772dae161bf9bda787e01f2e7fc4152647dd5f60"
+            }
           }
         },
-        "access": "public"
+        "graph_reference": {
+          "vocabulary_entries": 248077,
+          "source_tensor_sha256": {
+            "model.layers.0.input_layernorm.weight": "3c719edd53b7b044781b37883b84f9fff22dcec891fb760f701d1231edaae86b",
+            "model.layers.0.post_attention_layernorm.weight": "aab5b364eb941e8f3c62a709d55a781bcab8273feb163a09a1309048471f6ae8",
+            "model.layers.31.input_layernorm.weight": "27f0f6b3cfc7d3e3003cf0fa37a41d43a2e259172ca6f80fa60cbeba5a88f943",
+            "model.layers.31.post_attention_layernorm.weight": "17539f6aed31bd88c44723d4a8cd5824fc04a4a4312a3a1021494a7fadebf2f5",
+            "model.layers.63.input_layernorm.weight": "86fb52d5fc77059fa1d8b1013dc8c56453ecad9b833c39fa8ff6f485d1174e1f",
+            "model.layers.63.post_attention_layernorm.weight": "fd2e8b15e7acf823b89118c0a86f1690fcfdb7850fd180c837027cee2b8dea7d"
+          },
+          "known_answer_cases": [
+            {
+              "expected": "red",
+              "text": "red",
+              "generated_ids": [
+                2438,
+                248046
+              ]
+            },
+            {
+              "expected": "blue",
+              "text": "Blue",
+              "generated_ids": [
+                8432,
+                248046
+              ]
+            }
+          ],
+          "prompt": "What color fills the image? Answer with one word.",
+          "graph_rewrite": "81 default-domain RMS normalization nodes standardized to opset 23",
+          "scope": "Single-image CPU INT4 generation. Compared with known image labels. Native BF16 logit parity is untested."
+        },
+        "sandbox_tool_selection": {
+          "prompt": "Use the appropriate tool to read the contents of release.txt in the named location plans.",
+          "tools": [
+            "loa_files_read",
+            "loa_files_stat"
+          ],
+          "prompt_tokens": 418,
+          "generated_tokens": 46,
+          "matched": true,
+          "tool_dispatches": 0,
+          "seconds": 178.93781259800016
+        },
+        "scope": "CPU INT4 Qwen3.8-27B. The same question identified both red and blue images. All 248,077 vocabulary entries and 30,720 sampled normalized values matched the source. Native-logit parity is unverified."
       }
     },
     {
@@ -2624,23 +3592,256 @@
       "downloads": 5058523,
       "pipeline_tag": "text-generation",
       "architecture": "GptOssForCausalLM",
-      "blocked_reason": "Preserve the MXFP4 expert weights, routing, attention sinks and Harmony formatting. Compare routed experts and generated token IDs to the native checkpoint.",
-      "verification": {},
-      "remaining_work": {
-        "adapter_family": "gpt-oss",
-        "workload": "formatted text → generated tokens",
-        "acceptance": "Preserve the MXFP4 expert weights, routing, attention sinks and Harmony formatting. Compare routed experts and generated token IDs to the native checkpoint.",
-        "listed_weight_formats": {
-          "bin": {
-            "available_files": 1,
-            "total_bytes_across_variants": 13750886400
-          },
-          "safetensors": {
-            "available_files": 4,
-            "total_bytes_across_variants": 27522617888
+      "build": {
+        "method": "gptoss-cpu-int4",
+        "task": "text-generation",
+        "files": [
+          ["chat_template.jinja", 16738, "dc7bb11927d29f653ba2740f2db2c688fd77592f"],
+          ["config.json", 1806, "8fb5a4a03376ab5a12afd94b4ed93da61edf5b1c"],
+          ["generation_config.json", 177, "86f91466555bd40e3de0b1edee3d5d82f4ccdbfe"],
+          ["model-00000-of-00002.safetensors", 4792272488, "16d0f997dcfc4462089d536bffe51b4bcea2f872f5c430be09ef8ed392312427"],
+          ["model-00001-of-00002.safetensors", 4798702184, "4fbe328ab445455d6f58dc73852b85873bd626986310abd91cd4d2ce3245eaea"],
+          ["model-00002-of-00002.safetensors", 4170342232, "a18106b209e9ab35c3406db4f6f12a927364a058b21e9d1373d682e20674b303"],
+          ["model.safetensors.index.json", 36355, "ae08521471ab125be4af84d0e51ecfc245830119"],
+          ["special_tokens_map.json", 98, "73bd12e55e2004cdfff088f85092b39dba2ccdd0"],
+          ["tokenizer.json", 27868174, "0614fe83cadab421296e664e1f48f4261fa8fef6e03e63bb75c20f38e37d07d3"],
+          ["tokenizer_config.json", 4200, "c021cddb0a9dd35b1bf83a9f145be2d9b3757891"]
+        ],
+        "companion_sources": [
+          {
+            "repository": "tonimartir/gpt-oss-20b-onnx-generic-rtn-cpu",
+            "revision": "736371cc885e0bc058838958b3ab8849ad4abd53",
+            "prefix": "converted",
+            "files": [
+              ["genai_config.json", 1540, "8d7fe415511857864b1524110a00e9d7ea623313"],
+              ["model.onnx", 209584, "419c25c51f3e3a26dbda4287fa8b556c741a4e9dd01e64de4326e3e30802ea71"],
+              ["model.onnx.data", 13133836288, "3a1fd7cf20d83da1329d86c671c93eecab151ab6d85eef6be9e7af7800ebd821"]
+            ]
+          }
+        ]
+      },
+      "verification": {
+        "standalone_graphs": {
+          "model.onnx": "6da6ccddb462c27267462fb69511e751714208b1c5c4a24d49246e1eb90093b1"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_external_data": {
+          "model.onnx": {
+            "model.onnx.data": {
+              "size": 13133836288,
+              "sha256": "3a1fd7cf20d83da1329d86c671c93eecab151ab6d85eef6be9e7af7800ebd821"
+            }
           }
         },
-        "access": "public"
+        "graph_reference": {
+          "ranked_checkpoint_tensors": 459,
+          "reference_precision": "FP32 on original BF16 and MXFP4 source weights",
+          "fixtures": [
+            {
+              "question": "Answer with one word. What is the capital of France?",
+              "input_ids": [
+                200006,
+                17360,
+                200008,
+                3575,
+                553,
+                17554,
+                162016,
+                11,
+                261,
+                4410,
+                6439,
+                2359,
+                22203,
+                656,
+                7788,
+                17527,
+                558,
+                87447,
+                100594,
+                25,
+                220,
+                1323,
+                19,
+                12,
+                3218,
+                198,
+                6576,
+                3521,
+                25,
+                220,
+                1323,
+                21,
+                12,
+                899,
+                12,
+                2290,
+                279,
+                30377,
+                289,
+                25,
+                4465,
+                279,
+                2,
+                13888,
+                18403,
+                25,
+                8450,
+                11,
+                49159,
+                11,
+                1721,
+                13,
+                21030,
+                2804,
+                413,
+                7360,
+                395,
+                1753,
+                3176,
+                13,
+                200007,
+                200006,
+                1428,
+                200008,
+                17045,
+                483,
+                1001,
+                2195,
+                13,
+                4614,
+                382,
+                290,
+                9029,
+                328,
+                10128,
+                30,
+                200007,
+                200006,
+                173781,
+                200005,
+                17196,
+                200008
+              ],
+              "generated_ids": [
+                72782
+              ],
+              "generated_text": "Paris",
+              "native_greedy_ids_on_prefix": [
+                72782
+              ],
+              "native_following_token": 200002
+            },
+            {
+              "question": "Answer with only the integer. What is 7 times 8?",
+              "input_ids": [
+                200006,
+                17360,
+                200008,
+                3575,
+                553,
+                17554,
+                162016,
+                11,
+                261,
+                4410,
+                6439,
+                2359,
+                22203,
+                656,
+                7788,
+                17527,
+                558,
+                87447,
+                100594,
+                25,
+                220,
+                1323,
+                19,
+                12,
+                3218,
+                198,
+                6576,
+                3521,
+                25,
+                220,
+                1323,
+                21,
+                12,
+                899,
+                12,
+                2290,
+                279,
+                30377,
+                289,
+                25,
+                4465,
+                279,
+                2,
+                13888,
+                18403,
+                25,
+                8450,
+                11,
+                49159,
+                11,
+                1721,
+                13,
+                21030,
+                2804,
+                413,
+                7360,
+                395,
+                1753,
+                3176,
+                13,
+                200007,
+                200006,
+                1428,
+                200008,
+                17045,
+                483,
+                1606,
+                290,
+                16336,
+                13,
+                4614,
+                382,
+                220,
+                22,
+                4238,
+                220,
+                23,
+                30,
+                200007,
+                200006,
+                173781,
+                200005,
+                17196,
+                200008
+              ],
+              "generated_ids": [
+                5007
+              ],
+              "generated_text": "56",
+              "native_greedy_ids_on_prefix": [
+                5007
+              ],
+              "native_following_token": 200002
+            }
+          ],
+          "scope": "CPU greedy Harmony final-channel completion on two closed prompts",
+          "versions": {
+            "torch": "2.11.0+cpu",
+            "transformers": "5.5.0",
+            "onnxruntime-genai": "0.20.0",
+            "onnxruntime": "1.32.0"
+          }
+        },
+        "scope": "CPU INT4 Harmony text generation. Two greedy closed answers matched the native checkpoint and stopped at its end token. The reference accounted for all 459 source tensors."
       }
     },
     {
@@ -2735,7 +3936,12 @@
             "total_bytes_across_variants": 62546338248
           }
         },
-        "access": "public"
+        "access": "public",
+        "published_candidate": {
+          "assessment": "Several decoder, embedding and vision variants are published. Check source identity and compare native text and image outputs for the selected quantization.",
+          "repository": "justinchuby/gemma-4-31b-it-onnx",
+          "revision": "db522429eb3751b610c33bcd5396202926f18b45"
+        }
       }
     },
     {
@@ -2757,7 +3963,12 @@
             "total_bytes_across_variants": 68750912696
           }
         },
-        "access": "public"
+        "access": "public",
+        "published_candidate": {
+          "assessment": "The CUDA conversion names OpenMOSS-Team/MOSS-Image-SFT as its base. Bind its denoiser and VAE to the ranked Comfy weights and identify the matching text encoder and scheduler before generation.",
+          "repository": "smile-forge/moss-image-onnx",
+          "revision": "1b6c0496cfcbfa53426245bd084d01d85ca0326e"
+        }
       }
     },
     {
@@ -2840,6 +4051,20 @@
           "onnx_checker",
           "cpu_session_load"
         ],
+        "graph_external_data": {
+          "onnx/decoder_model_merged_q4.onnx": {
+            "onnx/decoder_model_merged_q4.onnx_data": {
+              "size": 1207357440,
+              "sha256": "0c0f71175574f0060ed441acb1896825234ef27fcf008822c490dbfa6b0c90fe"
+            }
+          },
+          "onnx/embed_tokens_q4.onnx": {
+            "onnx/embed_tokens_q4.onnx_data": {
+              "size": 325795840,
+              "sha256": "9a6404d9b1c79ffc038d5c28deec04d419efb4594125453c991be38b4522ecb6"
+            }
+          }
+        },
         "graph_reference": {
           "scope": "single-turn text generation with thinking disabled, greedy CPU INT4",
           "graph_rewrite": "13 legacy RMS normalizations to standard opset 23 RMSNormalization",
@@ -3304,6 +4529,14 @@
           "onnx_checker",
           "cpu_session_load"
         ],
+        "graph_external_data": {
+          "decoder.onnx": {
+            "decoder.weights": {
+              "size": 1551613960,
+              "sha256": "d63b7e7677ad36d3039e22b0902a716c1226890ab85081e6051bb93f525a4a7e"
+            }
+          }
+        },
         "graph_reference": {
           "reference": "Coqui XTTS-v2 native greedy GPT and HiFi-GAN",
           "fixtures": [
@@ -3510,6 +4743,810 @@
           "onnx_checker",
           "cpu_session_load"
         ],
+        "graph_external_data": {
+          "acoustic_lm/model.onnx": {
+            "acoustic_lm/_Constant_1_attr__value": {
+              "size": 16384,
+              "sha256": "4fe7b59af6de3b665b67788cc2f99892ab827efae3a467342b3bb4e3bc8e5bfe"
+            },
+            "acoustic_lm/model.audio_embeddings.weight": {
+              "size": 33587200,
+              "sha256": "d083400d34577acc8bc4cbf03adf7d2465f251f041a70690257ce147d08511fd"
+            },
+            "acoustic_lm/model.audio_heads.weight": {
+              "size": 33587200,
+              "sha256": "5751c61504a97715123d52c3a9b3a6ce0a177c8896f8d0def5d642c78eb3d505"
+            },
+            "acoustic_lm/model.llm.embed_tokens.weight": {
+              "size": 621264896,
+              "sha256": "d91f303a39a137f3fcf8bfe5001e2c0bff6a94f6a64caa7184841423b76787f9"
+            },
+            "acoustic_lm/model.llm.layers.0.mlp.down_proj.weight": {
+              "size": 12582912,
+              "sha256": "f1f3964537a13f297e677b6be007584c77e05d263c4c2318651116b8ed5028a0"
+            },
+            "acoustic_lm/model.llm.layers.0.mlp.gate_proj.weight": {
+              "size": 12582912,
+              "sha256": "7f233a43b065541742472568d0cce6b56c5042e713e2292fcb4f94da9285195f"
+            },
+            "acoustic_lm/model.llm.layers.0.mlp.up_proj.weight": {
+              "size": 12582912,
+              "sha256": "bcdcfb59de8be8d95056612f4f5b5ede6dc7ecbf389f9b60960d62bfeaad6d7b"
+            },
+            "acoustic_lm/model.llm.layers.0.self_attn.k_proj.weight": {
+              "size": 4194304,
+              "sha256": "c5b27f53b760903546920d83bda50ad1a0cc82ef33301f63f9e5587c1ea82a19"
+            },
+            "acoustic_lm/model.llm.layers.0.self_attn.o_proj.weight": {
+              "size": 8388608,
+              "sha256": "d36a9abec6077f8ae0f4e0a70d13f7184e05e316c7034f1b91307e526355332f"
+            },
+            "acoustic_lm/model.llm.layers.0.self_attn.q_proj.weight": {
+              "size": 8388608,
+              "sha256": "d86a483e957cd4ff4d1f981c70e75f0fba97b2dc7c4ef24609938b4eff56753f"
+            },
+            "acoustic_lm/model.llm.layers.0.self_attn.v_proj.weight": {
+              "size": 4194304,
+              "sha256": "79d1571f99e03de4d83ce9fa121c23530b1957f14732ec1b3f13395d00f2c21e"
+            },
+            "acoustic_lm/model.llm.layers.1.mlp.down_proj.weight": {
+              "size": 12582912,
+              "sha256": "a90c251279a72df3c159c0fec0126d8bf6bded388ba313fc0018662a4bf9999a"
+            },
+            "acoustic_lm/model.llm.layers.1.mlp.gate_proj.weight": {
+              "size": 12582912,
+              "sha256": "a4cc5fa1253c9a32540aad4bbe325599f7b349635dde8ed6ae0605a6d0fccda9"
+            },
+            "acoustic_lm/model.llm.layers.1.mlp.up_proj.weight": {
+              "size": 12582912,
+              "sha256": "436e85b9f57549147f3dc34205182003301d69b7f09585236996879b3d9ec9aa"
+            },
+            "acoustic_lm/model.llm.layers.1.self_attn.k_proj.weight": {
+              "size": 4194304,
+              "sha256": "97aa23090ddcc0b8f0265d44a971d7fec34832f80bb7b9077fd2e619f5a4e5ad"
+            },
+            "acoustic_lm/model.llm.layers.1.self_attn.o_proj.weight": {
+              "size": 8388608,
+              "sha256": "7eb3669fc2bbb35e3f7e91fafc437da096c5d8f73e1c060268346ca8460f3f58"
+            },
+            "acoustic_lm/model.llm.layers.1.self_attn.q_proj.weight": {
+              "size": 8388608,
+              "sha256": "c4719d15370997b3f4e987a735921d8573b8f90f20402da1f6900ce5723e4422"
+            },
+            "acoustic_lm/model.llm.layers.1.self_attn.v_proj.weight": {
+              "size": 4194304,
+              "sha256": "3c85533ddf237370ad2af1c28497f2de1709eb3ba0f72654f48c17e68400feae"
+            },
+            "acoustic_lm/model.llm.layers.10.mlp.down_proj.weight": {
+              "size": 12582912,
+              "sha256": "9924c74331a060bb54d69844dbcf824811d5eaa764af7e6d88e712597197840a"
+            },
+            "acoustic_lm/model.llm.layers.10.mlp.gate_proj.weight": {
+              "size": 12582912,
+              "sha256": "c8cdfc69088eea694834d04b8becdb23b9aeea66ff86200e8469b8b3839b56b9"
+            },
+            "acoustic_lm/model.llm.layers.10.mlp.up_proj.weight": {
+              "size": 12582912,
+              "sha256": "02ec6f00a2018ee7d0dda8458429971ccf565d9d3a2cc3b1b3a6792a1d59bfd8"
+            },
+            "acoustic_lm/model.llm.layers.10.self_attn.k_proj.weight": {
+              "size": 4194304,
+              "sha256": "12d1762d54fea082d685ba2786e95dddc02b78e0bc1af716fe03f6a3462f42ea"
+            },
+            "acoustic_lm/model.llm.layers.10.self_attn.o_proj.weight": {
+              "size": 8388608,
+              "sha256": "b77cd38ae62cc709b2195b6d034dc60aff1549af68f0e4ee9ea023116574c4a1"
+            },
+            "acoustic_lm/model.llm.layers.10.self_attn.q_proj.weight": {
+              "size": 8388608,
+              "sha256": "622c00ab101372923b0c269d089d32b2e0ebeb62db4300c0a18b847175f0499f"
+            },
+            "acoustic_lm/model.llm.layers.10.self_attn.v_proj.weight": {
+              "size": 4194304,
+              "sha256": "fb313abf239b7d93f688e13a446f3725502598bf452a0a30e99d85880f2be658"
+            },
+            "acoustic_lm/model.llm.layers.11.mlp.down_proj.weight": {
+              "size": 12582912,
+              "sha256": "bdeabd6aead6fad779ecef208ebd5c9762725c8f12004292a576cad985682b95"
+            },
+            "acoustic_lm/model.llm.layers.11.mlp.gate_proj.weight": {
+              "size": 12582912,
+              "sha256": "18bbb813fb00e5d13ad2cc4dbfdd7fdf0d27d1ac7969e59b3ccc38b0e2bc7cac"
+            },
+            "acoustic_lm/model.llm.layers.11.mlp.up_proj.weight": {
+              "size": 12582912,
+              "sha256": "bcfbb09893b6c80885a997f927d8c29050e2d81556236675ebe21595974d3dc5"
+            },
+            "acoustic_lm/model.llm.layers.11.self_attn.k_proj.weight": {
+              "size": 4194304,
+              "sha256": "12c6b0705e96fe5bbb9fcb1168281a29d5b79ce4d4677b98be79599ee245acdd"
+            },
+            "acoustic_lm/model.llm.layers.11.self_attn.o_proj.weight": {
+              "size": 8388608,
+              "sha256": "69a0873bd267470e2ea0a5a7679d49abc0437f60533bc2ecc3263ac7ece0e989"
+            },
+            "acoustic_lm/model.llm.layers.11.self_attn.q_proj.weight": {
+              "size": 8388608,
+              "sha256": "4b62c3be23882b4488315c36732a74f4faf5866ff65db2e0c125f98dc4d680c6"
+            },
+            "acoustic_lm/model.llm.layers.11.self_attn.v_proj.weight": {
+              "size": 4194304,
+              "sha256": "2e0f5516881edded65e9e04ed9c3bd07e02b14e9935ec1e96ddf8658984e0a91"
+            },
+            "acoustic_lm/model.llm.layers.12.mlp.down_proj.weight": {
+              "size": 12582912,
+              "sha256": "43a357e83024d9960d94698eef60af9b9c335170374122946425e1162c6d233c"
+            },
+            "acoustic_lm/model.llm.layers.12.mlp.gate_proj.weight": {
+              "size": 12582912,
+              "sha256": "96af32b150d8eec33959da229bc01a1de8a7104b2f60b59eeac5b95e11dc29d9"
+            },
+            "acoustic_lm/model.llm.layers.12.mlp.up_proj.weight": {
+              "size": 12582912,
+              "sha256": "69c5c878362fa72b95dc88c3879031cf5eec00eae2200b5570591acb7d967ad5"
+            },
+            "acoustic_lm/model.llm.layers.12.self_attn.k_proj.weight": {
+              "size": 4194304,
+              "sha256": "862178266ef94573a0111da9441082c43c0dd2d76fdfa9ac9e448ccaed7e6e7b"
+            },
+            "acoustic_lm/model.llm.layers.12.self_attn.o_proj.weight": {
+              "size": 8388608,
+              "sha256": "4cddba5ada3e385a9573f4418a637b7406316dc96e1ec386c48a223f694bec1f"
+            },
+            "acoustic_lm/model.llm.layers.12.self_attn.q_proj.weight": {
+              "size": 8388608,
+              "sha256": "9a951dc7cabb600782661a146954c2d8ece8d79e39ece1be64a67f56955d136a"
+            },
+            "acoustic_lm/model.llm.layers.12.self_attn.v_proj.weight": {
+              "size": 4194304,
+              "sha256": "f0ed82bda245b6a53ab013a8de02bb99b3175f2a15f17a6c97984329a96c2af1"
+            },
+            "acoustic_lm/model.llm.layers.13.mlp.down_proj.weight": {
+              "size": 12582912,
+              "sha256": "c97799a4eda1f7b461aafe6e341c851e0bf42fd6c18bb14c25049dbf1d117d82"
+            },
+            "acoustic_lm/model.llm.layers.13.mlp.gate_proj.weight": {
+              "size": 12582912,
+              "sha256": "f656450db99d69cdd8e8aa5d0b6401f9fd72484c58fbb4dc22d0c0e757d371ef"
+            },
+            "acoustic_lm/model.llm.layers.13.mlp.up_proj.weight": {
+              "size": 12582912,
+              "sha256": "fa9f258f37e39e83307d346171a90ecc1130d9a122b903e6db5100037e9940ae"
+            },
+            "acoustic_lm/model.llm.layers.13.self_attn.k_proj.weight": {
+              "size": 4194304,
+              "sha256": "9d519bfd3e6b9e317f1f667d1c7927bbb38225cf71560f3e3b58795ab32be727"
+            },
+            "acoustic_lm/model.llm.layers.13.self_attn.o_proj.weight": {
+              "size": 8388608,
+              "sha256": "c48439a1d7212cd5a10326887b6b885274d6ead657bbb61bd616ec6229cb64cf"
+            },
+            "acoustic_lm/model.llm.layers.13.self_attn.q_proj.weight": {
+              "size": 8388608,
+              "sha256": "a952bcd679dfb1808444eff0dc132c914f6cc0bda1e7b271d57b626e2405694b"
+            },
+            "acoustic_lm/model.llm.layers.13.self_attn.v_proj.weight": {
+              "size": 4194304,
+              "sha256": "d036b989a4afc2c493668a7491d7db47effee95eb6eaa7ef275a00e55e4cea73"
+            },
+            "acoustic_lm/model.llm.layers.14.mlp.down_proj.weight": {
+              "size": 12582912,
+              "sha256": "e6daaad8a2b03318c0cdb56375033adefa84d564de429f01759b5f5b7820b508"
+            },
+            "acoustic_lm/model.llm.layers.14.mlp.gate_proj.weight": {
+              "size": 12582912,
+              "sha256": "75b987fbfbaeaf1ed4796a4beab40d39494885b78319e4dd62a895e3a13eb5a7"
+            },
+            "acoustic_lm/model.llm.layers.14.mlp.up_proj.weight": {
+              "size": 12582912,
+              "sha256": "854d38a2b437b4c6a6a5e6b96634821d4d5363bf25f765101f854d491cdb4ff0"
+            },
+            "acoustic_lm/model.llm.layers.14.self_attn.k_proj.weight": {
+              "size": 4194304,
+              "sha256": "e4091751470f25bdcdcacecb3c04c8d8645ff11de6f77e66f05a4c74b13d140b"
+            },
+            "acoustic_lm/model.llm.layers.14.self_attn.o_proj.weight": {
+              "size": 8388608,
+              "sha256": "228abb48101a3b21f45a431c254c8e2bb92221494c66b3520d51f67b85fcfa2e"
+            },
+            "acoustic_lm/model.llm.layers.14.self_attn.q_proj.weight": {
+              "size": 8388608,
+              "sha256": "6cf9031160543d124d2818ad3c89553cde34ec33a486f1c19c41ecedfb1d0e93"
+            },
+            "acoustic_lm/model.llm.layers.14.self_attn.v_proj.weight": {
+              "size": 4194304,
+              "sha256": "3bb2dcef8498ebe6f86e7140e5feb0ec90ed538775b14a8db5ce07ac0a6a4609"
+            },
+            "acoustic_lm/model.llm.layers.15.mlp.down_proj.weight": {
+              "size": 12582912,
+              "sha256": "6162b8ccdfa07c6ecb22e0121e1e48849998e6f74d440e3ac25de3204aec2708"
+            },
+            "acoustic_lm/model.llm.layers.15.mlp.gate_proj.weight": {
+              "size": 12582912,
+              "sha256": "fa060b32010539f0a2bdcc82e58c84c92ecb7a6d79bf3085d38b8cc4c2043c2e"
+            },
+            "acoustic_lm/model.llm.layers.15.mlp.up_proj.weight": {
+              "size": 12582912,
+              "sha256": "879072d08739b33b4d43f39d4cd9aff42595ea63babac45f2365838681f81c24"
+            },
+            "acoustic_lm/model.llm.layers.15.self_attn.k_proj.weight": {
+              "size": 4194304,
+              "sha256": "07659d1ad2f38ea5c76e5bc33e7f7b8c16b969311f5fcbfef985f385d1bbf6d3"
+            },
+            "acoustic_lm/model.llm.layers.15.self_attn.o_proj.weight": {
+              "size": 8388608,
+              "sha256": "0ea6c48c97708d1a96576f2b83a44067d39236c57576ee564fb02edc082a594a"
+            },
+            "acoustic_lm/model.llm.layers.15.self_attn.q_proj.weight": {
+              "size": 8388608,
+              "sha256": "58267a7bf5e3a02a5405b70456a5b6ce337156b97b03e588471f72245d5db8dc"
+            },
+            "acoustic_lm/model.llm.layers.15.self_attn.v_proj.weight": {
+              "size": 4194304,
+              "sha256": "e88cd1369dafd54378e5ad58f07294d1eba3f5fe2830eef4613532319040f5dd"
+            },
+            "acoustic_lm/model.llm.layers.16.mlp.down_proj.weight": {
+              "size": 12582912,
+              "sha256": "a9d24419fa57ce0a5a69b8957ac18b813401fe9290ddcb3bcd849b5bb91df03f"
+            },
+            "acoustic_lm/model.llm.layers.16.mlp.gate_proj.weight": {
+              "size": 12582912,
+              "sha256": "55036044928b8b826ae447b1c07c7c04aeef8351fe0154c87c5f04857d97ac27"
+            },
+            "acoustic_lm/model.llm.layers.16.mlp.up_proj.weight": {
+              "size": 12582912,
+              "sha256": "5aa456b8de22251e0fac89de87c67d17ab876021f91f4d7bd5cf4f8c5dd6b71d"
+            },
+            "acoustic_lm/model.llm.layers.16.self_attn.k_proj.weight": {
+              "size": 4194304,
+              "sha256": "1b0f88ed075dd8e64bc2e2db9b91401a8b0683fe6c185709f2ff89c14d8e1de2"
+            },
+            "acoustic_lm/model.llm.layers.16.self_attn.o_proj.weight": {
+              "size": 8388608,
+              "sha256": "8e48d316547fecddafe4b5c616f0a19a52ecf808046dc2f133c9aa2e45a93b01"
+            },
+            "acoustic_lm/model.llm.layers.16.self_attn.q_proj.weight": {
+              "size": 8388608,
+              "sha256": "4ea7b917bfb887642156cca2e5112a3c27a812d2bfb2463b29456e7a3ae4fd94"
+            },
+            "acoustic_lm/model.llm.layers.16.self_attn.v_proj.weight": {
+              "size": 4194304,
+              "sha256": "e486c4205b6a8098ca165bfc58713e1b1e23e440d1462831be53111bfb263ba5"
+            },
+            "acoustic_lm/model.llm.layers.17.mlp.down_proj.weight": {
+              "size": 12582912,
+              "sha256": "07bab31cdd6c6de5cee93a80a6d3a967cfe64387636b2603dd6d87680dd230cb"
+            },
+            "acoustic_lm/model.llm.layers.17.mlp.gate_proj.weight": {
+              "size": 12582912,
+              "sha256": "a8d908a7b8b60f6cc92d97cb1ee47a3857b513f501fc39e5f23c15072890023d"
+            },
+            "acoustic_lm/model.llm.layers.17.mlp.up_proj.weight": {
+              "size": 12582912,
+              "sha256": "19aca1f139cc443f33b81324ce40687d15cb6a05397ac149f7a9e24cc45008fb"
+            },
+            "acoustic_lm/model.llm.layers.17.self_attn.k_proj.weight": {
+              "size": 4194304,
+              "sha256": "4742cec0dfb70ca3a2e5cb83d0c99222f8a92a8dc6ccdfb5fd676dea2d217c8b"
+            },
+            "acoustic_lm/model.llm.layers.17.self_attn.o_proj.weight": {
+              "size": 8388608,
+              "sha256": "20dafcaac86a0a07ecd94d394e6b4f896705002cfa923a576f8cd0c61cb166b5"
+            },
+            "acoustic_lm/model.llm.layers.17.self_attn.q_proj.weight": {
+              "size": 8388608,
+              "sha256": "90d7f241184627de2f5ffec00a6e41dc9703051786654c5800d23fe5bce409b1"
+            },
+            "acoustic_lm/model.llm.layers.17.self_attn.v_proj.weight": {
+              "size": 4194304,
+              "sha256": "6902722a277ab47036487681ad5b071b760f94bdafc7262786419eff1c12b3ff"
+            },
+            "acoustic_lm/model.llm.layers.18.mlp.down_proj.weight": {
+              "size": 12582912,
+              "sha256": "e808532e1d7fe28a01542bcfc3519d9da87a28359e17fe7ecf427e3f5e4ec413"
+            },
+            "acoustic_lm/model.llm.layers.18.mlp.gate_proj.weight": {
+              "size": 12582912,
+              "sha256": "7f45720d662402931bc55021cfb74ad754b1d8b4365cdcdb133faeec4801bd31"
+            },
+            "acoustic_lm/model.llm.layers.18.mlp.up_proj.weight": {
+              "size": 12582912,
+              "sha256": "574f6647d80a7e1723b1b4698100873946bdea055fd59fbf75ed51e9eb9d6872"
+            },
+            "acoustic_lm/model.llm.layers.18.self_attn.k_proj.weight": {
+              "size": 4194304,
+              "sha256": "d0318b6336032578baa4297ed6efbde8485c10c8bdb1192c7179a85a5f810d09"
+            },
+            "acoustic_lm/model.llm.layers.18.self_attn.o_proj.weight": {
+              "size": 8388608,
+              "sha256": "a33601e0b159c4c694116c17c8300e7cb0b8def4b64db0d0fd9e62c605dd2d69"
+            },
+            "acoustic_lm/model.llm.layers.18.self_attn.q_proj.weight": {
+              "size": 8388608,
+              "sha256": "7d615ac6ba97a2e10997120e7426f8ebf53e5ae85392a8766b7839dff852c580"
+            },
+            "acoustic_lm/model.llm.layers.18.self_attn.v_proj.weight": {
+              "size": 4194304,
+              "sha256": "78ee97c932fa6a6757d5df9dd0aeca02f6e5c4c7cbfe3764132bed2b222fd39c"
+            },
+            "acoustic_lm/model.llm.layers.19.mlp.down_proj.weight": {
+              "size": 12582912,
+              "sha256": "6c3ee14d3ab94ec59a9efcd3b456ddfceff710ca5630975ee11dd25cc2e51ce2"
+            },
+            "acoustic_lm/model.llm.layers.19.mlp.gate_proj.weight": {
+              "size": 12582912,
+              "sha256": "5e3600dadc93a1760247595417fb2450f749f79d2d314142cc257ca0d077aa53"
+            },
+            "acoustic_lm/model.llm.layers.19.mlp.up_proj.weight": {
+              "size": 12582912,
+              "sha256": "c4bb10c8549d405e306a1f706591cf004d5fab548cf32d91a0c122d671dcd780"
+            },
+            "acoustic_lm/model.llm.layers.19.self_attn.k_proj.weight": {
+              "size": 4194304,
+              "sha256": "06cb3167fcbe6c47df9c4ccc7b91c5d831f0e48def5820a7fa889a7152858420"
+            },
+            "acoustic_lm/model.llm.layers.19.self_attn.o_proj.weight": {
+              "size": 8388608,
+              "sha256": "37ceec4be9425cb81892f8a2071587ced2e1a0d367c91fea4c19480b5ab098cf"
+            },
+            "acoustic_lm/model.llm.layers.19.self_attn.q_proj.weight": {
+              "size": 8388608,
+              "sha256": "5014155dd691dd86ef60d5486605bce1cd275565e6019d6c5564732b9302cd4c"
+            },
+            "acoustic_lm/model.llm.layers.19.self_attn.v_proj.weight": {
+              "size": 4194304,
+              "sha256": "d19c71c5c07eb58e8e56ff3ca571b0bf0db4d1c16cdb300a75e5b35d79f4cb6d"
+            },
+            "acoustic_lm/model.llm.layers.2.mlp.down_proj.weight": {
+              "size": 12582912,
+              "sha256": "9fd7756f9377959bddca234df22dd38313874cdfa395db4906055cd6c38db5fa"
+            },
+            "acoustic_lm/model.llm.layers.2.mlp.gate_proj.weight": {
+              "size": 12582912,
+              "sha256": "c056535b21517af1617ba0af2087e692116f2e71eff063cd48fef2ef58862c1c"
+            },
+            "acoustic_lm/model.llm.layers.2.mlp.up_proj.weight": {
+              "size": 12582912,
+              "sha256": "19fbbd9ed1c45b0962567cdbd60b49f0d576d072115c07f8adc7643611604818"
+            },
+            "acoustic_lm/model.llm.layers.2.self_attn.k_proj.weight": {
+              "size": 4194304,
+              "sha256": "ed60157f892c528b6abdb29bb17a00845b924eb430c87d46d85f4d19d495dae7"
+            },
+            "acoustic_lm/model.llm.layers.2.self_attn.o_proj.weight": {
+              "size": 8388608,
+              "sha256": "39b5e175b6ae5ab259ff1f0d1015a4f0d715d57c520889f8884673d47e1b4396"
+            },
+            "acoustic_lm/model.llm.layers.2.self_attn.q_proj.weight": {
+              "size": 8388608,
+              "sha256": "cefcf1e4332b21b0f1ff193ad54f7c89ac5d0c175880c156423787e78bb4e066"
+            },
+            "acoustic_lm/model.llm.layers.2.self_attn.v_proj.weight": {
+              "size": 4194304,
+              "sha256": "c4c8a43b567d4ddfb3a4ec7a595c6bb5100079cdd3fa466e30a6982da4d823eb"
+            },
+            "acoustic_lm/model.llm.layers.20.mlp.down_proj.weight": {
+              "size": 12582912,
+              "sha256": "cb8d7c4d681482f5d5b50537cb4956c0240449594c5a8f14c939c17b9e214714"
+            },
+            "acoustic_lm/model.llm.layers.20.mlp.gate_proj.weight": {
+              "size": 12582912,
+              "sha256": "da19710f062245737312281ae726ed7a90592f54b3503f158d467c2ad1321a97"
+            },
+            "acoustic_lm/model.llm.layers.20.mlp.up_proj.weight": {
+              "size": 12582912,
+              "sha256": "627a03033a3a0eccb5c3d0feb837af2cfe939a4320edd1de6d2ab1c6dbea3a5f"
+            },
+            "acoustic_lm/model.llm.layers.20.self_attn.k_proj.weight": {
+              "size": 4194304,
+              "sha256": "a44cc383387e368b433416bff9cc8f456c4644201146837a7b309c4b71aedbd0"
+            },
+            "acoustic_lm/model.llm.layers.20.self_attn.o_proj.weight": {
+              "size": 8388608,
+              "sha256": "8059563d1db75a4d0fde1e8a5f75ea6aa8b0900ee3609638276cd0a54f284726"
+            },
+            "acoustic_lm/model.llm.layers.20.self_attn.q_proj.weight": {
+              "size": 8388608,
+              "sha256": "a6fcb0deeddb0c22ead87f3570f8ab64320592eea6418099cfbbc9cfef9c1990"
+            },
+            "acoustic_lm/model.llm.layers.20.self_attn.v_proj.weight": {
+              "size": 4194304,
+              "sha256": "79d78d9853d49e14b518dd5a5a4732bb2c882afd327fd5a6d5b5b5c1064b4441"
+            },
+            "acoustic_lm/model.llm.layers.21.mlp.down_proj.weight": {
+              "size": 12582912,
+              "sha256": "1f86ecb74632b68c81e6c362b73628f68b3c17ba939bddac0685749f1b4c4776"
+            },
+            "acoustic_lm/model.llm.layers.21.mlp.gate_proj.weight": {
+              "size": 12582912,
+              "sha256": "d74c4f096a428eadf5e74059d5a4ccfebab223c64aa2cc2c68fd34dea6e5f696"
+            },
+            "acoustic_lm/model.llm.layers.21.mlp.up_proj.weight": {
+              "size": 12582912,
+              "sha256": "a90a79d4748ec54b70226be85a1ba31aae79be6229b82af8582d57f53854672e"
+            },
+            "acoustic_lm/model.llm.layers.21.self_attn.k_proj.weight": {
+              "size": 4194304,
+              "sha256": "f952e2372c8d58d25a02c9bd6174f0f7b3208ff6eb686b906839f247c0153937"
+            },
+            "acoustic_lm/model.llm.layers.21.self_attn.o_proj.weight": {
+              "size": 8388608,
+              "sha256": "08d5c4b0096c0de038b5866a7332aeba52cbcd9c1cbc82e35c4b7547289d8b9e"
+            },
+            "acoustic_lm/model.llm.layers.21.self_attn.q_proj.weight": {
+              "size": 8388608,
+              "sha256": "4b5ee0a01e69e8d595a4b9ae7801239d4fb8cb9cb0486a8fea67c61132220591"
+            },
+            "acoustic_lm/model.llm.layers.21.self_attn.v_proj.weight": {
+              "size": 4194304,
+              "sha256": "1670b074c6898e536a70b6aed9021ddcd5ab0489fe030f911a0aae19879398c9"
+            },
+            "acoustic_lm/model.llm.layers.22.mlp.down_proj.weight": {
+              "size": 12582912,
+              "sha256": "912060f349962d6889b1cbbdb2ccc697a05557531cfc195df02fc731aa3e1f66"
+            },
+            "acoustic_lm/model.llm.layers.22.mlp.gate_proj.weight": {
+              "size": 12582912,
+              "sha256": "1148509dba8f83cf4e7a2dde322ce2efd0c061fca53a5cfa2b9d5d98b68fe38f"
+            },
+            "acoustic_lm/model.llm.layers.22.mlp.up_proj.weight": {
+              "size": 12582912,
+              "sha256": "46da850f52d75f3a534d6181fd221cb35ac017f2712c9106ec371ddbb9a994ed"
+            },
+            "acoustic_lm/model.llm.layers.22.self_attn.k_proj.weight": {
+              "size": 4194304,
+              "sha256": "74a9263807691b394787efe402ff998df96a92f82b5a58d237b3ab01d267bee4"
+            },
+            "acoustic_lm/model.llm.layers.22.self_attn.o_proj.weight": {
+              "size": 8388608,
+              "sha256": "40cb67aa009a157cbbe24bc37c1920164160bd9a8a9601813ef2e92a11a70cb1"
+            },
+            "acoustic_lm/model.llm.layers.22.self_attn.q_proj.weight": {
+              "size": 8388608,
+              "sha256": "8898eb70754fd0053f227c6a88e8830d2f5941bd0eed60dba19daeda12529494"
+            },
+            "acoustic_lm/model.llm.layers.22.self_attn.v_proj.weight": {
+              "size": 4194304,
+              "sha256": "34b1dc8444da933f618adc57f81d6d40964a8d3c0ea2a360c93cca77339760ff"
+            },
+            "acoustic_lm/model.llm.layers.23.mlp.down_proj.weight": {
+              "size": 12582912,
+              "sha256": "7f18b660ed50ca1a8688a474a967f0222ff0218d162726a58f180127ccba7b0b"
+            },
+            "acoustic_lm/model.llm.layers.23.mlp.gate_proj.weight": {
+              "size": 12582912,
+              "sha256": "f9e46b0ecc437ee45fbddeb32b059c933c464ec863938278f3e2e45959ad46bf"
+            },
+            "acoustic_lm/model.llm.layers.23.mlp.up_proj.weight": {
+              "size": 12582912,
+              "sha256": "be86b16b8a4e8bf1994476709e2b0d589874b1b0c689aa62740a880f02c19c91"
+            },
+            "acoustic_lm/model.llm.layers.23.self_attn.k_proj.weight": {
+              "size": 4194304,
+              "sha256": "75311081acb564fdb60268d9ed4aec4a10e6945fd15eb3584f4561717caf298c"
+            },
+            "acoustic_lm/model.llm.layers.23.self_attn.o_proj.weight": {
+              "size": 8388608,
+              "sha256": "92f18edbfa6e813ad96bbac21c1955f130abf4356c67bb3b771d40b79fb17c51"
+            },
+            "acoustic_lm/model.llm.layers.23.self_attn.q_proj.weight": {
+              "size": 8388608,
+              "sha256": "4533f78637814d684e2ce9cbbe8c6d64c191809ae7def714bf2719f111ce03b3"
+            },
+            "acoustic_lm/model.llm.layers.23.self_attn.v_proj.weight": {
+              "size": 4194304,
+              "sha256": "42a7f1a35d303593df16105ae0f8a4031fbd9750d4935354967a3029073ad2fb"
+            },
+            "acoustic_lm/model.llm.layers.24.mlp.down_proj.weight": {
+              "size": 12582912,
+              "sha256": "e57ee6475a8f55dbf54ff953a03d3f588ddec7ef75b7886bb27f8cd32cc57843"
+            },
+            "acoustic_lm/model.llm.layers.24.mlp.gate_proj.weight": {
+              "size": 12582912,
+              "sha256": "44ab90a2fabda953b953ece2098cecf03a058169501e30409623bfa6cc0382c6"
+            },
+            "acoustic_lm/model.llm.layers.24.mlp.up_proj.weight": {
+              "size": 12582912,
+              "sha256": "767884d0cc8060619fa05a16d9c1366f3246918a0f60edae5083dfb5264d18c7"
+            },
+            "acoustic_lm/model.llm.layers.24.self_attn.k_proj.weight": {
+              "size": 4194304,
+              "sha256": "1b6b540c478ff4b44bd5b3e212bb47eba016c7005d7e7480fc9d6104ff8023a6"
+            },
+            "acoustic_lm/model.llm.layers.24.self_attn.o_proj.weight": {
+              "size": 8388608,
+              "sha256": "d8d44b1f053a6bfccde59c2a344eaee0c7f565c3d5dcdbaf265305274329af93"
+            },
+            "acoustic_lm/model.llm.layers.24.self_attn.q_proj.weight": {
+              "size": 8388608,
+              "sha256": "8c75e3163f7b754010af0762c072edacc5fc15c13da752d814ce5f79ede7998c"
+            },
+            "acoustic_lm/model.llm.layers.24.self_attn.v_proj.weight": {
+              "size": 4194304,
+              "sha256": "0a6f535e49186f8eaf8d69b928ea76b2c9750fbe0d78f56c12434cf0f900bcf6"
+            },
+            "acoustic_lm/model.llm.layers.25.mlp.down_proj.weight": {
+              "size": 12582912,
+              "sha256": "7f45bf2c26abe23e295784ec7d426c07b823c8ee144e4e20067814390fa8114d"
+            },
+            "acoustic_lm/model.llm.layers.25.mlp.gate_proj.weight": {
+              "size": 12582912,
+              "sha256": "276c64dfd2dfa6eb8bbdb1048aa4bd651ebf69c5bc93b4523522c6e5b1de7d31"
+            },
+            "acoustic_lm/model.llm.layers.25.mlp.up_proj.weight": {
+              "size": 12582912,
+              "sha256": "0b26ea39b2c8bd3f6344104b01d4e5ca09cfff68417820c4929ec5a300fc7f39"
+            },
+            "acoustic_lm/model.llm.layers.25.self_attn.k_proj.weight": {
+              "size": 4194304,
+              "sha256": "b1c625fce3646adb4e8b375e296adef48688fb20b6c75701ee838a00856b22d6"
+            },
+            "acoustic_lm/model.llm.layers.25.self_attn.o_proj.weight": {
+              "size": 8388608,
+              "sha256": "26d01c542aa260d29e09cb240431558b62bfe3deeedeb72564e1e4de27e160fa"
+            },
+            "acoustic_lm/model.llm.layers.25.self_attn.q_proj.weight": {
+              "size": 8388608,
+              "sha256": "e195a80fa137ff2e2a64a95ee88ef60ffcad3681361e4b2b199d6657fcb8ac02"
+            },
+            "acoustic_lm/model.llm.layers.25.self_attn.v_proj.weight": {
+              "size": 4194304,
+              "sha256": "dfaecd69221510eae24cc49fd6cb4108d2b550cafc9b4dee64bcf8cb612e0200"
+            },
+            "acoustic_lm/model.llm.layers.26.mlp.down_proj.weight": {
+              "size": 12582912,
+              "sha256": "377f8c4d2cf2daba22ff646cc3f7e4fb9b8d9f97a99a79efb34baf446ef56717"
+            },
+            "acoustic_lm/model.llm.layers.26.mlp.gate_proj.weight": {
+              "size": 12582912,
+              "sha256": "6a610d3eaa3690aa92becb8358fa313b52bd7ae8900337177680e438c63aa383"
+            },
+            "acoustic_lm/model.llm.layers.26.mlp.up_proj.weight": {
+              "size": 12582912,
+              "sha256": "731ce1bcb8e18570c03a50f925c0be744330c4f19f8ae12adf074955c861ae01"
+            },
+            "acoustic_lm/model.llm.layers.26.self_attn.k_proj.weight": {
+              "size": 4194304,
+              "sha256": "bb9ab2c7537ef8f2f7e97a57935b2885956391961630576990aa6287e91972cf"
+            },
+            "acoustic_lm/model.llm.layers.26.self_attn.o_proj.weight": {
+              "size": 8388608,
+              "sha256": "5319cc2094b361067502d0e1e18c25d555a362414ef102806896dbf2001c8f33"
+            },
+            "acoustic_lm/model.llm.layers.26.self_attn.q_proj.weight": {
+              "size": 8388608,
+              "sha256": "adcca2ffceabcd99ebb64338ce44159703357434459854de2ed0d2894e01fcb1"
+            },
+            "acoustic_lm/model.llm.layers.26.self_attn.v_proj.weight": {
+              "size": 4194304,
+              "sha256": "b96433af992e69622f747ee3b25621a48df5cb36ec4b3e73672be953455bcc8e"
+            },
+            "acoustic_lm/model.llm.layers.27.mlp.down_proj.weight": {
+              "size": 12582912,
+              "sha256": "4bd904316f6be2e909cb59313a5cd222138abaf32ff402c8a92016017b5809cb"
+            },
+            "acoustic_lm/model.llm.layers.27.mlp.gate_proj.weight": {
+              "size": 12582912,
+              "sha256": "132631b033204112d642c57b4458b9544743aa4d281e336b4f0ac34fd8efb8d5"
+            },
+            "acoustic_lm/model.llm.layers.27.mlp.up_proj.weight": {
+              "size": 12582912,
+              "sha256": "691533957e22ed94ac5ff89eda8dbaf1983e28090693a4bd6f97f95632e05378"
+            },
+            "acoustic_lm/model.llm.layers.27.self_attn.k_proj.weight": {
+              "size": 4194304,
+              "sha256": "7cbb31b9f933df4afda1434ff09828fa7d91809b5c2e70fd148cf307f108eb28"
+            },
+            "acoustic_lm/model.llm.layers.27.self_attn.o_proj.weight": {
+              "size": 8388608,
+              "sha256": "16622eaac9b3612c777e841521747a0e81c6254721fb6691a063e7bc0e3fe3b6"
+            },
+            "acoustic_lm/model.llm.layers.27.self_attn.q_proj.weight": {
+              "size": 8388608,
+              "sha256": "3718d68008274f0ad1efff188d7a7a4f44290da7a3ca79aaad91417e5de5236e"
+            },
+            "acoustic_lm/model.llm.layers.27.self_attn.v_proj.weight": {
+              "size": 4194304,
+              "sha256": "adc4a759466adfe0d40b98874bc4b4bf6fbcec3ceed2ea03aebbc464faf18f39"
+            },
+            "acoustic_lm/model.llm.layers.3.mlp.down_proj.weight": {
+              "size": 12582912,
+              "sha256": "ff419a53b216db3227eee56d98b46634cbc58e4bc52436e9143dc7932cbb7f04"
+            },
+            "acoustic_lm/model.llm.layers.3.mlp.gate_proj.weight": {
+              "size": 12582912,
+              "sha256": "56de1393ee0847681542a26e6c9e265b32f7a586a253ef5652f35e21720b4d18"
+            },
+            "acoustic_lm/model.llm.layers.3.mlp.up_proj.weight": {
+              "size": 12582912,
+              "sha256": "caa253b15d135f868493912232932193fcb3e111bf9f9b2e6e37a3c26d33a009"
+            },
+            "acoustic_lm/model.llm.layers.3.self_attn.k_proj.weight": {
+              "size": 4194304,
+              "sha256": "9d3b26942490a548a7eaf20c02f4be35ff126632758324778ae4008d95289e6e"
+            },
+            "acoustic_lm/model.llm.layers.3.self_attn.o_proj.weight": {
+              "size": 8388608,
+              "sha256": "af642b9a614e7c797080ecd242fc4185e038ca894dd8867a42de5f5782cf1779"
+            },
+            "acoustic_lm/model.llm.layers.3.self_attn.q_proj.weight": {
+              "size": 8388608,
+              "sha256": "5bf7f0bc98eccb3898a66da574e3ae4b6ee4e8f31d0c1ff22e835e1a41bd0d59"
+            },
+            "acoustic_lm/model.llm.layers.3.self_attn.v_proj.weight": {
+              "size": 4194304,
+              "sha256": "6f0019a4ab0af64a85748d5835f0b8cb89cb1ef46994fd368e930874f715bf20"
+            },
+            "acoustic_lm/model.llm.layers.4.mlp.down_proj.weight": {
+              "size": 12582912,
+              "sha256": "596291f592d8de9e0a58918af75d4d02f709b3706cb6cd691228f6b8bc7e5e1f"
+            },
+            "acoustic_lm/model.llm.layers.4.mlp.gate_proj.weight": {
+              "size": 12582912,
+              "sha256": "4bfcb4e11e0862d8fa9629eba2ce860d99ce25abfdb68aa13bdaa2df8d9e6143"
+            },
+            "acoustic_lm/model.llm.layers.4.mlp.up_proj.weight": {
+              "size": 12582912,
+              "sha256": "6d90775bd226bf5775f1cbc40c0eb5d4bdaaa930a387330573a002d5e7610323"
+            },
+            "acoustic_lm/model.llm.layers.4.self_attn.k_proj.weight": {
+              "size": 4194304,
+              "sha256": "42d7c95c8e055fd152d39361f5c739a695ddd864c96c8ddd625d766a23e01c17"
+            },
+            "acoustic_lm/model.llm.layers.4.self_attn.o_proj.weight": {
+              "size": 8388608,
+              "sha256": "ae469dd3926aa4260d1e70fee4206ce4b6a64cd0f4a24c91e19c43d322cb9eb2"
+            },
+            "acoustic_lm/model.llm.layers.4.self_attn.q_proj.weight": {
+              "size": 8388608,
+              "sha256": "e2cae702f5125392d846d7022b1be0208408baa8d96987e498b70569e57afd34"
+            },
+            "acoustic_lm/model.llm.layers.4.self_attn.v_proj.weight": {
+              "size": 4194304,
+              "sha256": "ac3b12907f948be36f7dc2b64f5efa6fa0bfa0b96c33a597e3d812adfdd98e74"
+            },
+            "acoustic_lm/model.llm.layers.5.mlp.down_proj.weight": {
+              "size": 12582912,
+              "sha256": "cfc6221c1da0e2ef5069d6827c3a2a1a76b24aa0227b14a1bc6552b7a8bb1743"
+            },
+            "acoustic_lm/model.llm.layers.5.mlp.gate_proj.weight": {
+              "size": 12582912,
+              "sha256": "d62814ba7176f5997b35fa42218fd71b3a0fa434cfe1421f2328abf6dd7cb045"
+            },
+            "acoustic_lm/model.llm.layers.5.mlp.up_proj.weight": {
+              "size": 12582912,
+              "sha256": "f45d9251d1684bc9bed9f06ff14fbc7c973e78b61a2e1d5d5bdfd880148cc192"
+            },
+            "acoustic_lm/model.llm.layers.5.self_attn.k_proj.weight": {
+              "size": 4194304,
+              "sha256": "94b0ad76597c9fe0a4eaad9d8d6fe6dd3119bee46e935d71595fdc68c69f9bdb"
+            },
+            "acoustic_lm/model.llm.layers.5.self_attn.o_proj.weight": {
+              "size": 8388608,
+              "sha256": "d030f294b5a648625098f7ca85a9c6fa78211d0273f7312cb8d53bec7eb6135b"
+            },
+            "acoustic_lm/model.llm.layers.5.self_attn.q_proj.weight": {
+              "size": 8388608,
+              "sha256": "074713ec73e93bf5adb0757b95c7c9e3756a4ab8dbee3a82c3388b45d9bc221e"
+            },
+            "acoustic_lm/model.llm.layers.5.self_attn.v_proj.weight": {
+              "size": 4194304,
+              "sha256": "d3b904647502684cc7655cbeaa4af76f386f7e4bafec613c1dedeac607d50225"
+            },
+            "acoustic_lm/model.llm.layers.6.mlp.down_proj.weight": {
+              "size": 12582912,
+              "sha256": "a468a0af8393c7a6e838207d48e2ecbc00d1a3a539ae01ec508a9ca121c1a870"
+            },
+            "acoustic_lm/model.llm.layers.6.mlp.gate_proj.weight": {
+              "size": 12582912,
+              "sha256": "136f86bf14ae22a682b257d8b95e4d4f63c7e92a47788a2a53bf44257e88e9d1"
+            },
+            "acoustic_lm/model.llm.layers.6.mlp.up_proj.weight": {
+              "size": 12582912,
+              "sha256": "9356de797522137db73807be1a66065b494b1497dd27c672c886d627df93732a"
+            },
+            "acoustic_lm/model.llm.layers.6.self_attn.k_proj.weight": {
+              "size": 4194304,
+              "sha256": "ab7f5ff5467d52bf3cdab16ec9d427d70db4fc1e7125287065f88fddfaf47115"
+            },
+            "acoustic_lm/model.llm.layers.6.self_attn.o_proj.weight": {
+              "size": 8388608,
+              "sha256": "72e62911cb109ca9aacfeab72b0bc59c287c3e8f903ff9f3db8dc45ba680bddf"
+            },
+            "acoustic_lm/model.llm.layers.6.self_attn.q_proj.weight": {
+              "size": 8388608,
+              "sha256": "eb05e2345ee617737e68f5553922ee16b089d161ceb219347762d44a47ecb7f3"
+            },
+            "acoustic_lm/model.llm.layers.6.self_attn.v_proj.weight": {
+              "size": 4194304,
+              "sha256": "d3b6a0095b43cecfdfb676ff48e750f65e7dc0824fe1b58576818accd83bd49a"
+            },
+            "acoustic_lm/model.llm.layers.7.mlp.down_proj.weight": {
+              "size": 12582912,
+              "sha256": "ed81e2eff87e5ad1f9ae6e5a842c3053160d04636d3c680a11622c905b1a69f7"
+            },
+            "acoustic_lm/model.llm.layers.7.mlp.gate_proj.weight": {
+              "size": 12582912,
+              "sha256": "711814c9f49737d67dcaf9edcfbbcbcb545fbfe6f28029c831d4c73ea3920ae8"
+            },
+            "acoustic_lm/model.llm.layers.7.mlp.up_proj.weight": {
+              "size": 12582912,
+              "sha256": "0ac42dccb2462027c7fb4190577c4e614525f1b022fef827ea8bad6397b1c0a7"
+            },
+            "acoustic_lm/model.llm.layers.7.self_attn.k_proj.weight": {
+              "size": 4194304,
+              "sha256": "46b87df5a29bcb57aa4f045403e99eef0c69efe775712f1018c9312fd7a65e4c"
+            },
+            "acoustic_lm/model.llm.layers.7.self_attn.o_proj.weight": {
+              "size": 8388608,
+              "sha256": "98d05c49e0b05e10b442d8db611720a94cc38bcfede31920df4b3a87651e7273"
+            },
+            "acoustic_lm/model.llm.layers.7.self_attn.q_proj.weight": {
+              "size": 8388608,
+              "sha256": "f1fd21fa6013b83abe4974614eff6d9c1403a2b9b50a06cbfe80d01b2b43db7b"
+            },
+            "acoustic_lm/model.llm.layers.7.self_attn.v_proj.weight": {
+              "size": 4194304,
+              "sha256": "6dc21fc79d387799c8bcd829943fd26cfd5e47e98ce7e9e4bc36877c776cee56"
+            },
+            "acoustic_lm/model.llm.layers.8.mlp.down_proj.weight": {
+              "size": 12582912,
+              "sha256": "9196aead7034deaf8f12dde0cd24d1b099b6932b5e607c4eef883a63cc11659e"
+            },
+            "acoustic_lm/model.llm.layers.8.mlp.gate_proj.weight": {
+              "size": 12582912,
+              "sha256": "5152401e5600615d9378bcb355602cecbd8d2cb6028bf66e1e5cd625df571972"
+            },
+            "acoustic_lm/model.llm.layers.8.mlp.up_proj.weight": {
+              "size": 12582912,
+              "sha256": "d65dcc24da75798b24859843e525885f24c50dc5998da814c919c65d2dd3abf7"
+            },
+            "acoustic_lm/model.llm.layers.8.self_attn.k_proj.weight": {
+              "size": 4194304,
+              "sha256": "ddda188e380ef454e67814fc13d4c04f6a66d59ed271e236c284799c000407dc"
+            },
+            "acoustic_lm/model.llm.layers.8.self_attn.o_proj.weight": {
+              "size": 8388608,
+              "sha256": "1327cd485aaa0e03fb74cb978272b7201fcbabb53d0845d03c6394e3c575c0f8"
+            },
+            "acoustic_lm/model.llm.layers.8.self_attn.q_proj.weight": {
+              "size": 8388608,
+              "sha256": "2aaa3bc7b4b2ef43da2c75f1da87935cce347a591ba89cd072c379c825101c6a"
+            },
+            "acoustic_lm/model.llm.layers.8.self_attn.v_proj.weight": {
+              "size": 4194304,
+              "sha256": "776ac0f43545b15d22a9d5be68b9b9dcbd71971eaefbda834931d4d4874c398e"
+            },
+            "acoustic_lm/model.llm.layers.9.mlp.down_proj.weight": {
+              "size": 12582912,
+              "sha256": "7a4e351ca45ef57c68e07373d381ecbfff7e708ffd94260b7a4cdc8ef189b7c7"
+            },
+            "acoustic_lm/model.llm.layers.9.mlp.gate_proj.weight": {
+              "size": 12582912,
+              "sha256": "ba0b6f3658dc573a57ed1d66610e908fe39b4f2489ea35e85908a97fc15c737b"
+            },
+            "acoustic_lm/model.llm.layers.9.mlp.up_proj.weight": {
+              "size": 12582912,
+              "sha256": "39ba9c50eca9fc65629ac3285c74515f54d408aaaee9016f8bd98d6a741dcbda"
+            },
+            "acoustic_lm/model.llm.layers.9.self_attn.k_proj.weight": {
+              "size": 4194304,
+              "sha256": "15d6ed17bccf6cc4957f76f12da91d8b788e60e9e9aff5fdcd92dce51b024d91"
+            },
+            "acoustic_lm/model.llm.layers.9.self_attn.o_proj.weight": {
+              "size": 8388608,
+              "sha256": "b91d8e3da8f80b433e0d6c325f6993078a8db0ff84f18c507b9bcbe7637b189f"
+            },
+            "acoustic_lm/model.llm.layers.9.self_attn.q_proj.weight": {
+              "size": 8388608,
+              "sha256": "73771579b780fbaba7fce17e12e13f3748069c9dd5513af91b3c91ac6e4b4f36"
+            },
+            "acoustic_lm/model.llm.layers.9.self_attn.v_proj.weight": {
+              "size": 4194304,
+              "sha256": "0cf815383de4424f66d359aaa3b5245efe4aa6f74cf6b58826c4fd83096162d0"
+            }
+          }
+        },
         "graph_reference": {
           "public_synthesis": [
             {
@@ -3793,6 +5830,14 @@
           "onnx_checker",
           "cpu_session_load"
         ],
+        "graph_external_data": {
+          "onnx/talker.onnx": {
+            "onnx/talker.onnx.data": {
+              "size": 5662834688,
+              "sha256": "6799f83f7e3e3995524c9c40d99f3753a5b0ceaee6250c92f275047620379647"
+            }
+          }
+        },
         "graph_reference": {
           "task": "short English speech synthesis",
           "provider": "CPUExecutionProvider",
@@ -3896,19 +5941,43 @@
       "downloads": 4135807,
       "pipeline_tag": "image-text-to-text",
       "architecture": "Gemma4ForConditionalGeneration",
-      "blocked_reason": "Export the vision processor, routed expert decoder and KV cache. Compare native router and generated-token outputs.",
-      "verification": {},
-      "remaining_work": {
-        "adapter_family": "gemma4-moe",
-        "workload": "image and text → generated tokens",
-        "acceptance": "Export the vision processor, routed expert decoder and KV cache. Compare native router and generated-token outputs.",
-        "listed_weight_formats": {
-          "safetensors": {
-            "available_files": 2,
-            "total_bytes_across_variants": 51612009916
+      "build": {
+        "method": "upstream-onnx",
+        "scope": "Published Gemma mixture-of-experts Q4_K_M default variant. Most routed expert weights remain FP16. CPU execution, multimodal processing and generated-token parity still require qualification.",
+        "files": [
+          ["README.md", 27979, "742346e1fe57997c831b9065f4c54a9416021526"],
+          ["config.json", 3815, "f42adcca257bb0865c506947671e7d0af52ac9c4"]
+        ],
+        "companion_sources": [
+          {
+            "prefix": "converted",
+            "repository": "justinchuby/gemma-4-26b-a4b-it-onnx",
+            "revision": "bf4a4af624c9e231ec837d6804049ec0a7ae725a",
+            "files": [
+              ["Q4_K_M/default/chat_template.jinja", 17466, "e61bbfe9a31db79ea1e4e557b046f895ad7899d0"],
+              ["Q4_K_M/default/decoder/model.onnx", 1129180, "1ec7a5aa1f78d823ef2785f4133b87f92f10298257883116b7fb7bc0aa9937ee"],
+              ["Q4_K_M/default/decoder/model.onnx.data", 47468052480, "864936323cf52a59e1e9fd40ec3e22643e9a21d0d77652eb5195b8ee60d6a832"],
+              ["Q4_K_M/default/decoder/model_config.json", 348, "f593f9589579d3bc55eab3cfca401e94f35b03ea"],
+              ["Q4_K_M/default/embedding/model.onnx", 5220, "f3640136294a55b5231d3636df8f42e57bb1246a7cce287baeb3334846e6d0c4"],
+              ["Q4_K_M/default/embedding/model.onnx.data", 1476460544, "32774b7fd689695443144352438e5701d624a0aebdcd007f1c4ab8ffef2eb39b"],
+              ["Q4_K_M/default/genai_config.json", 2484, "6ea681aeb88453f69bda3b4c34506f30b2d83392"],
+              ["Q4_K_M/default/image_processor.json", 744, "86f9cc0f343ba2f044f919a4261d0c08c29778a6"],
+              ["Q4_K_M/default/tokenizer.json", 32169626, "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f"],
+              ["Q4_K_M/default/tokenizer_config.json", 19976, "428c34c21dbf923d2cc1de0d3a7444b1f1b2b6ac"],
+              ["Q4_K_M/default/vision_encoder/model.onnx", 1557572, "4a135510b3cbe564dfa8fb9ce4da8bf8c2a6c08da4ce7bbde32d5dc17ade309e"],
+              ["Q4_K_M/default/vision_encoder/model.onnx.data", 1192624128, "0b7ddb19e979b1a9ea638b78d3d3467493415e1f628abf5e7e0bcf315b938ef8"]
+            ]
           }
-        },
-        "access": "public"
+        ],
+        "graphs": [
+          "converted/Q4_K_M/default/decoder/model.onnx",
+          "converted/Q4_K_M/default/embedding/model.onnx",
+          "converted/Q4_K_M/default/vision_encoder/model.onnx"
+        ]
+      },
+      "verification": {
+        "standalone_limit": "The selected published variant downloads 50.17 GB. Its decoder keeps most experts in FP16 and exceeds the available RAM on the test host.",
+        "scope": "Published Gemma mixture-of-experts Q4_K_M default variant. Most routed expert weights remain FP16. CPU execution, multimodal processing and generated-token parity still require qualification."
       }
     },
     {
@@ -3956,7 +6025,12 @@
             "total_bytes_across_variants": 16584414560
           }
         },
-        "access": "public"
+        "access": "public",
+        "published_candidate": {
+          "assessment": "A secondary AWQ/W4A16 export has vision and language graphs plus a separate safetensors embedding table. The index has no publisher model card linking its weights to the ranked original. Validate the embedding lookup, image grid and generated tokens.",
+          "repository": "Saktsant/Qwen-2.5-VL-7B-Instruct-W4A16-ONNX",
+          "revision": "44da4003e13457e5d770e004a55f5ed0af2c3f05"
+        }
       }
     },
     {
@@ -4021,19 +6095,100 @@
       "downloads": 4042215,
       "pipeline_tag": "image-text-to-text",
       "architecture": "Qwen3VLForConditionalGeneration",
-      "blocked_reason": "Verify the 8B processor, vision tower, text graph and deep-stack features. The separately qualified Qwen3-VL 2B shortcut has a different checkpoint.",
-      "verification": {},
-      "remaining_work": {
-        "adapter_family": "qwen3-vl",
-        "workload": "image and text → generated tokens",
-        "acceptance": "Verify the 8B processor, vision tower, text graph and deep-stack features. The separately qualified Qwen3-VL 2B shortcut has a different checkpoint.",
-        "listed_weight_formats": {
-          "safetensors": {
-            "available_files": 4,
-            "total_bytes_across_variants": 17534339512
+      "build": {
+        "method": "qwen3vl-genai-int4",
+        "files": [
+          ["config.json", 1474, "0e2df614c5fe1ad2b6b540c8625bebf2d7ec43ca"],
+          ["tokenizer.json", 7032403, "c6cc1014128b19d1fc46b1d30a23e3b1d35db421"],
+          ["chat_template.json", 5499, "1081bacf1af7c7c6de4a585ce02cd0fd34e382da"],
+          ["preprocessor_config.json", 390, "2ea84a437d448ff71b08df68fdd949d5cc4ebb64"]
+        ],
+        "companion_sources": [
+          {
+            "repository": "onnx-community/Qwen3-VL-8B-Instruct-ONNX",
+            "revision": "b6d9e18f7dc983ab9b443d73e43e3f0021e34ee7",
+            "prefix": "converted",
+            "files": [
+              ["onnxruntime/cpu_and_mobile/cpu-int4-rtn-block-32/chat_template.jinja", 5412, "2a65e88d9c09ecee0952c5dcf666a5f37c4a5cf1"],
+              ["onnxruntime/cpu_and_mobile/cpu-int4-rtn-block-32/config.json", 1562, "291a3fa69a0aceac20602a3c2cfd4a4367eb18a0"],
+              ["onnxruntime/cpu_and_mobile/cpu-int4-rtn-block-32/embedding.onnx", 2337, "793092e03dc87e10fd3829ecbb1e806477eacb8a28acd57bd84095f364dea14e"],
+              ["onnxruntime/cpu_and_mobile/cpu-int4-rtn-block-32/embedding.onnx.data", 330629120, "928f6659291896261357e1fef5e50eaa715c9e1d2f9566da447bcea85d6767b1"],
+              ["onnxruntime/cpu_and_mobile/cpu-int4-rtn-block-32/genai_config.json", 2798, "929d3425d90983514cfe4adf0fd9f216806c9265"],
+              ["onnxruntime/cpu_and_mobile/cpu-int4-rtn-block-32/generation_config.json", 255, "9f42440a92c3bc84d275576d3b59e18abf27466f"],
+              ["onnxruntime/cpu_and_mobile/cpu-int4-rtn-block-32/processor_config.json", 1604, "b411a42bb7b62ed9deb38057c968a616abc44a49"],
+              ["onnxruntime/cpu_and_mobile/cpu-int4-rtn-block-32/text.onnx", 1349994, "3e4a7741c760631e3e4d7646dbc744007afa5ef1d7ef467908c05dbcee0cc2a1"],
+              ["onnxruntime/cpu_and_mobile/cpu-int4-rtn-block-32/text.onnx.data", 4731305984, "fde277f41b067d25a370c517f4c7a14e6159b47e40df71ee5827da22dcb88471"],
+              ["onnxruntime/cpu_and_mobile/cpu-int4-rtn-block-32/tokenizer.json", 11422649, "83be2230e69d031c94eb1d76bbc99fefac97eef09ab156791a65a66f048ecb83"],
+              ["onnxruntime/cpu_and_mobile/cpu-int4-rtn-block-32/tokenizer_config.json", 694, "fdd8c0d2ba018977624575aec9669896ca5562e8"],
+              ["onnxruntime/cpu_and_mobile/cpu-int4-rtn-block-32/vision.onnx", 3303518, "2e00b4d6e02d6ac8ba8d36a2c062556903e2bcf2998fe674f29ce5a9a0b00d41"],
+              ["onnxruntime/cpu_and_mobile/cpu-int4-rtn-block-32/vision.onnx.data", 253427712, "77758e3c35a60f323577166f937f873b55946e24d3cee896b61bc97454ea81a4"]
+            ]
+          }
+        ]
+      },
+      "verification": {
+        "standalone_graphs": {
+          "embedding.onnx": "793092e03dc87e10fd3829ecbb1e806477eacb8a28acd57bd84095f364dea14e",
+          "text.onnx": "4eac045c8b0ce136baa1e1664fde8722f06ee153d8be3f6fbc97f2ada31f136a",
+          "vision.onnx": "2e00b4d6e02d6ac8ba8d36a2c062556903e2bcf2998fe674f29ce5a9a0b00d41"
+        },
+        "graph_checks": [
+          "onnx_checker",
+          "cpu_session_load"
+        ],
+        "graph_external_data": {
+          "embedding.onnx": {
+            "embedding.onnx.data": {
+              "size": 330629120,
+              "sha256": "928f6659291896261357e1fef5e50eaa715c9e1d2f9566da447bcea85d6767b1"
+            }
+          },
+          "text.onnx": {
+            "text.onnx.data": {
+              "size": 4731305984,
+              "sha256": "fde277f41b067d25a370c517f4c7a14e6159b47e40df71ee5827da22dcb88471"
+            }
+          },
+          "vision.onnx": {
+            "vision.onnx.data": {
+              "size": 253427712,
+              "sha256": "77758e3c35a60f323577166f937f873b55946e24d3cee896b61bc97454ea81a4"
+            }
           }
         },
-        "access": "public"
+        "graph_reference": {
+          "vocabulary_entries": 151669,
+          "source_tensor_sha256": {
+            "model.layers.0.input_layernorm.weight": "363c707765447b2d78a3e2d3da274cd1c2c42566a76f714151bcacd7fe0eb61c",
+            "model.layers.0.post_attention_layernorm.weight": "934dbfd831914f4a9d33155a07e15766a5af1d6c6d87333ee1344556d9718c6f",
+            "model.layers.17.input_layernorm.weight": "e317472adc87369baa541a8a082ff1227c322467195b230118af3adf3dccd832",
+            "model.layers.17.post_attention_layernorm.weight": "94272a884d147f24f731d9040867aed3013d40386b4a8d02f48dfe57adf92bcc",
+            "model.layers.35.input_layernorm.weight": "f61d18d2f8ad47cd49708c949f01ad808c7901511aa2d0348ce3a83bfc7ffe87",
+            "model.layers.35.post_attention_layernorm.weight": "8dd54abac4343f325cfad4012b603272e71c233064b369b3b6103520b740cd28"
+          },
+          "known_answer_cases": [
+            {
+              "expected": "red",
+              "text": "Red",
+              "generated_ids": [
+                6033,
+                151645
+              ]
+            },
+            {
+              "expected": "blue",
+              "text": "blue",
+              "generated_ids": [
+                12203,
+                151645
+              ]
+            }
+          ],
+          "prompt": "What color fills the image? Answer with one word.",
+          "graph_rewrite": "73 default-domain RMS normalization nodes standardized to opset 23",
+          "scope": "Single-image CPU INT4 generation. Compared with known image labels. Native BF16 logit parity is untested."
+        },
+        "scope": "Single-image CPU INT4. The same question yielded red and blue from the respective 256×256 images. Verified full vocabulary and six original normalization tensors. Native logit parity is untested."
       }
     },
     {
