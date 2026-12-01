@@ -183,6 +183,25 @@ def build(source, output, *, family, architecture):
                 hidden = encoder.layer_norm(hidden)
             return self.acoustic.lm_head(hidden)
 
+    if config.model_type == "modernbert":
+        # Translate masks inside the encoder. Sequence heads that use masked
+        # mean pooling still need the original two-dimensional attention mask.
+        encoder = model.base_model
+        original_forward = encoder.forward
+
+        def export_encoder(*args, attention_mask=None, **kwargs):
+            index = torch.arange(attention_mask.shape[-1], device=attention_mask.device)
+            keys = attention_mask[:, None, None, :].bool()
+            local = (index[:, None] - index[None, :]).abs() <= config.sliding_window
+            minimum = torch.finfo(torch.float32).min
+            masks = {
+                "full_attention": (~keys).to(torch.float32) * minimum,
+                "sliding_attention": (~(keys & local[None, None, :, :])).to(torch.float32) * minimum,
+            }
+            return original_forward(*args, attention_mask=masks, **kwargs)
+
+        encoder.forward = export_encoder
+
     class Forward(torch.nn.Module):
         def __init__(self, core):
             super().__init__()
@@ -191,17 +210,7 @@ def build(source, output, *, family, architecture):
         def forward(self, *values):
             feed = dict(zip(inputs, values, strict=True))
             mask = feed.get("attention_mask")
-            if mask is not None and config.model_type == "modernbert":
-                # Build the upstream eager attention masks with ONNX dimensions.
-                index = torch.arange(mask.shape[-1], device=mask.device)
-                keys = mask[:, None, None, :].bool()
-                local = (index[:, None] - index[None, :]).abs() <= config.sliding_window
-                minimum = torch.finfo(torch.float32).min
-                feed["attention_mask"] = {
-                    "full_attention": (~keys).to(torch.float32) * minimum,
-                    "sliding_attention": (~(keys & local[None, None, :, :])).to(torch.float32) * minimum,
-                }
-            elif mask is not None and config.model_type in ("bert", "roberta", "xlm-roberta", "distilbert", "albert", "electra"):
+            if mask is not None and config.model_type in ("bert", "roberta", "xlm-roberta", "distilbert", "albert", "electra"):
                 feed["attention_mask"] = (1 - mask[:, None, None, :].float()) * torch.finfo(torch.float32).min
             return get_outputs(self.core(**feed))
 
@@ -226,6 +235,9 @@ def build(source, output, *, family, architecture):
         torch.onnx.export(export_model.eval(), tuple(trace[name] for name in inputs),
                           str(graph), input_names=inputs, output_names=list(outputs), dynamic_axes=axes or None,
                           opset_version=17, dynamo=False, external_data=False)
+    if config.model_type == "modernbert":
+        encoder.forward = original_forward
+        del original_forward, encoder
     del export_model, model
     gc.collect()
     if axes:
