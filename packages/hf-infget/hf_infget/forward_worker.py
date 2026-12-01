@@ -130,9 +130,14 @@ def build(source, output, *, family, architecture):
         # supplies no masks and the exported forward can omit this parameter.
         config.apply_spec_augment = False
         config.mask_time_prob = config.mask_feature_prob = 0.0
+    load_options = {}
+    if family == "text-encoder" and config.model_type in ("bert", "roberta", "xlm-roberta", "albert", "mpnet"):
+        # The recipe returns hidden states. Some downstream checkpoints omit
+        # the optional classifier pooler, which does not feed those states.
+        load_options["add_pooling_layer"] = False
     model, loading = factories[family].from_pretrained(
         source, config=config, local_files_only=True, trust_remote_code=False, use_safetensors=True, dtype=torch.float32,
-        attn_implementation="eager", output_loading_info=True)
+        attn_implementation="eager", output_loading_info=True, **load_options)
     model.eval()
     if type(model).__name__ != architecture or any(loading.get(key) for key in ("missing_keys", "mismatched_keys", "error_msgs")):
         raise ValueError("The native checkpoint does not supply all learned parameters for " + architecture)
