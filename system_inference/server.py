@@ -134,6 +134,7 @@ class Worker:
             if expected and ready.get('execution_id')!=expected: raise Fault('BACKEND_INCOMPATIBLE','Execution identity mismatch')
             if not isinstance(ready.get('execution_id'),str):raise Fault('BACKEND_INCOMPATIBLE','Missing execution identity')
             self.server.measurements.observe(entry['certificate']['execution_id'],'load',(time.monotonic()-load_started)*1000)
+            self.last_used=time.monotonic()
             self.ready=ready;self.state='READY';self.runner=asyncio.create_task(self.loop())
             self.server.log.info('worker_ready profile=%s',self.profile)
         except BaseException:
@@ -419,7 +420,9 @@ class Supervisor:
                 and not getattr(worker, 'device_reclamation_pending', False))
 
     def worker_memory_room(self):
-        return min(self.config['limits']['memory_bytes'], self.resources.memory_ceiling) - 128*MiB
+        from .capacity import limits
+        ceiling, headroom, _ = limits(self)
+        return ceiling - headroom
 
     def placement(self,profile,hint='auto',workload='interactive',constraints=None):
         candidates=self.registry.candidates(profile)
@@ -443,21 +446,60 @@ class Supervisor:
                 per_batch=entry.get('performance',{}).get(workload+'_p95_ms',0)
                 queue=sum(len(q) for q in w.queues.values())+bool(w.running)
                 sessions[eid]={'ready':w.state=='READY','reserved':True,'queued_ms':queue*per_batch}
-        # Reserve capacity against all unleased/unevictable and unreclaimed workers before ranking.
-        blocked=[w for w in self.sessions.values() if w.state in ('READY','LOADING') and (w.lease_count or w.running or self.is_pinned(w) or w.state=='LOADING') or w.reclamation_pending]
-        occupied=sum(getattr(w,'entry',self.registry.get(w.profile))['load_memory_bytes'] for w in blocked)
-        native_blocked=[w for w in native if not self.evictable(w)]
-        occupied+=sum(w.variant['memory_bytes'] for w in native_blocked)
-        room=self.worker_memory_room()
-        prior_candidates=candidates
-        candidates=[e for e in candidates if any(getattr(w,'entry',{}).get('certificate',{}).get('execution_id')==e['certificate']['execution_id'] for w in blocked) or (occupied+e['load_memory_bytes']<=room and len(blocked)+len(native_blocked)<self.config['limits']['max_sessions'])]
-        if prior_candidates and not candidates:raise Fault('RESOURCE_EXHAUSTED','No requested execution fits host capacity',True)
+        from . import capacity
+        cold_errors = []
+        available = []
+        memory = capacity.system_memory()
+        fixed = [w for w in capacity.all_workers(self)
+                 if w.state in ('READY', 'LOADING') and not capacity.idle(self, w)]
+        fixed_ram = sum(w.entry['load_memory_bytes'] for w in fixed)
+        temporary = []
+        for entry in candidates:
+            load = capacity.Load.from_entry(entry)
+            if load.execution in sessions:
+                available.append(entry)
+                continue
+            row = capacity.estimate(self, load, self.devices, memory)
+            if row['state'] == 'exceeds_limits':
+                cold_errors.append(row['message'])
+            elif len(fixed) >= self.config['limits']['max_sessions']:
+                temporary.append("InferenceD model slots are occupied. Wait for active requests or review max_sessions.")
+            elif fixed_ram + load.ram + row['ram_headroom_bytes'] > row['ram_limit_bytes']:
+                needed = capacity.size(fixed_ram + load.ram + row['ram_headroom_bytes'])
+                cap = capacity.size(row['ram_limit_bytes'])
+                temporary.append(f"Active reservations, this load and headroom require {needed}. The ceiling is {cap}. Wait for active work or increase memory_bytes and MemoryMax if RAM permits.")
+            else:
+                available.append(entry)
+        if temporary and not available:
+            raise Fault('RESOURCE_EXHAUSTED', temporary[0], True)
+        if cold_errors and not available:
+            raise Fault('RESOURCE_EXHAUSTED', cold_errors[0], False)
+        candidates = available
         measured=[self.measurements.estimate(e) for e in candidates if 'performance' in e]
         if not measured and len(candidates)==1 and candidates[0]['execution']['provider']=='CPUExecutionProvider' and hint!='accelerator_required' and not kind:
             return candidates[0],{'placement':'cpu','fallback':hint=='accelerator_preferred','policy':'balanced','basis':'legacy_single_certified_execution'}
-        selected,reason=choose(measured,self.devices,placement=hint,device_kind=kind,workload=workload,sessions=sessions,
-                      budgets=self.config.get('device_budgets',{}),reservations=reservations,
-                      reserve_bytes=self.config['limits'].get('device_memory_reserve',512*MiB),graph_fallback=graph,workload_hint=constraints.get('workload'))
+        def rank(devices, reserved):
+            return choose(measured, devices, placement=hint, device_kind=kind, workload=workload,
+                          sessions=sessions, budgets=self.config.get('device_budgets', {}), reservations=reserved,
+                          reserve_bytes=self.config['limits'].get('device_memory_reserve', 512*MiB),
+                          graph_fallback=graph, workload_hint=constraints.get('workload'))
+        try:
+            selected, reason = rank(self.devices, reservations)
+        except Fault as error:
+            if error.code != 'RESOURCE_EXHAUSTED':
+                raise
+            # Plan against the space that idle workers on this device can return.
+            # Admission checks the real counters again after each eviction.
+            reclaimable = collections.Counter()
+            for worker in capacity.all_workers(self):
+                if capacity.idle(self, worker):
+                    reclaimable[capacity.worker_device(worker)] += getattr(worker, 'variant', worker.entry).get('device_memory_bytes', 0)
+            planned = [dataclasses.replace(d, memory_free=d.memory_free + reclaimable[d.id])
+                       if d.memory_free is not None else d for d in self.devices]
+            try:
+                selected, reason = rank(planned, reservations - reclaimable)
+            except Fault:
+                raise Fault('RESOURCE_EXHAUSTED', 'GPU reservations or free VRAM cannot accommodate this execution. Wait for active GPU work or inspect the model and device budget.', True) from error
         # Cost observations cannot modify the authoritative registry entry.
         return self.registry.execution(profile,selected['certificate']['execution_id']),reason
     async def get_worker(self,profile,placement='auto',workload='interactive',constraints=None):
@@ -476,19 +518,8 @@ class Supervisor:
             if old and (old.reclamation_pending or getattr(old,'device_reclamation_pending',False)):raise Fault('RESOURCE_EXHAUSTED','Previous worker resources are still being reclaimed',True)
             if key in self.loading:task=self.loading[key]
             else:
-                limits=self.config['limits'];required=entry['load_memory_bytes']
-                active=[(k,w) for k,w in self.sessions.items() if w.state in ('READY','LOADING')]
-                native=[w for w in getattr(self,'native_sessions',{}).values() if w.state in ('READY','LOADING') or w.reclamation_pending]
-                def reservation(k,w):return getattr(w,'entry',self.registry.get(w.profile))['load_memory_bytes']
-                while len(active)+len(native)>=limits['max_sessions'] or sum(reservation(k,w) for k,w in active)+sum(w.variant['memory_bytes'] for w in native)+required>self.worker_memory_room():
-                    candidates=[w for _,w in active if self.evictable(w)] + [w for w in native if self.evictable(w)]
-                    if not candidates:raise Fault('RESOURCE_EXHAUSTED','All model capacity is reserved',True)
-                    victim=min(candidates,key=lambda w:w.last_used)
-                    await victim.kill(graceful=True)
-                    if victim.reclamation_pending:
-                        raise Fault('RESOURCE_EXHAUSTED','Worker memory is still being reclaimed',True)
-                    active=[(k,w) for k,w in active if w is not victim]
-                    native=[w for w in native if w is not victim]
+                from .capacity import Load, make_room
+                await make_room(self, Load.from_entry(entry))
                 worker=Worker(self,profile);worker.entry=entry;worker.selection=reason;self.sessions[key]=worker
                 task=asyncio.create_task(worker.start());self.loading[key]=task
                 task.add_done_callback(lambda t,k=key:self.loading.pop(k,None))
@@ -568,6 +599,8 @@ class Supervisor:
             self.refresh_registry()
             if now-self.last_device_probe>3:
                 self.devices,allocations=await asyncio.gather(asyncio.to_thread(discover),asyncio.to_thread(process_memory))
+                from .capacity import relieve_pressure
+                await relieve_pressure(self)
                 self.last_device_probe=now
                 for worker in self.sessions.values():
                     if not getattr(worker,'entry',None) or worker.entry['execution']['provider']!='CUDAExecutionProvider':continue

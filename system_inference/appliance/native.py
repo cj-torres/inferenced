@@ -147,6 +147,7 @@ class NativePool:
         build=await self.runtime_build(model['recipe'],selection)
         async with self.api.broker.lock:
             devices={d.id:d for d in discover() if d.accessible}
+            self.api.broker.devices = list(devices.values())
             requested=schedule.get('device','auto')
             candidates=[]
             for variant in model.get('variants',[]):
@@ -164,35 +165,27 @@ class NativePool:
                 if existing and (existing.reclamation_pending or existing.device_reclamation_pending):continue
                 if existing and existing.state=='READY':
                     candidates.append((predicted*(1+existing.lease_count),variant,existing));continue
-                if device.kind!='cpu':
-                    if device.memory_free is None or device.memory_free < variant['device_memory_bytes']+512*MiB:continue
-                    budget=self.api.broker.config.get('device_budgets',{}).get(device.id,0)
-                    reserved=sum(w.variant['device_memory_bytes'] for w in self.sessions.values() if (w.state in ('READY','LOADING') or w.device_reclamation_pending) and w.entry['execution']['device']['id']==device.id)
-                    reserved+=sum(w.entry.get('device_memory_bytes',0) for w in self.api.broker.sessions.values() if (w.state in ('READY','LOADING') or w.device_reclamation_pending) and w.entry['execution']['device'].get('id')==device.id)
-                    reserved+=sum(v['bytes'] for v in self.stage_devices.values() if v['device']==device.id)
-                    if reserved+variant['device_memory_bytes']>budget:continue
                 cost=variant['performance']['load_ms']/schedule.get('expected_runs',1)+predicted
                 candidates.append((cost,variant,None))
             if not candidates:
                 relevant=[v for v in model.get('variants',[]) if requested in ('auto',v['execution']['device']['type'])]
                 if relevant and all(v['execution']['implementation']!=build for v in relevant):raise Fault('REVALIDATION_REQUIRED','Relevant serving components changed; revalidate this execution')
                 raise Fault('BACKEND_UNAVAILABLE','No certified execution fits the requested hardware and current capacity')
-            _,variant,existing=min(candidates,key=lambda v:v[0])
-            if existing:return existing
-            required=variant['memory_bytes'];broker=self.api.broker
-            limits=broker.config['limits']
-            room = broker.worker_memory_room()
-            if required > room:
-                raise Fault('RESOURCE_EXHAUSTED','Model exceeds the worker memory budget')
-            while True:
-                workers=[*self.sessions.values(),*broker.sessions.values()]
-                active=sum(w.state in ('READY','LOADING') for w in workers)
-                reserved=sum(h.memory_bytes for h in broker.resources.handles.values() if not h.removed)
-                if active < limits['max_sessions'] and reserved+required <= room:
+            from ..capacity import Load, make_room
+            failure = None
+            for _, variant, existing in sorted(candidates, key=lambda candidate: candidate[0]):
+                if existing:
+                    return existing
+                try:
+                    await make_room(self.api.broker, Load.from_entry(variant))
                     break
-                idle=[w for w in workers if broker.evictable(w)]
-                if not idle:raise Fault('RESOURCE_EXHAUSTED','All model capacity is reserved',True)
-                await min(idle,key=lambda w:w.last_used).kill(graceful=True)
+                except Fault as error:
+                    if error.code != 'RESOURCE_EXHAUSTED':
+                        raise
+                    if failure is None or error.retryable:
+                        failure = error
+            else:
+                raise failure
             worker=NativeWorker(self,model,variant,selection[1])
             self.sessions[variant['execution']['execution_id']]=worker
             # Load while holding the shared admission lock; no other worker can

@@ -43,6 +43,7 @@ def supervisor():
     value.resources = SimpleNamespace(memory_ceiling=value.config['limits']['memory_bytes'], handles={})
     value.registry = Registry()
     value.sessions, value.loading, value.connections = {}, {}, set()
+    value.devices = []
     value.lock = asyncio.Lock()
     value.request_counts, value.queued_by_uid = collections.Counter(), collections.Counter()
     value.queue_count = value.queue_bytes = 0
@@ -318,6 +319,7 @@ def test_native_session_limit_evicts_only_idle_workers(monkeypatch, protected):
         pool = object.__new__(native.NativePool)
         pool.api = SimpleNamespace(broker=broker)
         pool.sessions = {}
+        broker.native_sessions = pool.sessions
         pool.runtimes = SimpleNamespace(select=lambda recipe: ('generation', {}, {}))
         async def runtime_build(*args):
             return 'build'
@@ -328,6 +330,8 @@ def test_native_session_limit_evicts_only_idle_workers(monkeypatch, protected):
         def resident(name, last_used):
             worker = SimpleNamespace(profile=name, state='READY', running=False, lease_count=0, last_used=last_used,
                                      reclamation_pending=False, device_reclamation_pending=False)
+            worker.entry = {"execution": {"device": {"id": "cpu"}}, "load_memory_bytes": 256 * 1024**2}
+            worker.resource = None
             async def retire(graceful):
                 assert graceful
                 retired.append(name)
@@ -351,7 +355,7 @@ def test_native_session_limit_evicts_only_idle_workers(monkeypatch, protected):
         model = {'recipe': 'test.v1', 'model_id': 'new', 'variants': [{
             'certified': True, 'memory_bytes': 256 * 1024**2, 'performance': {'inference_ms': 1, 'load_ms': 1},
             'execution': {'execution_id': 'new', 'implementation': 'build', 'device': {'id': 'cpu', 'type': 'cpu'}}}]}
-        monkeypatch.setattr(native, 'discover', lambda: [SimpleNamespace(id='cpu', kind='cpu', accessible=True)])
+        monkeypatch.setattr(native, 'discover', lambda: [SimpleNamespace(id='cpu', kind='cpu', accessible=True, memory_free=None)])
         async def start(self):
             self.state = 'READY'
             return self
@@ -362,7 +366,7 @@ def test_native_session_limit_evicts_only_idle_workers(monkeypatch, protected):
         pool.sessions['new'].lease_count = 1
         second = copy.deepcopy(model)
         second['variants'][0]['execution']['execution_id'] = 'second'
-        with pytest.raises(Fault, match='capacity is reserved'):
+        with pytest.raises(Fault, match='slots are occupied'):
             await pool.worker(second, {})
         assert retired == ['idle']
 

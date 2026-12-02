@@ -5,7 +5,7 @@ import pathlib
 import stat
 from .protocol import Fault, exact, integer, strict_loads
 
-DEFAULTS = {'memory_bytes':2147483648,'max_sessions':2,'idle_seconds':600,'lease_seconds':300,
+DEFAULTS = {'memory_bytes':32 * 1024**3,'max_sessions':2,'idle_seconds':600,'lease_seconds':300,
  'max_connections':16,'connections_per_uid':4,'requests_per_uid':8,'queue_total':64,
  'queue_bytes':8388608,'threads':2,'load_timeout_seconds':60,'background_memory_reserve':536870912,
  'background_cpu_pressure':20,'worker_cooldown_seconds':5,'cancel_grace_ms':500,'device_memory_reserve':536870912}

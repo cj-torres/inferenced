@@ -281,6 +281,8 @@ class PackageAPI:
             exact(p,('model','resolved'),('model',));model=self.model(uid,p['model'])
             from .description import describe
             result=describe(model,self.catalogue.document.get('name_defaults',{}).get(p['model'],{}),resolved=p.get('resolved',False))
+            from ..capacity import model_report
+            result['capacity'] = model_report(self.broker, model)
             result['name_binding']=self.catalogue.snapshot['names'].get(p['model'])
             return result
         if method=='formats.list':

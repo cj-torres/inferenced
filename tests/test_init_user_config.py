@@ -30,6 +30,7 @@ def test_empty_registry_and_exact_caller_policy(initialize):
     assert config.stat().st_mtime_ns == config_time
     service = json.loads(config.read_text())
     broker = load_config(service["broker_config"])
+    assert broker["limits"]["memory_bytes"] == 32 * 1024**3
     assert service["operators"] == [os.getuid()]
     assert Registry(broker["registry_path"]).profiles == {}
     stub = SimpleNamespace(config=broker, refresh_registry=lambda: None)

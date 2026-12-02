@@ -37,6 +37,7 @@ def example_registry(path):
 def initialize(example=None):
     if sys.prefix == sys.base_prefix:
         raise ValueError("Run this command with the Python interpreter in your installed inferenced virtual environment.")
+    from .config import DEFAULTS
     uid = os.getuid()
     config_dir = xdg("XDG_CONFIG_HOME", Path.home() / ".config") / "inferenced"
     data_dir = xdg("XDG_DATA_HOME", Path.home() / ".local/share") / "inferenced"
@@ -64,7 +65,7 @@ def initialize(example=None):
         "runtime_roots": [sys.prefix],
         "identities": {str(uid): {"profiles": profiles, "purposes": ["run", "query", "document"],
                                  "classes": ["interactive", "background"]}},
-        "limits": {"memory_bytes": 20 * 1024**3},
+        "limits": {"memory_bytes": DEFAULTS["memory_bytes"]},
     }
     appliance = {
         "version": 2,

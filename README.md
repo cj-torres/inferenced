@@ -76,3 +76,7 @@ python -m pytest -q
 ```
 
 The GitHub workflow builds and tests the wheels. Pushing a matching version tag such as `v0.4.2rc6` publishes those wheels as release assets after the checks pass. Model weights stay outside Git. [Package lifecycle](specs/0.4/README.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+
+## Memory limits
+
+Fresh user installations set the broker RAM ceiling and systemd MemoryMax to 32 GiB. Existing installations retain their explicit operator settings. To inspect a model’s certified load estimate, headroom and current limits, use `inference --json inspect -- MODEL`. A resource refusal identifies the limiting setting or temporary pressure. The scheduler can unload idle workers when RAM or device memory runs low. Device budgets are configured per accelerator.
