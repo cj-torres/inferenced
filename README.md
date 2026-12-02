@@ -59,6 +59,12 @@ A registered package can accept both its natural inputs and named tensors for qu
 
 Use `hf-infget qualify-onnx` with a repository ID and commit SHA to export or check a selected checkpoint using a shared recipe. [Qualify an ONNX checkpoint](docs/onnx-coverage.md)
 
+## Desktop applications
+
+- [LOA](https://github.com/cj-torres/LOA) exposes the daemon’s model and inference operations as MCP tools. Its semantic tools call Semantic Engine.
+- [Semantic Engine](https://github.com/cj-torres/semantic-engine) uses the Python client to request embeddings for document passages, notes and search queries.
+- [Ridulian](https://github.com/cj-torres/ridulian) brings directory-scoped search to Nemo, the Cinnamon file manager. Its desktop client calls Semantic Engine’s directory index service, which requests embeddings from the user’s InferenceD instance.
+
 ## Build and test
 
 Use a Python 3.12+ virtual environment and a C compiler on Linux.
