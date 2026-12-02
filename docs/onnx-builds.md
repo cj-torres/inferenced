@@ -1,24 +1,24 @@
-# Build and qualify a ranked ONNX model
+# Build and qualify an ONNX model
 
 A catalog shortcut downloads a pinned checkpoint, installs its optional worker, qualifies it and registers a natural-input task. Use the registered name printed by the installer for subsequent requests. These commands use the release wheels built from the checkout.
 
 ```sh
-hf-infget builds 22
+hf-infget builds Qwen/Qwen3-0.6B
 hf-infget install qwen3-0.6b --wheelhouse "$PWD/wheelhouse"
 inference generate qwen3-0.6b-greedy --text 'What is the capital of France?' --max-new-tokens 8 --device cpu
 ```
 
-The release includes a frozen ranking and artifact manifests for a second operation, `build-onnx`. This command creates a checked local artifact in a new directory. It can be used without a running daemon. Select a December 2026 snapshot rank or a full repository ID. `hf-infget builds` lists the method, expected source-download bytes, available daemon shortcuts and any missing standalone build path. The `coverage_counts` field counts each selected repository once by its highest verified level. The live ranking from `hf-infget top` can change. [Coverage and checkpoint revisions](hub-top-100.md)
+Use `hf-infget builds OWNER/MODEL` to inspect the pinned build recipe, required downloads and any daemon shortcuts for a specific checkpoint. `hf-infget build-onnx OWNER/MODEL` builds it into a new directory without a running daemon. [Model coverage](model-coverage.md)
 
 ## Choose the build environment
 
-Create a dedicated virtual environment using the Linux system Python. This keeps converter dependencies out of the service and client. For a published ONNX graph such as T5-small at rank 14, the checker needs only ONNX and ONNX Runtime and their dependencies.
+Create a dedicated virtual environment using the Linux system Python. This keeps converter dependencies out of the service and client. For a published ONNX graph such as T5-small, the checker needs only ONNX and ONNX Runtime and their dependencies.
 
 ```sh
 /usr/bin/python3 -m venv "$PWD/onnx-builder"
 builder="$PWD/onnx-builder/bin/python"
 "$builder" -m pip install onnx==1.19.0 onnxruntime==1.29.0
-hf-infget build-onnx 14 --python "$builder" --output "$PWD/t5-small-onnx"
+hf-infget build-onnx google-t5/t5-small --python "$builder" --output "$PWD/t5-small-onnx"
 ```
 
 For an Optimum export, install the CPU reference stack into the builder. The exporter uses FP32. Parameter storage is a lower bound on working memory. A large export can require several times that amount. The command checks the physical and visible cgroup limits before downloading when an FP32 parameter count is available.
@@ -40,7 +40,7 @@ Use a separate builder for each specialized export. Start with the checker and C
 
 | Method | Additional build dependencies | Output and qualification |
 | --- | --- | --- |
-| `whisperkit-tiny-en` | CPU PyTorch, Transformers and release Whisper fixtures. [Build and transcribe](whisperkit-onnx.md) | Translates the English Tiny mel, encoder and cached decoder programs from the ranked WhisperKit repository. |
+| `whisperkit-tiny-en` | CPU PyTorch, Transformers and release Whisper fixtures. [Build and transcribe](whisperkit-onnx.md) | Translates the English Tiny mel, encoder and cached decoder programs from the pinned WhisperKit repository. |
 | `chronos-forecast` | `chronos-forecasting==2.3.2` | A univariate forecast graph takes 64 observations and returns the 0.1, 0.5 and 0.9 quantiles for each of 16 future steps. Every build compares against the pinned native checkpoint. |
 | `kronos-tokenizer` | `transformers==4.57.6`, `huggingface-hub`, `safetensors`, `pandas` and `einops` | Encodes 32 normalized rows of six market features into codebook IDs and reconstructs the input coordinates. The build checks all integer IDs and floating-point reconstruction. |
 | `wespeaker` | Matching CPU `torchaudio==2.11.0` from the PyTorch CPU index, and `einops` | Accepts one second of 16 kHz mono, signed 16-bit PCM carried in int64. It compares the 256 output coordinates against Kaldi feature extraction and the native WeSpeaker ResNet34. |
@@ -59,7 +59,7 @@ The downloader verifies the size and byte identity of each staged asset. For Kro
 Chronos, Kronos, WeSpeaker and PulseVAD builds also write a broker bundle, a tensor contract and independent native fixtures. Keep the build directory at its final location. The following example prepares a CPU proposal for Chronos Bolt. Use the daemon's CPU runtime with `inferenced[cpu]` installed and a delegated systemd user scope, as described in the installation guide.
 
 ```sh
-hf-infget build-onnx 77 --python "$builder" --output "$PWD/chronos-bolt"
+hf-infget build-onnx autogluon/chronos-bolt-small --python "$builder" --output "$PWD/chronos-bolt"
 systemd-run --user --pipe --wait --collect -p Delegate=yes -p MemoryMax=9G \
   "$venv/bin/python" -m system_inference.certification "$PWD/chronos-bolt" chronos-bolt "$PWD/chronos-proposal.json" --load-memory-mib 3072
 ```
@@ -76,34 +76,34 @@ A raw client supplies tensors using the pinned names, shapes and dtypes. The exa
 
 ## Encode and decode a short video with the MiniMax-H3 VAE
 
-Rank 7 covers the ranked collection’s video codec. The low-memory CPU path splits its decoder into sequential stages that share one weight file. The supported frame geometry, encoding and reconstruction commands are in the component guide. [MiniMax-H3 video codec](minimax-video-vae.md)
+The MiniMax-H3 recipe builds the video codec. The low-memory CPU path splits its decoder into sequential stages that share one weight file. The supported frame geometry, encoding and reconstruction commands are in the component guide. [MiniMax-H3 video codec](minimax-video-vae.md)
 
 ## Build Z-Image-Turbo or read a page with Unlimited-OCR
 
-Rank 24 runs nine-step text-to-image generation on the RTX 3090. Its CPU build and CUDA sampler use separate optional environments. Rank 64 performs single-page OCR on CPU and returns text, boxes and generated token IDs. [Z-Image-Turbo build and sampling](z-image.md) · [Unlimited-OCR build and reading](unlimited-ocr-onnx.md)
+Z-Image-Turbo runs nine-step text-to-image generation on the RTX 3090. Its CPU build and CUDA sampler use separate optional environments. Unlimited-OCR reads one page at a time on CPU and returns text, boxes and generated token IDs. [Z-Image-Turbo build and sampling](z-image.md) · [Unlimited-OCR build and reading](unlimited-ocr-onnx.md)
 
 ## Run Qwen3.8-27B on CPU
 
-Rank 67 includes AMD’s INT4 language decoder and FP32 embedding and vision graphs. The release guide covers ordinary text and image generation, a sandboxed tool-selection example, startup time and memory requirements. [Qwen3.8-27B instructions and evidence](qwen38-onnx.md)
+The Qwen3.8-27B build includes AMD’s INT4 language decoder and FP32 embedding and vision graphs. The release guide covers ordinary text and image generation, a sandboxed tool-selection example, startup time and memory requirements. [Qwen3.8-27B instructions and evidence](qwen38-onnx.md)
 
 ## Ask Qwen3-VL-8B about an image
 
-The rank 96 standalone recipe uses the CPU INT4 vision, embedding and text graphs. Install `hf-infget[genai]`, `onnx==1.19.0` and `tokenizers==0.22.2` in a separate builder environment. For serving, the `genai` extra supplies the numeric runtime. Use a PNG 32–512 pixels on each side and a single text question. The runner accepts up to 64 new tokens.
+The Qwen3-VL-8B standalone recipe uses the CPU INT4 vision, embedding and text graphs. Install `hf-infget[genai]`, `onnx==1.19.0` and `tokenizers==0.22.2` in a separate builder environment. For serving, the `genai` extra supplies the numeric runtime. Use a PNG 32–512 pixels on each side and a single text question. The runner accepts up to 64 new tokens.
 
 ```sh
-hf-infget build-onnx 96 --python "$builder" --output "$PWD/qwen3-vl-8b"
+hf-infget build-onnx Qwen/Qwen3-VL-8B-Instruct --python "$builder" --output "$PWD/qwen3-vl-8b"
 python -m hf_infget.qwen_vl_int4 "$PWD/qwen3-vl-8b" --image square.png \
   --prompt 'What color fills the image? Answer with one word.' --max-new-tokens 6
 ```
 
-The same question returned `Red` and `blue` for the corresponding solid 256×256 squares. The 151,669 vocabulary entries and six normalization tensors from layers 0, 17 and 35 matched the ranked checkpoint. The tests cover greedy single-image inference on CPU. Native logit parity, video and tool calling remain unqualified. [Original checkpoint](https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct/tree/0c351dd01ed87e9c1b53cbc748cba10e6187ff3b) · [Published ONNX conversion](https://huggingface.co/onnx-community/Qwen3-VL-8B-Instruct-ONNX/tree/b6d9e18f7dc983ab9b443d73e43e3f0021e34ee7)
+The same question returned `Red` and `blue` for the corresponding solid 256×256 squares. The 151,669 vocabulary entries and six normalization tensors from layers 0, 17 and 35 matched the source checkpoint. The tests cover greedy single-image inference on CPU. Native logit parity, video and tool calling remain unqualified. [Original checkpoint](https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct/tree/0c351dd01ed87e9c1b53cbc748cba10e6187ff3b) · [Published ONNX conversion](https://huggingface.co/onnx-community/Qwen3-VL-8B-Instruct-ONNX/tree/b6d9e18f7dc983ab9b443d73e43e3f0021e34ee7)
 
 ## Generate an image with SDXL
 
-Rank 79 supplies the two text encoders, UNet, VAE encoder and VAE decoder from the same immutable SDXL base 1.0 revision. Build the pinned directory using the published-graph environment above. Installing `hf-infget[sdxl]` in a separate sampler environment adds CPU ONNX Runtime, NumPy, Tokenizers and Pillow. Point the sampler at the built directory.
+The SDXL build supplies the two text encoders, UNet, VAE encoder and VAE decoder from the same immutable SDXL base 1.0 revision. Build the pinned directory using the published-graph environment above. Installing `hf-infget[sdxl]` in a separate sampler environment adds CPU ONNX Runtime, NumPy, Tokenizers and Pillow. Point the sampler at the built directory.
 
 ```sh
-hf-infget build-onnx 79 --python "$builder" --output "$PWD/sdxl-base"
+hf-infget build-onnx stabilityai/stable-diffusion-xl-base-1.0 --python "$builder" --output "$PWD/sdxl-base"
 python -m hf_infget.sdxl_worker "$PWD/sdxl-base" --prompt 'a photograph of a red lighthouse on a rocky island under a blue summer sky' \
   --seed 947 --steps 12 --width 512 --height 512 --output lighthouse.png
 ```
@@ -113,9 +113,9 @@ The 12-step CPU qualification took 351 seconds including validation on the test 
 
 ## Synthesize a short phrase with OmniVoice
 
-Build rank 84 in its dedicated reference environment. The waveform runner needs NumPy, Tokenizers and ONNX Runtime alongside the downloader. It accepts a short plain-English phrase and writes one second of mono 24 kHz audio. Its eight greedy refinement steps use a fixed voice-generation configuration. The separately tested reference-audio encoder differed on residual code IDs and is excluded from this artifact.
+Build OmniVoice in its dedicated reference environment. The waveform runner needs NumPy, Tokenizers and ONNX Runtime alongside the downloader. It accepts a short plain-English phrase and writes one second of mono 24 kHz audio. Its eight greedy refinement steps use a fixed voice-generation configuration. The separately tested reference-audio encoder differed on residual code IDs and is excluded from this artifact.
 
 ```sh
-hf-infget build-onnx 84 --python "$builder" --output "$PWD/omnivoice"
+hf-infget build-onnx k2-fsa/OmniVoice --python "$builder" --output "$PWD/omnivoice"
 python -m hf_infget.omnivoice_sample "$PWD/omnivoice" --text 'Thank you.' --output thanks.wav
 ```

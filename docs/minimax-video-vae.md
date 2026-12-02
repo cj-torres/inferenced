@@ -1,6 +1,6 @@
 # Run the MiniMax-H3 video codec on CPU
 
-The standalone component encodes and reconstructs clips with the video VAE from the pinned Comfy-Org/MiniMax-H3 checkpoint. It accepts one 64 × 64 RGB image or a clip of exactly 22 such frames. The large decoder runs as 37 sequential ONNX sessions that share one weight file. Loading one session at a time keeps the whole decoder out of RAM. This component performs lossy reconstruction of supplied pixels. Prompt-to-video generation, text conditioning and audio require additional models. [Ranked checkpoint](https://huggingface.co/Comfy-Org/MiniMax-H3/tree/4b53a35191437de05370da548e59aeabe2a5a09a/vae) · [Converted graphs](https://huggingface.co/lihaoyun6/MiniMax-H3-VAE-ONNX/tree/deacbbd48dd3bba13461fa29c2ea8ffb1042c5da)
+The standalone component encodes and reconstructs clips with the video VAE from the pinned Comfy-Org/MiniMax-H3 checkpoint. It accepts one 64 × 64 RGB image or a clip of exactly 22 such frames. The large decoder runs as 37 sequential ONNX sessions that share one weight file. Loading one session at a time keeps the whole decoder out of RAM. This component performs lossy reconstruction of supplied pixels. Prompt-to-video generation, text conditioning and audio require additional models. [Source checkpoint](https://huggingface.co/Comfy-Org/MiniMax-H3/tree/4b53a35191437de05370da548e59aeabe2a5a09a/vae) · [Converted graphs](https://huggingface.co/lihaoyun6/MiniMax-H3-VAE-ONNX/tree/deacbbd48dd3bba13461fa29c2ea8ffb1042c5da)
 
 ## Build and run
 

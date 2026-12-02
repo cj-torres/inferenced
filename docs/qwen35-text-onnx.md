@@ -1,6 +1,6 @@
 # Qwen3.5-2B text generation
 
-Rank 74 supports single-turn, plain-text prompts with thinking disabled. The CPU runner uses two INT4 ONNX graphs and the ranked checkpoint’s tokenizer. It carries the convolution, recurrent attention and key/value state across generated tokens. Vision inputs, tool calls, multiple turns and GPU generation are outside the qualified scope.
+The Qwen3.5-2B build supports single-turn, plain-text prompts with thinking disabled. The CPU runner uses two INT4 ONNX graphs and the source checkpoint’s tokenizer. It carries the convolution, recurrent attention and key/value state across generated tokens. Vision inputs, tool calls, multiple turns and GPU generation are outside the qualified scope.
 
 ## Build the artifact
 
@@ -27,4 +27,4 @@ python ./qwen35-2b/generate.py \
 
 The result contains `"text": "56"` and the generated token IDs. The runner allows up to 64 new tokens within a 512-token total budget. Qualification uses greedy decoding for up to six tokens per prompt. Both closed answers matched the original through the assistant’s end token. All four first tokens matched. The two open-ended continuations shared prefixes of three and two tokens before diverging.
 
-The source revisions are recorded in the receipt. [Ranked Qwen checkpoint](https://huggingface.co/Qwen/Qwen3.5-2B/tree/15852e8c16360a2fea060d615a32b45270f8a8fc) · [INT4 ONNX conversion](https://huggingface.co/onnx-community/Qwen3.5-2B-ONNX-OPT/tree/ed446636739bf426e73c5a00714fd8e010d36c21)
+The source revisions are recorded in the receipt. [Source Qwen checkpoint](https://huggingface.co/Qwen/Qwen3.5-2B/tree/15852e8c16360a2fea060d615a32b45270f8a8fc) · [INT4 ONNX conversion](https://huggingface.co/onnx-community/Qwen3.5-2B-ONNX-OPT/tree/ed446636739bf426e73c5a00714fd8e010d36c21)

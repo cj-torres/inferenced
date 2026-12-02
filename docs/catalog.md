@@ -2,7 +2,7 @@
 
 `hf-infget catalog` lists model IDs, aliases, immutable Hugging Face revisions, recipe packs and targets. This command reads the catalog shipped with the client and works offline. The 0.4.2rc6 shortcuts target CPU.
 
-The following shortcuts illustrate the available tasks. The full dated inventory lists the installed names and exact source revisions. [Top-100 coverage](hub-top-100.md)
+The following shortcuts illustrate the available tasks. Other examples include raw tensor profiles and standalone builds. [Model coverage](model-coverage.md)
 
 | Shortcut | Full ID and revision | Registered name | Recipe |
 | --- | --- | --- | --- |
@@ -11,8 +11,6 @@ The following shortcuts illustrate the available tasks. The full dated inventory
 | `whisper` or `whisper-turbo` | [openai/whisper-large-v3-turbo](https://huggingface.co/openai/whisper-large-v3-turbo/tree/41f01f3fe87f28c78e2fbf8b568835947dd65ed9) | `whisper-large-v3-turbo` | `whisper.v1`, speech transcription |
 | `minilm` or `all-minilm-l6-v2` | [sentence-transformers/all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/1110a243fdf4706b3f48f1d95db1a4f5529b4d41) | `all-minilm-l6-v2` | `minilm-mean.v1`, normalized mean-pooled embedding |
 | `bge-small` or `bge-small-en-v1.5` | [BAAI/bge-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5/tree/5c38ec7c405ec4b44b94cc5a9bb96e735b38267a) | `bge-small-en-v1.5` | `bge-cls.v1`, normalized first-token embedding |
-
-`hf-infget top --limit 10` reads the live Hub ranking and labels each repository as an exact catalog revision, another revision of a catalog repository, or unqualified. It only needs the downloader and a network connection. [Top-100 snapshot](hub-top-100.md)
 
 ## Use the shortcuts
 

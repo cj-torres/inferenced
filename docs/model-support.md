@@ -23,7 +23,7 @@ The supervisor and Python client can list models, manage packages and accept req
 | English sentence similarity | `minilm-mean.v1` | all-MiniLM-L6-v2, 384 dimensions, attention-mask mean pooling and L2 normalization. Accepts up to 256 tokens. |
 | English passage retrieval | `bge-cls.v1` | BGE-small-en-v1.5, 384 dimensions, first-token pooling and L2 normalization. Accepts up to 512 tokens including the query instruction. |
 
-The dated coverage table links each checkpoint to its registered name and shows which models expose a raw tensor interface. [Coverage by revision](hub-top-100.md)
+Examples include installable checkpoints, raw tensor profiles and standalone builds. [Model coverage](model-coverage.md)
 
 ## Embed text on CPU
 

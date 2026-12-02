@@ -1,6 +1,6 @@
 # GPT-OSS-20B on CPU
 
-Rank 68 builds a standalone ONNX Runtime GenAI directory for single-turn Harmony text generation. The builder pins the ranked OpenAI checkpoint and a public CPU INT4 conversion. It replaces one legacy RMS normalization node with the standard opset 23 operation and preserves the external INT4 weights.
+The `openai/gpt-oss-20b` recipe builds a standalone ONNX Runtime GenAI directory for single-turn Harmony text generation. The builder pins the original OpenAI checkpoint and a public CPU INT4 conversion. It replaces one legacy RMS normalization node with the standard opset 23 operation and preserves the external INT4 weights.
 
 ## Build
 

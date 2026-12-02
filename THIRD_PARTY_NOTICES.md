@@ -10,4 +10,4 @@ The speech clips in the reference suite were synthesized with Flite and eSpeak N
 
 The optional Japanese and Portuguese wav2vec2 worker ships two FLEURS speech recordings under CC BY 4.0. Its fixture notice identifies the original data, speakers' utterances, audio conversion and attribution. The text worker also includes compressed native MiniLM outputs as a reference for the Xenova graph. [FLEURS fixture notice](packages/inferenced-recipe-ctc-asr/inferenced_recipe_ctc_asr/fixtures/README.md) · [MiniLM reference provenance](packages/inferenced-recipe-text-embedding/REFERENCE.md)
 
-Standalone builds fetch the reviewed upstream assets at the revisions recorded in the ranked manifest. XTTS-v2 uses the Coqui Public Model License. Its generated package includes a copy of the source license. [XTTS-v2 license and usage](docs/xtts-onnx.md)
+Standalone builds fetch the reviewed upstream assets at the revisions recorded in the build manifest. XTTS-v2 uses the Coqui Public Model License. Its generated package includes a copy of the source license. [XTTS-v2 license and usage](docs/xtts-onnx.md)

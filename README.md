@@ -45,11 +45,11 @@ Examples from the CPU catalog
 | `minilm` | all-MiniLM-L6-v2 | Text embeddings using attention-mask mean pooling |
 | `bge-small` | BGE-small-en-v1.5 | Text embeddings using the first token, with an instruction for retrieval queries |
 
-For Qwen3.8-27B, `hf-infget build-onnx 67` prepares a standalone CPU bundle for text and image prompts. The build needs a dedicated environment and output directory. [Qwen3.8 setup and tool-selection test](docs/qwen38-onnx.md)
+For Qwen3.8-27B, `hf-infget build-onnx Qwen/Qwen3.8-27B` prepares a standalone CPU bundle for text and image prompts. The build needs a dedicated environment and output directory. [Qwen3.8 setup and tool-selection test](docs/qwen38-onnx.md)
 
 The catalog also includes Qwen3‑0.6B and GPT‑2 text generation, masked-token scoring, rerankers, multilingual embeddings, CLIP image retrieval, ViT class scoring, DINOv2 embeddings and CLAP audio–text scoring. Multiple checkpoints can reuse one worker wheel. For example, `hf-infget install qwen3-0.6b --wheelhouse "$PWD/wheelhouse"` registers the text model as `qwen3-0.6b-greedy`.
 
-Use `hf-infget builds` for the pinned top 100 by Hugging Face downloads. Each entry lists its daemon shortcuts, standalone ONNX build route and any outstanding work. `hf-infget builds 19` inspects one rank offline. The `coverage_counts` field gives the number at each support level. The table links to individual recipes for tasks such as offline OCR, speech transcription, image generation and local language models. `hf-infget top --limit 100` compares today's live ranking with the installed catalog. [Top-100 coverage](docs/hub-top-100.md) · [Building an ONNX artifact](docs/ranked-builds.md)
+The model coverage guide shows what selected checkpoints can do, how to install them, and which builds run as standalone ONNX tools. [Model coverage](docs/model-coverage.md)
 
 The release contains 56 catalog shortcuts across 53 repositories and nine optional worker wheels. The daemon recognizes 52 recipe IDs, including the legacy SigLIP2 processor. A shortcut selects a specific checkpoint, recipe, task and device. Every installation still runs local qualification. Another model using an installed class reuses its environments. Raw tensor clients can install the base `cpu` extra for NumPy and ONNX Runtime.
 
@@ -57,7 +57,7 @@ See the [catalog](docs/catalog.md) for pinned revisions, resource requirements, 
 
 A registered package can accept both its natural inputs and named tensors for qualified ONNX networks. Use `inference inspect MODEL` to see the input contracts available for that registration. [Calling a model with text, media or tensors](docs/input-recipes.md)
 
-Use `hf-infget survey` to screen the overall or ONNX-tagged Hub ranking. `qualify-onnx` and `qualify-batch` build and check supported checkpoints using shared recipes. [Survey and qualify ONNX models](docs/onnx-coverage.md)
+Use `hf-infget qualify-onnx` with a repository ID and commit SHA to export or check a selected checkpoint using a shared recipe. [Qualify an ONNX checkpoint](docs/onnx-coverage.md)
 
 ## Build and test
 

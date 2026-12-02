@@ -1,6 +1,6 @@
 # Qwen3.8-27B on CPU
 
-Rank 67 uses the Qwen3.8-27B checkpoint and AMD’s pinned ONNX CPU conversion. The bundle contains a 4-bit language decoder, an FP32 token embedding table and an FP32 vision encoder. Downloads total 22.6 GB. Allow space for the Hub cache, build workspace and finished bundle.
+This build uses the Qwen3.8-27B checkpoint and AMD’s pinned ONNX CPU conversion. The bundle contains a 4-bit language decoder, an FP32 token embedding table and an FP32 vision encoder. Downloads total 22.6 GB. Allow space for the Hub cache, build workspace and finished bundle.
 
 From a release checkout, install the downloader and its GenAI dependencies into a dedicated environment. ONNX and tokenizers are also required during the build.
 
@@ -8,11 +8,11 @@ From a release checkout, install the downloader and its GenAI dependencies into 
 python3 -m venv .venv-qwen38
 .venv-qwen38/bin/pip install ./packages/inference-client './packages/hf-infget[genai]' \
   'onnx==1.19.0' 'tokenizers==0.22.2'
-.venv-qwen38/bin/hf-infget build-onnx 67 \
+.venv-qwen38/bin/hf-infget build-onnx Qwen/Qwen3.8-27B \
   --python "$PWD/.venv-qwen38/bin/python" --output "$PWD/qwen38-27b"
 ```
 
-The builder checks the 248,077-entry vocabulary and compares all 30,720 values in six normalization tensors at transformer layers 0, 31 and 63 with values derived from the ranked BF16 source. It standardizes the decoder's RMS normalization nodes and checks the resulting graphs with ONNX Runtime on CPU. These comparisons cover the sampled tensors. Full native BF16 logit parity remains unmeasured. [Ranked model](https://huggingface.co/Qwen/Qwen3.8-27B/tree/37561816e66b5b9153b1b64c10968c18c1e6f4a0) · [AMD conversion](https://huggingface.co/amd/Qwen3.8-27B-fp32-ve-fp32-int4-k_quant-gs128-text-cpu-onnx/tree/d917eb41ddfa453fd0a0ce570eda3591bf7d926f)
+The builder checks the 248,077-entry vocabulary and compares all 30,720 values in six normalization tensors at transformer layers 0, 31 and 63 with values derived from the original BF16 checkpoint. It standardizes the decoder's RMS normalization nodes and checks the resulting graphs with ONNX Runtime on CPU. These comparisons cover the sampled tensors. Full native BF16 logit parity remains unmeasured. [Source checkpoint](https://huggingface.co/Qwen/Qwen3.8-27B/tree/37561816e66b5b9153b1b64c10968c18c1e6f4a0) · [AMD conversion](https://huggingface.co/amd/Qwen3.8-27B-fp32-ve-fp32-int4-k_quant-gs128-text-cpu-onnx/tree/d917eb41ddfa453fd0a0ce570eda3591bf7d926f)
 
 ## Generate text or answer an image question
 
