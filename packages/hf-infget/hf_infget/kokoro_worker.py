@@ -1,6 +1,5 @@
 """Export Kokoro's phoneme-to-waveform network using its reviewed upstream ONNX wrapper."""
 import json
-from pathlib import Path
 import shutil
 import sys
 

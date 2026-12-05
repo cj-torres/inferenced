@@ -3,7 +3,6 @@ import gc
 import hashlib
 from importlib.metadata import version
 import json
-from pathlib import Path
 
 OUTPUTS = {
     "sequence-classification": ("logits",),

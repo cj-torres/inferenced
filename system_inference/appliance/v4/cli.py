@@ -1,26 +1,47 @@
 """Installed standalone daemon and local package lifecycle terminal clients."""
-import argparse,asyncio,hashlib,json,secrets,sys,time
+import argparse
+import asyncio
+import hashlib
+import json
 from pathlib import Path
-from inference_client import API,Fault
+import secrets
+import sys
+
+from inference_client import API, Fault
 from inference_client.packages import Packages
 
 
 def daemon(argv=None):
-    p=argparse.ArgumentParser(prog='inferenced');p.add_argument('--config',required=True);args=p.parse_args(argv)
+    parser = argparse.ArgumentParser(prog='inferenced')
+    parser.add_argument('--config', required=True)
+    args = parser.parse_args(argv)
+
     from ..service import serve
-    asyncio.run(serve(args.config));return 0
+
+    asyncio.run(serve(args.config))
+    return 0
 
 
 def local_inventory(root):
-    root=Path(root).resolve()
-    if not root.is_dir():raise Fault('PROTOCOL_ERROR','Source must be a local directory')
-    files=[]
-    for p in sorted(root.rglob('*')):
-        if p.is_symlink():raise Fault('PROTOCOL_ERROR','Local package must contain regular files, not symbolic links')
-        if p.is_file():
-            path=p.relative_to(root).as_posix();files.append({'file_id':'f_'+hashlib.sha256(path.encode()).hexdigest()[:40],'source_key':'main','path':path,'encoded_bytes':p.stat().st_size})
-    if len(files)>8192:raise Fault('INPUT_LIMIT','Local file inventory exceeds limit')
-    return root,files
+    root = Path(root).resolve()
+    if not root.is_dir():
+        raise Fault('PROTOCOL_ERROR', 'Source must be a local directory')
+    files = []
+    for entry in sorted(root.rglob('*')):
+        if entry.is_symlink():
+            raise Fault('PROTOCOL_ERROR', 'Local package must contain regular files, not symbolic links')
+        if entry.is_file():
+            relative_path = entry.relative_to(root).as_posix()
+            digest = hashlib.sha256(relative_path.encode()).hexdigest()
+            files.append({
+                'file_id': 'f_' + digest[:40],
+                'source_key': 'main',
+                'path': relative_path,
+                'encoded_bytes': entry.stat().st_size,
+            })
+    if len(files) > 8192:
+        raise Fault('INPUT_LIMIT', 'Local file inventory exceeds limit')
+    return root, files
 
 
 def progress(value):print(json.dumps(value),file=sys.stderr,flush=True)

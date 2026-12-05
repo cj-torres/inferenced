@@ -1,6 +1,5 @@
 """Export the pinned ADetailer detection and instance segmentation networks."""
 from importlib.metadata import version
-import json
 
 
 def build(source, output):

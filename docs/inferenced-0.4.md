@@ -2,24 +2,9 @@
 
 Use a Linux system with Python 3.12 or later, Python virtual environments, Bubblewrap at `/usr/bin/bwrap`, and a systemd user manager with delegated cgroup-v2 memory and process controllers. CPU inference requires a compatible ONNX Runtime wheel. The CPU runtime and the model files are selected separately.
 
-## Install from GitHub Release wheels
-
-For the 0.4.2rc6 release, obtain `inference_client-0.4.2rc6-py3-none-any.whl` and `inferenced-0.4.2rc6-py3-none-any.whl` in the same directory. Add `hf_infget-0.4.2rc6-py3-none-any.whl` if you want the model shortcuts. With GitHub CLI, the following command downloads those three files once the tag has been published.
-
-```sh
-gh release download v0.4.2rc6 --repo cj-torres/inferenced --dir wheels \
-  --pattern 'inference_client-*.whl' --pattern 'inferenced-*.whl' --pattern 'hf_infget-*.whl'
-venv="$HOME/.local/share/inferenced/venv"
-python3 -m venv "$venv"
-"$venv/bin/python" -m pip install wheels/inference_client-*.whl wheels/inferenced-*.whl wheels/hf_infget-*.whl
-"$venv/bin/inferenced-init"
-```
-
-Continue with **Start and check the service** below. Both the initializer and the systemd unit are included in the daemon wheel. Installing a recipe through the [catalog](catalog.md) also installs its worker dependencies.
-
 ## Install from the checkout
 
-From the repository root, install the service and its matching client in a separate environment. The example unit uses the virtual environment path below.
+Install the daemon and client from the repository root. The supplied systemd unit uses this virtual environment path.
 
 ```bash
 venv="$HOME/.local/share/inferenced/venv"
@@ -33,13 +18,13 @@ To build distributable wheels from this same source instead:
 "$venv/bin/python" -m pip wheel --no-deps --wheel-dir wheelhouse . ./packages/inference-client
 ```
 
-Choose a new empty service for your own models, or initialize it with the example below. For an empty service, run:
+Initialize an empty registry with the command below, or follow the optional affine example before starting the service.
 
 ```bash
-"$venv/bin/python" tools/init_user_config.py
+"$venv/bin/inferenced-init"
 ```
 
-Initialization uses the calling Unix UID and the Python environment running the command. It creates `config.json`, `broker.json` and `registry.json` under `$XDG_CONFIG_HOME/inferenced` (default `~/.config/inferenced`). Existing settings are preserved. An identical invocation can be repeated safely. A fresh install grants this user model administration and starts with an empty list of allowed legacy profiles. The private package store lives in `$XDG_DATA_HOME/inferenced/store`; broker state lives in `$XDG_STATE_HOME/inferenced/broker`.
+Initialization uses the calling Unix UID and the Python environment running the command. It creates `config.json`, `broker.json` and `registry.json` under `$XDG_CONFIG_HOME/inferenced` (default `~/.config/inferenced`). An identical invocation is safe to repeat. If initialization reports existing settings, keep using that configuration. A fresh install grants this user model administration and starts with an empty list of allowed legacy profiles. The private package store lives in `$XDG_DATA_HOME/inferenced/store`; broker state lives in `$XDG_STATE_HOME/inferenced/broker`.
 
 ## Optional first inference with a generated ONNX model
 
@@ -49,8 +34,23 @@ For a fresh configuration, the following commands create a small affine layer, c
 "$venv/bin/python" -m pip install 'onnx>=1.17,<2'
 demo="${XDG_DATA_HOME:-$HOME/.local/share}/inferenced/affine-demo"
 "$venv/bin/python" tools/build_broker_fixture.py "$demo"
-"$venv/bin/python" tools/init_user_config.py --example-registry "$demo/registry.json"
+"$venv/bin/inferenced-init" --example-registry "$demo/registry.json"
 ```
+
+## Install from GitHub Release wheels
+
+When a matching GitHub Release is available, download the daemon and client wheels for the same release into an empty directory. The example uses the `v0.4.2rc6` tag. Add the matching `hf_infget` wheel if you want the catalog CLI.
+
+```sh
+gh release download v0.4.2rc6 --repo cj-torres/inferenced --dir wheels \
+  --pattern 'inference_client-*.whl' --pattern 'inferenced-*.whl'
+venv="$HOME/.local/share/inferenced/venv"
+python3 -m venv "$venv"
+"$venv/bin/python" -m pip install wheels/inference_client-*.whl wheels/inferenced-*.whl
+"$venv/bin/inferenced-init"
+```
+
+The daemon wheel includes the initializer and systemd unit. Continue with [starting the service](#start-and-check-the-service). The [catalog guide](catalog.md) covers optional model workers.
 
 ## Start and check the service
 
@@ -92,6 +92,10 @@ PY
 ```
 
 The output tensor has shape `[1, 3]` and values `[11.25, 0.5, 12.0]`. The receipt identifies the CPU execution. The model is constructed and checked locally. The service opens worker processes with Bubblewrap and contains them using its delegated service cgroup.
+
+## Memory limits
+
+The default broker RAM budget and systemd `MemoryMax` are both 32 GiB. Custom limits in existing installations are preserved. Use `inference --json inspect -- MODEL` to see a model's certified load estimate and current headroom. The scheduler can unload idle workers under RAM or accelerator pressure. Device-memory limits are configured per accelerator.
 
 ## Storage and stopping
 

@@ -2,7 +2,6 @@
 
 Only development artifacts are created. No installed registry is modified.
 """
-import copy
 import sys
 import time
 from pathlib import Path
