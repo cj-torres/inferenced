@@ -10,6 +10,13 @@ DEFAULTS = {'memory_bytes':32 * 1024**3,'max_sessions':2,'idle_seconds':600,'lea
  'queue_bytes':8388608,'threads':2,'load_timeout_seconds':60,'background_memory_reserve':536870912,
  'background_cpu_pressure':20,'worker_cooldown_seconds':5,'cancel_grace_ms':500,'device_memory_reserve':536870912}
 
+LIMIT_MAX = {
+    "cancel_grace_ms": 5000, "max_sessions": 16,
+    "max_connections": 128, "connections_per_uid": 32, "requests_per_uid": 64,
+    "queue_total": 1024, "queue_bytes": 67108864, "threads": 8,
+    "load_timeout_seconds": 120, "lease_seconds": 3600,
+}
+
 def protected(path, root=False, directory=False):
     p=pathlib.Path(path)
     for part in [p,*p.parents]:
@@ -37,9 +44,13 @@ def protected_interpreter(path):
 def load_config(path):
     p=pathlib.Path(path).absolute()
     if p.stat().st_size>262144: raise Fault('PROTOCOL_ERROR','Config too large')
-    d=strict_loads(p.read_text())
+    return validate_config(strict_loads(p.read_text()), p)
+
+def validate_config(document, p):
+    """Validate a broker document without expanding defaults in the caller’s copy."""
     fields=('version','production','socket_path','registry_path','state_dir','runtime_python','runtime_roots','identities','limits','warm_profiles','sandbox_helper','device_budgets','provider_runtimes')
-    exact(d,fields,fields[:8])
+    exact(document,fields,fields[:8])
+    d = document.copy()
     if type(d['version']) is not int or d['version']!=1 or type(d['production']) is not bool: raise Fault('PROTOCOL_ERROR','Invalid config version/profile')
     for k in ('socket_path','registry_path','state_dir','runtime_python'):
         if not isinstance(d[k],str) or not pathlib.Path(d[k]).is_absolute() or '\x00' in d[k]: raise Fault('PROTOCOL_ERROR','Invalid config path')
@@ -76,8 +87,7 @@ def load_config(path):
     for k,v in limits.items():
         if not integer(v,0 if k=='background_cpu_pressure' else 1,2**40): raise Fault('PROTOCOL_ERROR','Invalid limit')
     d['limits']=DEFAULTS|limits
-    bounds={'cancel_grace_ms':5000,'max_sessions':16,'max_connections':128,'connections_per_uid':32,'requests_per_uid':64,'queue_total':1024,'queue_bytes':67108864,'threads':8,'load_timeout_seconds':120,'lease_seconds':3600}
-    if any(d['limits'][k]>maxval for k,maxval in bounds.items()): raise Fault('PROTOCOL_ERROR','Limit exceeds hard bound')
+    if any(d['limits'][k]>maxval for k,maxval in LIMIT_MAX.items()): raise Fault('PROTOCOL_ERROR','Limit exceeds hard bound')
     if d['limits']['threads']!=2: raise Fault('PROTOCOL_ERROR','This release certifies two CPU threads')
     if not isinstance(d.get('warm_profiles',[]),list) or any(not isinstance(v,str) for v in d.get('warm_profiles',[])): raise Fault('PROTOCOL_ERROR','Invalid warm profile list')
     d.setdefault('warm_profiles',[])

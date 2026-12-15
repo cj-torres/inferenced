@@ -23,6 +23,22 @@ systemctl --user enable --now inferenced-04.service
 
 The installation guide covers release wheels, a CPU tensor example, and memory limits. [Service installation guide](docs/inferenced-0.4.md)
 
+## Settings
+
+Run `"$venv/bin/inference" config` to see the saved settings and defaults.
+Use `"$venv/bin/inference" config --help` to browse the controls by task.
+
+```sh
+"$venv/bin/inference" config get max-sessions
+"$venv/bin/inference" config set max-sessions 4 --dry-run
+"$venv/bin/inference" config set max-sessions 4
+"$venv/bin/inference" config reset max-sessions
+```
+
+Saved limits apply at the next daemon start. The client socket preference
+applies to new connections. See the [settings guide](docs/inferenced-0.4.md#settings)
+for memory limits, device budgets and custom services.
+
 ## Install a model
 
 Install the optional catalog client. From a checkout, build the release's recipe wheels into a local directory for this command. A published GitHub Release supplies the same wheels automatically.

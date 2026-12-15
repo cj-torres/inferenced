@@ -93,9 +93,78 @@ PY
 
 The output tensor has shape `[1, 3]` and values `[11.25, 0.5, 12.0]`. The receipt identifies the CPU execution. The model is constructed and checked locally. The service opens worker processes with Bubblewrap and contains them using its delegated service cgroup.
 
+## Settings
+
+Run these commands in the installed virtual environment. If it is not on
+your `PATH`, replace `inference` with `"$venv/bin/inference"`.
+
+Start with `inference config` or `inference config list`. The display groups
+saved limits by task and identifies defaults. For explanations of all keys
+run `inference config --help`. Inspect one value with `get` and use `set` or
+`reset` to change it. Add `--dry-run` to preview the proposed value. Add
+`--json` for scripts, or `--format plain` for a readable report in a pipe.
+
+| Setting | Example | Takes effect |
+| --- | --- | --- |
+| Number of resident workers | `inference config set max-sessions 4` | Next daemon start |
+| Broker RAM budget | `inference config set memory-bytes 16G` | Next daemon start |
+| Idle timeout | `inference config set idle-seconds 900` | Next daemon start |
+| Pending broker data | `inference config set queue-bytes 16M` | Next daemon start |
+| SDK socket preference | `inference config reset client-socket` | Next connection |
+
+The broker accepts whole numbers. Sizes accept bytes or binary `K`, `M`, `G`
+and `T` suffixes.
+The CPU thread count is fixed at two. Access grants, executable paths and
+other deployment controls stay with the installer or operator.
+
+### Saved limits and accelerators
+
+```bash
+inference config get device-budget
+inference config set device-budget 8G --device ID --dry-run
+inference config reset idle-seconds
+```
+
+Replace `ID` with the exact device identifier shown by the first command.
+Removing a device budget with `reset device-budget --device ID` can make that
+accelerator unavailable for admission. A budget alone does not qualify a model.
+
+Run these commands as the owner and configured operator of the per-user
+service. They need no system administrator privileges. The CLI checks the
+running user unit for a custom `--config` path and otherwise uses
+`${XDG_CONFIG_HOME:-$HOME/.config}/inferenced/config.json`. For a stopped
+custom installation or a different unit, explicitly select the file with
+`inference config --config /path/to/config.json list`. Use the same option
+with `get`, `set` and `reset`. Check the reported broker path before saving.
+The CLI validates the broker document, preserves unrelated keys and publishes
+it atomically. Keep the files and their directory writable only by their owner.
+
+No command restarts the daemon. When running jobs and pins can be interrupted,
+apply saved limits with `systemctl --user restart inferenced-04.service` or
+restart the matching custom daemon. A preview validates the input without
+testing whether the running service can accept it. Use `reset` to remove a
+saved override and restore the broker default. The [memory limits](#memory-limits)
+section explains how the broker and systemd interact.
+
+### Choose the client socket
+
+```bash
+inference config set client-socket "$XDG_RUNTIME_DIR/inferenced-0.4/inference.sock"
+inference config get client-socket
+inference config reset client-socket
+```
+
+The Python SDK and CLI check the explicit socket, then `INFERENCE_SOCKET`,
+then `${XDG_CONFIG_HOME:-$HOME/.config}/system-inference/client.json`.
+Reset the preference to restore automatic discovery when one socket is
+available. This preference selects a connection. It does not relocate a
+daemon or select a broker file to edit.
+
 ## Memory limits
 
-The default broker RAM budget and systemd `MemoryMax` are both 32 GiB. Custom limits in existing installations are preserved. Use `inference --json inspect -- MODEL` to see a model's certified load estimate and current headroom. The scheduler can unload idle workers under RAM or accelerator pressure. Device-memory limits are configured per accelerator.
+The default broker RAM budget and systemd `MemoryMax` are both 32 GiB. The lower ceiling applies. Check the saved broker value with `inference config get memory-bytes` and the unit ceiling with `systemctl --user show inferenced-04.service -p MemoryMax`. Setting `memory-bytes` changes the broker budget only. The CLI leaves systemd settings alone.
+
+Custom limits in existing installations are preserved. Use `inference --json inspect -- MODEL` to see a model's certified load estimate and current headroom. The scheduler can unload idle workers under RAM or accelerator pressure. Device-memory limits are configured per accelerator.
 
 ## Storage and stopping
 

@@ -86,7 +86,11 @@ def main(argv=None):
     q=sub.add_parser('revalidate');q.add_argument('model');q.add_argument('--device',choices=['cpu','gpu','npu']);q.add_argument('--timeout',type=float,default=7200)
     q=sub.add_parser('preparation');q.add_argument('job_id',nargs='?');q.add_argument('--wait',action='store_true');q.add_argument('--timeout',type=float,default=7200)
     sub.add_parser('recipes')
+    from . import config_cli
+    config_cli.add_commands(sub.add_parser("config", help="Inspect and edit per-user settings"))
     args=p.parse_args(argv)
+    if args.command == "config":
+        return config_cli.main(args)
     if args.command not in commands:
         from ..cli import main as natural
         return natural(argv)
