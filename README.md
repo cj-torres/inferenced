@@ -73,6 +73,8 @@ python -m pytest -q
 
 GitHub Actions builds and tests the wheels on branch pushes. A version-tagged release requires every published wheel to match the tag. Model weights stay outside Git. [Package lifecycle](specs/0.4/README.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
+The [embedding benchmark](tools/BENCHMARKS.md) checks two ONNX workers, Ridulian file discovery and Semantic Engine retrieval. Run it on a local VM or open the Embedding benchmarks workflow for CPU timings and raw samples.
+
 ## Memory limits
 
 See the service guide for the default RAM budget, model load estimates, and idle worker eviction. [Memory limits and diagnostics](docs/inferenced-0.4.md#memory-limits)

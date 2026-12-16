@@ -1,0 +1,55 @@
+name: Embedding benchmarks
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_XET: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: cj-torres/semantic-engine
+          ref: 7aa1bacd9b135ff97dd5afc366733df7b2ea267d
+          path: clients/semantic-engine
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: cj-torres/ridulian
+          ref: 1394d38297542752c3fb67fabf62ea9055eb2ac9
+          path: clients/ridulian
+          persist-credentials: false
+      - uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38
+        with:
+          python-version: '3.12'
+      - name: Install and test benchmark dependencies
+        run: |
+          python -m venv "$RUNNER_TEMP/bench"
+          "$RUNNER_TEMP/bench/bin/python" -m pip install . ./packages/inference-client \
+            ./packages/hf-infget './packages/inferenced-recipe-text-embedding[serve]' 'pytest==8.4.2'
+          "$RUNNER_TEMP/bench/bin/python" -m pip check
+          "$RUNNER_TEMP/bench/bin/python" -I -m pytest -q tools/test_benchmark_embeddings.py
+      - name: Benchmark both encoders and search clients, then repeat offline
+        run: |
+          mkdir "$RUNNER_TEMP/reports"
+          for threads in 1 2; do
+            "$RUNNER_TEMP/bench/bin/python" -I tools/benchmark_embeddings.py \
+              --clients clients --threads "$threads" --output "$RUNNER_TEMP/reports/cpu-$threads.json"
+            export HF_HUB_OFFLINE=1
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: embedding-benchmarks
+          path: ${{ runner.temp }}/reports/*.json
+          retention-days: 14
+          if-no-files-found: error
