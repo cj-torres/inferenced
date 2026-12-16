@@ -23,7 +23,13 @@ jobs:
       - name: Install the supervisor and run tests outside the checkout
         working-directory: ${{ runner.temp }}
         run: |
-          python -m venv "$RUNNER_TEMP/core"
+          # The hosted tool cache can be group-writable. Managed workers require
+          # a private base interpreter even when their virtualenv is private.
+          base="$RUNNER_TEMP/managed-python"
+          cp -R "$pythonLocation" "$base"
+          chmod -R go-w "$base"
+          export LD_LIBRARY_PATH="$base/lib:${LD_LIBRARY_PATH:-}"
+          "$base/bin/python3.12" -m venv "$RUNNER_TEMP/core"
           "$RUNNER_TEMP/core/bin/pip" install "$RUNNER_TEMP"/wheels/inference_client-*.whl "$RUNNER_TEMP"/wheels/inferenced-*.whl 'pytest==8.4.2'
           "$RUNNER_TEMP/core/bin/pip" check
           "$RUNNER_TEMP/core/bin/python" -I -c 'from importlib.util import find_spec; assert all(find_spec("inferenced_recipe_" + family) is None for family in ("siglip2", "qwen3vl", "whisper", "text_embedding", "masked_lm", "causal_lm", "clap", "ctc_asr", "florence2"))'
