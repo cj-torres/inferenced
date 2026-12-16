@@ -57,6 +57,10 @@ jobs:
             "$runtime/bin/python" -I -c 'from importlib.util import find_spec; assert find_spec("torch") is None and find_spec("transformers") is None'
             "$runtime/bin/python" -I -m pytest -q "$GITHUB_WORKSPACE/tests/$suite.py"
           done
+      - name: Install media tools for audio and video tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
       - name: Test CPU vision and an affine ONNX graph
         working-directory: ${{ runner.temp }}
         run: |
